@@ -1,0 +1,165 @@
+<h3>Programozási paradigmák</h3>
+<p class="small"><b>Imperatív</b> (utasítássorozat, állapotváltozás) – ezen belül <b>procedurális</b> (C, Pascal) és <b>objektumorientált</b> (Java, C#, C++); <b>deklaratív</b> – <b>funkcionális</b> (Haskell, Lisp), <b>logikai</b> (Prolog). Az <b>OOP</b> <span class="x">(objektumorientált programozás)</span> a programot egymással <b>üzenetekkel (metódushívásokkal)</b> kommunikáló objektumok halmazaként modellezi; az adatot és a rajta dolgozó műveleteket egy egységbe zárja.</p>
+
+<h3>Osztály, objektum, példányosítás</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Osztály</b>: az azonos szerkezetű és viselkedésű objektumok <b>mintája (típusa)</b>: <b>adattagok</b> (attribútumok, mezők) + <b>metódusok</b> (műveletek).</li>
+<li><b>Objektum</b>: az osztály egy <b>példánya</b>; jellemzői: <b>állapot</b> (az adattagok aktuális értékei), <b>viselkedés</b> (a metódusok), <b>identitás</b> (egyedi azonosság, OID <span class="x">(Object Identifier)</span> – két azonos állapotú objektum is különböző).</li>
+<li><b>Példányosítás</b>: objektum létrehozása az osztályból (<code>new</code>); a <b>konstruktor</b> inicializálja, a <b>destruktor</b> / szemétgyűjtő szünteti meg.</li>
+<li><b>Osztályszintű</b> (static) tag: az osztályhoz, nem a példányhoz tartozik.</li>
+</ul></div><div>
+<pre><span class="k">class</span> Allat {
+  <span class="k">private</span> String nev;      <span class="c">// adattag</span>
+  <span class="c">// konstruktor:</span>
+  <span class="k">public</span> Allat(String n) { nev = n; }
+  <span class="k">public</span> String hang() { <span class="k">return</span> <span class="c">"..."</span>; }
+  <span class="k">public</span> String getNev() { <span class="k">return</span> nev; }
+}
+<span class="k">class</span> Kutya <span class="k">extends</span> Allat {
+  <span class="k">public</span> Kutya(String n) { <span class="k">super</span>(n); }
+  <span class="k">@Override</span>
+  <span class="k">public</span> String hang() { <span class="k">return</span> <span class="c">"Vau"</span>; }
+}
+<span class="c">// példányosítás:</span>
+Allat a = <span class="k">new</span> Kutya(<span class="c">"Bodri"</span>);
+a.hang();  <span class="c">// "Vau" (késői kötés)</span></pre>
+</div></div>
+
+<h3>Bezárás (egységbe zárás, adatelrejtés)</h3>
+<div class="two"><div>
+<p class="small"><b>Egységbe zárás</b> (encapsulation): az adatok és a rajtuk dolgozó műveletek egy egységet (osztályt) alkotnak. <b>Adatelrejtés</b>: a belső állapot kívülről közvetlenül nem érhető el, csak a nyilvános <b>interfészen</b> (metódusokon, pl. getter/setter) keresztül → az objektum maga őrzi az állapota érvényességét, a belső megvalósítás szabadon változtatható.</p>
+</div><div>
+<table class="small tc"><tr><th>Láthatóság</th><th>Osztályon belül</th><th>Leszármazott</th><th>Bárhonnan</th><th>UML</th></tr>
+<tr><td>private</td><td>✔</td><td>✘</td><td>✘</td><td>−</td></tr>
+<tr><td>protected</td><td>✔</td><td>✔</td><td>✘</td><td>#</td></tr>
+<tr><td>public</td><td>✔</td><td>✔</td><td>✔</td><td>+</td></tr></table>
+<p class="small">(Javában még csomagszintű: ~; a protected ott a csomagon belül is látszik.)</p>
+</div></div>
+
+<h3>Öröklődés</h3>
+<ul class="small">
+<li>Egy új osztály (<b>leszármazott, alosztály</b>) egy meglévő (<b>ős, szuperosztály</b>) osztályból jön létre, és <b>örökli</b> annak adattagjait és metódusait („is-a” / „egyfajta” kapcsolat) → kód-újrafelhasználás, <b>osztályhierarchia</b> (általánosítás – specializálás).</li>
+<li>A leszármazott <b>bővíthet</b> (új adattagok, metódusok), <b>felüldefiniálhat</b> (override – az örökölt metódus új megvalósítása), de <b>nem törölhet</b> örökölt tagot; a privát tagokat nem éri el közvetlenül.</li>
+<li><b>Egyszeres</b> (Java, C#: csak egy ősosztály, de több interfész) vagy <b>többszörös</b> öröklődés (C++; gyémántprobléma).</li>
+</ul>
+
+<h3>Polimorfizmus, kötés, túlterhelés</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Polimorfizmus</b> (többalakúság): egy ős típusú hivatkozás mutathat leszármazott objektumra (<b>objektum-polimorfizmus</b>, helyettesíthetőség), és ugyanaz a metódushívás a tényleges objektum típusától függően <b>más-más viselkedést</b> eredményez (<b>metódus-felüldefiniálás</b>).</li>
+<li><b>Korai (statikus) kötés</b>: a fordító dönti el, melyik metódus fut (a hivatkozás típusa alapján).</li>
+<li><b>Késői (dinamikus) kötés</b>: <b>futás közben</b>, az objektum tényleges típusa alapján dől el (virtuális metódusok, VMT <span class="x">(Virtuális Metódus Tábla)</span>). Javában alapértelmezett, C++-ban <code>virtual</code> kell.</li>
+</ul></div><div>
+<div class="box key"><div class="bt">Túlterhelés (overloading) ≠ felüldefiniálás (overriding)</div><p class="small"><b>Túlterhelés</b>: azonos nevű, de <b>eltérő paraméterlistájú</b> metódusok ugyanabban az osztályban; a fordító a paraméterek alapján választ (<b>korai kötés</b>). Pl. <code>add(int, int)</code> és <code>add(double, double)</code>; operátor-túlterhelés (C++). <b>Felüldefiniálás</b>: a leszármazott <b>azonos szignatúrával</b> újraírja az ős metódusát (<b>késői kötés</b>).</p></div>
+</div></div>
+
+<h3>Absztrakt osztály és interfész</h3>
+<table class="small"><tr><th>Szempont</th><th>Absztrakt osztály</th><th>Interfész</th></tr>
+<tr><td>Cél</td><td>közös ős, részleges megvalósítás</td><td>szerződés: milyen műveleteket kell tudnia (képesség)</td></tr>
+<tr><td>Példányosítható</td><td>nem</td><td>nem</td></tr>
+<tr><td>Metódusok</td><td>absztrakt (törzs nélküli) <b>és</b> megvalósított metódusok</td><td>csak a metódusok fejei (Java 8-tól default metódus is)</td></tr>
+<tr><td>Adattagok</td><td>lehetnek</td><td>csak konstansok</td></tr>
+<tr><td>Öröklés</td><td>egy osztály csak <b>egyből</b> származhat (<code>extends</code>)</td><td>egy osztály <b>többet</b> is megvalósíthat (<code>implements</code>)</td></tr>
+<tr><td>Kötelezettség</td><td>a nem absztrakt leszármazottnak minden absztrakt metódust meg kell valósítania</td><td>a megvalósító osztálynak minden metódust meg kell valósítania</td></tr></table>
+
+<h3>UML osztálydiagram</h3>
+<p class="small"><b>UML</b> <span class="x">(Unified Modeling Language – szabványos grafikus modellezőnyelv; szerkezeti: osztály-, objektum-, komponensdiagram; viselkedési: használatieset-, szekvencia-, aktivitás-, állapotdiagram)</span>. Az osztálydiagram az osztályokat, tagjaikat és a <b>köztük lévő kapcsolatokat</b> mutatja.</p>
+<div class="two"><div>
+<figure><svg viewBox="0 0 300 245" width="290" font-family="Segoe UI" font-size="9.5">
+ <g fill="#fff" stroke="#16324f" stroke-width="1.4">
+ <rect x="85" y="5" width="130" height="78"/><line x1="85" y1="23" x2="215" y2="23"/><line x1="85" y1="51" x2="215" y2="51"/>
+ <rect x="5" y="150" width="120" height="58"/><line x1="5" y1="168" x2="125" y2="168"/><line x1="5" y1="183" x2="125" y2="183"/>
+ <rect x="175" y="150" width="120" height="58"/><line x1="175" y1="168" x2="295" y2="168"/><line x1="175" y1="183" x2="295" y2="183"/></g>
+ <text x="150" y="18" text-anchor="middle" font-weight="700" font-style="italic">Allat</text>
+ <text x="90" y="35">- nev : String</text><text x="90" y="47"># kor : int</text>
+ <text x="90" y="63">+ getNev() : String</text><text x="90" y="76" font-style="italic">+ hang() : String</text>
+ <text x="65" y="163" text-anchor="middle" font-weight="700">Kutya</text><text x="10" y="179">- fajta : String</text><text x="10" y="199">+ hang() : String</text>
+ <text x="235" y="163" text-anchor="middle" font-weight="700">Macska</text><text x="180" y="179">- benti : boolean</text><text x="180" y="199">+ hang() : String</text>
+ <g stroke="#16324f" stroke-width="1.4" fill="none"><polyline points="65,150 65,120 235,120 235,150"/><line x1="150" y1="120" x2="150" y2="97"/></g>
+ <polygon points="150,84 142,98 158,98" fill="#fff" stroke="#16324f" stroke-width="1.4"/>
+ <text x="155" y="112" font-size="8.5" fill="#5b6b7b">öröklődés</text>
+ <text x="150" y="232" text-anchor="middle" font-size="8.5" fill="#5b6b7b">dőlt név = absztrakt osztály / metódus</text>
+</svg></figure>
+</div><div>
+<table class="small plain"><tr><th>Kapcsolat</th><th>Jelölés, jelentés</th></tr>
+<tr><td><b>Asszociáció</b></td><td>folytonos vonal: két osztály objektumai kapcsolatban állnak; <b>multiplicitás</b> (1, 0..1, *, 1..*), szerepnév, irány</td></tr>
+<tr><td><b>Aggregáció</b></td><td>üres rombusz az egész felől: rész–egész, a rész <b>önállóan is létezhet</b> (csapat – játékos)</td></tr>
+<tr><td><b>Kompozíció</b></td><td>teli rombusz: erős rész–egész, a rész <b>az egésszel együtt szűnik meg</b> (ház – szoba)</td></tr>
+<tr><td><b>Öröklődés</b> (általánosítás)</td><td>üres háromszögű nyíl az ős felé</td></tr>
+<tr><td><b>Megvalósítás</b></td><td>szaggatott vonal üres háromszöggel az interfész felé (&lt;&lt;interface&gt;&gt;)</td></tr>
+<tr><td><b>Függőség</b></td><td>szaggatott nyíl: az egyik használja a másikat (pl. paraméterként)</td></tr></table>
+<p class="small">Osztály doboza: <b>név</b> | <b>attribútumok</b> | <b>műveletek</b>; statikus tag aláhúzva.</p>
+</div></div>
+<!--B-->
+<h3>SNMP</h3>
+<div class="box def"><div class="bt">Definíció</div><p class="small"><b>SNMP</b> <span class="x">(Simple Network Management Protocol)</span>: alkalmazási rétegbeli protokoll a hálózati eszközök (router, switch, szerver, nyomtató) <b>felügyeletére</b>: állapot- és teljesítményadatok lekérdezése, beállítások módosítása, eseményjelzés. <b>UDP</b> felett: ügynök <b>161</b>, trap <b>162</b>.</p></div>
+<div class="two"><div>
+<h4>Összetevők</h4>
+<ul class="small">
+<li><b>Menedzser / NMS</b> <span class="x">(Network Management Station)</span>: a felügyelő gép, lekérdezi és vezérli az ügynököket.</li>
+<li><b>Ügynök</b> (agent): a felügyelt eszközön futó szoftver, adatokat gyűjt és válaszol.</li>
+<li><b>MIB</b> <span class="x">(Management Information Base)</span>: a lekérdezhető objektumok (változók) hierarchikus adatbázisa.</li>
+<li><b>Protokoll</b>: az üzenetformátum (PDU).</li>
+</ul>
+</div><div>
+<h4>Műveletek</h4>
+<table class="small plain"><tr><th>Üzenet</th><th>Szerep</th></tr>
+<tr><td>Get</td><td>egy változó lekérdezése</td></tr>
+<tr><td>GetNext</td><td>a MIB-fában következő változó (bejárás, walk)</td></tr>
+<tr><td>GetBulk (v2)</td><td>sok változó egyetlen kérésben</td></tr>
+<tr><td>Set</td><td>érték módosítása (konfigurálás)</td></tr>
+<tr><td>Response</td><td>az ügynök válasza</td></tr>
+<tr><td>Trap / Inform (v2)</td><td>az ügynök <b>kéretlen értesítése</b> eseményről (Inform: nyugtázott)</td></tr></table>
+</div></div>
+<table class="small"><tr><th>Verzió</th><th>Jellemző</th></tr>
+<tr><td>SNMPv1</td><td>egyszerű; hitelesítés csak a <b>közösségi sztringgel</b> (community string, pl. „public” – olvasás, „private” – írás), <b>titkosítatlanul</b></td></tr>
+<tr><td>SNMPv2c</td><td>GetBulk, Inform, 64 bites számlálók, jobb hibakezelés; biztonság továbbra is community string</td></tr>
+<tr><td>SNMPv3</td><td><b>biztonság</b>: felhasználóalapú <b>hitelesítés</b> (USM), <b>titkosítás</b> (DES/AES), üzenet-integritás; hozzáférés-vezérlés (VACM)</td></tr></table>
+<p class="small">Működés: <b>lekérdezéses</b> (polling – a menedzser rendszeresen kérdez) + <b>eseményvezérelt</b> (trap). Az aktuális értékeket adja – a trendeket a menedzsernek kell tárolnia (pl. MRTG). NAT mögötti eszközök kívülről nehezen kérdezhetők le (port-továbbítás kell), a trap feladójának címe fordítódhat.</p>
+
+<h3>A MIB felépítése</h3>
+<div class="two"><div>
+<figure><svg viewBox="0 0 290 215" width="280" font-family="Segoe UI" font-size="9.5">
+ <g stroke="#7c4a12" stroke-width="1.3"><line x1="145" y1="20" x2="145" y2="38"/><line x1="145" y1="52" x2="145" y2="70"/><line x1="145" y1="84" x2="145" y2="102"/><line x1="145" y1="116" x2="80" y2="134"/><line x1="145" y1="116" x2="210" y2="134"/><line x1="80" y1="148" x2="80" y2="166"/><line x1="80" y1="180" x2="40" y2="196"/><line x1="80" y1="180" x2="120" y2="196"/><line x1="210" y1="148" x2="210" y2="166"/></g>
+ <g fill="#fff7e6" stroke="#b45309"><rect x="105" y="6" width="80" height="16" rx="4"/><rect x="105" y="38" width="80" height="16" rx="4"/><rect x="105" y="70" width="80" height="16" rx="4"/><rect x="105" y="102" width="80" height="16" rx="4"/><rect x="40" y="134" width="80" height="16" rx="4"/><rect x="170" y="134" width="80" height="16" rx="4"/><rect x="40" y="166" width="80" height="16" rx="4"/><rect x="5" y="196" width="70" height="16" rx="4"/><rect x="88" y="196" width="70" height="16" rx="4"/><rect x="170" y="166" width="80" height="16" rx="4"/></g>
+ <g text-anchor="middle"><text x="145" y="18">iso (1)</text><text x="145" y="50">org (3)</text><text x="145" y="82">dod (6)</text><text x="145" y="114">internet (1)</text><text x="80" y="146">mgmt (2)</text><text x="210" y="146">private (4)</text><text x="80" y="178">mib-2 (1)</text><text x="40" y="208">system (1)</text><text x="123" y="208">interfaces (2)</text><text x="210" y="178">enterprises (1)</text></g>
+ <text x="190" y="208" font-size="8.5" fill="#5b6b7b">… rmon (16)</text>
+</svg><figcaption>A MIB-fa: 1.3.6.1.2.1 = iso.org.dod.internet.mgmt.mib-2</figcaption></figure>
+</div><div>
+<ul class="small">
+<li>Hierarchikus <b>fa</b>; minden objektumot egy <b>OID</b> <span class="x">(Object Identifier – a fa csúcsainak számsorozata)</span> azonosít, pl. <code>1.3.6.1.2.1.1.5.0</code> = sysName (az eszköz neve).</li>
+<li>Szabványos ág: <b>mib-2</b> (1.3.6.1.2.1): system, interfaces, ip, tcp, udp, snmp…; gyártói ág: <b>enterprises</b> (1.3.6.1.4.1).</li>
+<li>Leírás <b>ASN.1</b> <span class="x">(Abstract Syntax Notation One – adatszerkezet-leíró nyelv)</span> alapú SMI <span class="x">(Structure of Management Information)</span> szabállyal.</li>
+<li><b>Adattípusok</b>: INTEGER, OCTET STRING, OBJECT IDENTIFIER, IpAddress, <b>Counter</b> (csak nő, körbefordul), <b>Gauge</b> (nőhet/csökkenhet), TimeTicks; táblák (SEQUENCE).</li>
+<li><b>Hozzáférés</b>: read-only, read-write, write-only, not-accessible.</li>
+</ul></div></div>
+
+<h3>RMON</h3>
+<div class="two"><div>
+<p class="small"><b>RMON</b> <span class="x">(Remote Network MONitoring)</span>: az SNMP <b>kiterjesztése</b> (a MIB-2 alatti rmon ág), amely egy <b>teljes hálózati szegmens forgalmát</b> figyeli, nem csak egy eszköz saját adatait. A <b>szonda (probe)</b> – önálló eszköz vagy switchbe/routerbe épített ügynök – <b>önállóan gyűjti, tárolja és elemzi</b> a forgalmat, és a menedzser (kliens) csak az összesített eredményeket kérdezi le SNMP-vel → kisebb menedzsment-forgalom, offline működés, proaktív riasztás.</p>
+<p class="small"><b>RMON1</b>: a 2. rétegig (Ethernet, Token Ring) – MAC-szintű forgalom. <b>RMON2</b>: a 3–7. rétegig (hálózati és alkalmazási protokollok, IP-címek, alkalmazások szerinti forgalom).</p>
+</div><div>
+<table class="small plain"><tr><th>RMON1 csoport</th><th>Tartalom</th></tr>
+<tr><td>Statistics</td><td>szegmensstatisztika (csomagok, bájtok, hibák, ütközések)</td></tr>
+<tr><td>History</td><td>időszakos minták tárolása (trend)</td></tr>
+<tr><td>Alarm</td><td>küszöbérték figyelése</td></tr>
+<tr><td>Host</td><td>állomásonkénti forgalom (MAC)</td></tr>
+<tr><td>HostTopN</td><td>a legforgalmasabb N állomás</td></tr>
+<tr><td>Matrix</td><td>állomáspárok közötti forgalom</td></tr>
+<tr><td>Filters</td><td>csomagszűrési feltételek</td></tr>
+<tr><td>Packet Capture</td><td>csomagok rögzítése elemzésre</td></tr>
+<tr><td>Events</td><td>események, trap küldése, napló</td></tr>
+<tr><td>Token Ring</td><td>Token Ring-specifikus adatok</td></tr></table>
+</div></div>
+
+<h3>SNMP és RMON összehasonlítása</h3>
+<table class="small"><tr><th>Szempont</th><th>SNMP</th><th>RMON</th></tr>
+<tr><td>Viszony</td><td>alapprotokoll és MIB</td><td>az SNMP-re épülő <b>MIB-kiterjesztés</b> (SNMP-vel kérdezhető le)</td></tr>
+<tr><td>Mit figyel</td><td>az <b>egyes eszközök</b> saját állapotát (interfészek, CPU, …)</td><td>egy <b>teljes hálózati szegmens</b> forgalmát</td></tr>
+<tr><td>Adatfeldolgozás</td><td>a menedzser végzi, az ügynök csak a pillanatnyi értékeket adja</td><td>a <b>szonda</b> helyben gyűjt, tárol, elemez (előzmények, statisztikák)</td></tr>
+<tr><td>Hálózati terhelés</td><td>gyakori polling → nagyobb menedzsment-forgalom</td><td>csak az összesítések átvitele → kisebb</td></tr>
+<tr><td>Kapcsolat megszakadásakor</td><td>nincs adatgyűjtés</td><td>a szonda tovább gyűjt (offline működés)</td></tr>
+<tr><td>Rétegek</td><td>eszközszintű adatok</td><td>RMON1: 2. réteg; RMON2: 3–7. réteg</td></tr>
+<tr><td>Riasztás</td><td>trap az ügynöktől</td><td>Alarm + Events csoport: küszöbérték-alapú, proaktív</td></tr>
+<tr><td>Erőforrásigény</td><td>kicsi (az ügynök egyszerű)</td><td>nagyobb (memória, CPU a szondában)</td></tr></table>

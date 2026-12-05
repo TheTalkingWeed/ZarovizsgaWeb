@@ -1,0 +1,185 @@
+<h3>Alapfogalmak</h3>
+<div class="box def"><div class="bt">Definíció</div>
+<p><b>Beágyazott rendszer</b>: egy konkrét feladatra tervezett, speciális célú számítógép (hardver + szoftver), amely egy nagyobb berendezés része. Mivel a feladat a tervezéskor ismert, költségre, méretre, fogyasztásra és megbízhatóságra optimalizálható.</p></div>
+<ul>
+<li><b>Mikrokontroller (MCU)</b> <span class="x">(Microcontroller Unit)</span>: egy lapkára integrált CPU + memória + perifériák; vezérlési feladatokra optimalizált. Elődje a mikroprocesszor, amelyhez külön IC-kben kellett a perifériákat hozzáépíteni.</li>
+<li><b>SoC</b> <span class="x">(System on Chip – egylapkás rendszer)</span>: egy teljes számítógép/elektronikai rendszer minden komponense egy lapkán (digitális, analóg, rádiófrekvenciás részek is); kis fogyasztás → mobil eszközök.</li>
+<li><b>FPGA</b> <span class="x">(Field-Programmable Gate Array – a felhasználás helyén programozható kapumátrix)</span>: programozható logikai blokkok + programozható összeköttetések.</li>
+</ul>
+
+<h3>Processzor-technológiák: architektúrák</h3>
+<figure>
+<svg viewBox="0 0 700 150" width="640" font-family="Segoe UI" font-size="12">
+ <defs><marker id="ar1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#16324f"/></marker></defs>
+ <text x="150" y="16" text-anchor="middle" font-weight="700" fill="#16324f">Neumann-architektúra</text>
+ <rect x="20" y="40" width="110" height="60" rx="8" fill="#e6f4f2" stroke="#0f766e"/><text x="75" y="66" text-anchor="middle" font-weight="700">CPU</text><text x="75" y="84" text-anchor="middle" font-size="10">CU + ALU + regiszterek</text>
+ <rect x="190" y="40" width="110" height="60" rx="8" fill="#fff7e6" stroke="#b45309"/><text x="245" y="63" text-anchor="middle" font-weight="700">Közös memória</text><text x="245" y="82" text-anchor="middle" font-size="10">utasítás + adat</text>
+ <line x1="132" y1="70" x2="186" y2="70" stroke="#16324f" stroke-width="2" marker-end="url(#ar1)"/><line x1="188" y1="70" x2="134" y2="70" stroke="#16324f" stroke-width="2" marker-end="url(#ar1)"/>
+ <text x="160" y="60" text-anchor="middle" font-size="10">1 busz</text>
+ <text x="160" y="125" text-anchor="middle" font-size="10" fill="#9f1239">„Neumann-szűk keresztmetszet”</text>
+ <text x="520" y="16" text-anchor="middle" font-weight="700" fill="#16324f">Harvard-architektúra</text>
+ <rect x="360" y="20" width="120" height="45" rx="8" fill="#fff7e6" stroke="#b45309"/><text x="420" y="40" text-anchor="middle" font-weight="700">Programmemória</text><text x="420" y="56" text-anchor="middle" font-size="10">(gyakran ROM/Flash)</text>
+ <rect x="360" y="85" width="120" height="45" rx="8" fill="#fff7e6" stroke="#b45309"/><text x="420" y="105" text-anchor="middle" font-weight="700">Adatmemória</text><text x="420" y="121" text-anchor="middle" font-size="10">(RAM)</text>
+ <rect x="570" y="45" width="110" height="60" rx="8" fill="#e6f4f2" stroke="#0f766e"/><text x="625" y="80" text-anchor="middle" font-weight="700">CPU</text>
+ <line x1="482" y1="42" x2="566" y2="62" stroke="#16324f" stroke-width="2" marker-end="url(#ar1)"/>
+ <line x1="482" y1="107" x2="566" y2="90" stroke="#16324f" stroke-width="2" marker-end="url(#ar1)"/><line x1="566" y1="96" x2="482" y2="114" stroke="#16324f" stroke-width="2" marker-end="url(#ar1)"/>
+ <text x="525" y="145" text-anchor="middle" font-size="10">2 külön busz → utasítás- és adatelérés egyszerre</text>
+</svg><figcaption>Neumann és Harvard felépítés</figcaption></figure>
+<div class="two"><div>
+<h4>Neumann-elvek</h4>
+<ul class="small">
+<li>tárolt program vezérli a gépet (univerzális Turing-gép)</li>
+<li>vezérlés vezérlésfolyammal (control flow) írható le</li>
+<li><b>közös tár</b> utasításnak és adatnak (a program felülírhatja magát)</li>
+<li>műveletvégzés önálló egységben (ALU <span class="x">(Arithmetic Logic Unit – aritmetikai-logikai egység)</span>)</li>
+<li>be-/kivitel külön perifériákon; bináris számrendszer</li>
+<li>soros (SISD) működés</li>
+</ul>
+<p class="small"><b>Hátrány:</b> szűk sávszélesség CPU és memória között (ezért kell cache); önmódosító kód → hibák, kártevők (pl. puffertúlcsordulás).</p>
+</div><div>
+<h4>Harvard és módosított Harvard</h4>
+<ul class="small">
+<li>utasítás és adat <b>fizikailag külön</b> memóriában, külön buszon</li>
+<li>eltérő szóhossz, időzítés, technológia lehetséges (utasítás: ROM, adat: RAM)</li>
+<li>egy ciklusban utasításolvasás + adatírás/-olvasás (cache nélkül is)</li>
+<li><b>Módosított Harvard</b>: az utasításmemória adatként is olvasható (pl. konstansok a programtárban) – ma ezt értjük Harvard alatt</li>
+<li>Hátrány: SoC-ban nehéz kétféle memóriatechnológia; magas szintű nyelvek nem támogatják közvetlenül</li>
+<li>Ma együtt: programozói szemlélet Neumann, a CPU belső L1 cache-e Harvard (külön I- és D-cache)</li>
+</ul></div></div>
+
+<p><b>A processzor fő részei:</b> vezérlőegység (CU <span class="x">(Control Unit)</span> – utasítások lehívása, dekódolása, vezérlés), ALU (számítás, logikai műveletek), regiszterek (processzoron belüli gyors tárolók, pl. PC <span class="x">(programszámláló)</span>, IR <span class="x">(utasításregiszter)</span>).</p>
+
+<div class="two"><div>
+<h4>Flynn-féle osztályozás</h4>
+<table><tr><th>Osztály</th><th>Jelentés</th><th>Példa</th></tr>
+<tr><td>SISD</td><td>1 utasítás, 1 adat <span class="x">(Single Instruction Single Data)</span></td><td>Neumann-gép, skalár CPU</td></tr>
+<tr><td>SIMD</td><td>1 utasítás, sok adat</td><td>vektor-, tömbprocesszor, GPU</td></tr>
+<tr><td>MISD</td><td>sok utasítás, 1 adat</td><td>vitatott; futószalag</td></tr>
+<tr><td>MIMD</td><td>sok utasítás, sok adat</td><td>multiprocesszor, többmagos CPU</td></tr></table>
+<p class="small"><b>NUMA</b> <span class="x">(Non-Uniform Memory Access)</span>: többprocesszoros rendszer, ahol a saját (helyi) memória gyorsabban érhető el, mint a távoli.</p>
+</div><div>
+<h4>CISC vs. RISC</h4>
+<table class="plain"><tr><th>CISC <span style="font-weight:400">(összetett ut.készlet)</span></th><th>RISC <span style="font-weight:400">(csökkentett ut.készlet)</span></th></tr>
+<tr><td>sok (több száz), összetett utasítás</td><td>kevés (50–80), egyszerű utasítás</td></tr>
+<tr><td>változó hosszú utasítás</td><td>fix hosszú utasítás</td></tr>
+<tr><td>több gépi ciklus / utasítás</td><td>≈1 ciklus / utasítás</td></tr>
+<tr><td>sok utasítás éri el a memóriát</td><td>csak LOAD/STORE</td></tr>
+<tr><td>mikroprogramozott vezérlés</td><td>huzalozott vezérlés</td></tr>
+<tr><td>kevés regiszter</td><td>sok regiszter</td></tr>
+<tr><td>gyenge pipeline</td><td>jól pipeline-osítható</td></tr>
+<tr><td>bonyolult mikroprogram</td><td>bonyolult fordítóprogram</td></tr>
+<tr><td>pl. Intel x86, Motorola 68000, VAX</td><td>pl. ARM, SPARC, PowerPC, MIPS</td></tr></table>
+</div></div>
+<p class="small">RISC alapötlete: statisztikailag az utasítások kb. ötöde fordul elő nagyon gyakran → elég ezeket gyorsan megvalósítani, a bonyolultakat utasítássorozattal oldjuk meg (hosszabb kód, de a cache segít).</p>
+
+<h3>Implementációs és tervezési technológiák</h3>
+<table><tr><th>Megvalósítás</th><th>Lényeg</th><th>Előny</th><th>Hátrány</th></tr>
+<tr><td>Általános célú CPU / MCU</td><td>szoftver határozza meg a funkciót</td><td>olcsó, rugalmas, gyors fejlesztés</td><td>kisebb teljesítmény/fogyasztás-arány</td></tr>
+<tr><td>ASIP / DSP</td><td>adott feladatra optimalizált utasításkészlet <span class="x">(Application-Specific Instruction-set Processor / Digital Signal Processor)</span>; MAC-egység <span class="x">(szorzás-akkumulálás 1 lépésben)</span>, Harvard</td><td>jelfeldolgozásban gyors</td><td>szűkebb alkalmazási kör</td></tr>
+<tr><td>ASIC</td><td>egyedi célra gyártott IC <span class="x">(Application-Specific Integrated Circuit)</span></td><td>legjobb teljesítmény és fogyasztás, nagy szériában olcsó</td><td>drága tervezés, nem módosítható</td></tr>
+<tr><td>CPLD / FPGA</td><td>programozható logika <span class="x">(CPLD: Complex Programmable Logic Device)</span></td><td>hardveres párhuzamosság, újrakonfigurálható</td><td>drágább/darab, hosszú fordítás</td></tr>
+<tr><td>SoC</td><td>CPU-mag(ok) + perifériák + GPU egy lapkán</td><td>kis méret, kis fogyasztás</td><td>összetett tervezés</td></tr></table>
+<p><b>Tervezési technológiák:</b> <i>full-custom</i> (minden tranzisztor egyedileg tervezett), <i>semi-custom</i> (szabványcellás, kapumátrixos), <i>programozható logika</i> (PLD/FPGA, HDL-lel <span class="x">(hardverleíró nyelv, pl. VHDL, Verilog)</span>), valamint hardver-szoftver együttes tervezés (co-design).</p>
+
+<h3>Tipikus perifériák</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>GPIO, időzítők, ADC/DAC</b> <span class="x">(általános I/O lábak; analóg-digitális / digitális-analóg átalakító)</span>, PWM <span class="x">(impulzusszélesség-moduláció)</span> – az MCU beépített perifériái.</li>
+<li><b>LCD kijelző</b>: egy vagy több karaktersor, a rendszer „előlapja”.</li>
+<li><b>7-szegmenses kijelző</b>: anód/katód vezérlés, 8. szegmens a tizedespont → több egymás mellett számok kijelzésére.</li>
+</ul></div><div>
+<ul class="small">
+<li><b>DC motor</b>: állórész (állandó mágnes) + forgórész (elektromágnes), kommutátor és kefék fordítják az áramot → folyamatos forgás.</li>
+<li><b>Szervomotor</b>: DC motor + hajtómű + pozícióérzékelő (potméter) + vezérlő; 3 vezeték (GND, VDD, jel); 50 Hz PWM: 0,5 ms → 0°, 1,5 ms → 90°, 2,5 ms → 180°. H-híd nem kell.</li>
+<li><b>Léptetőmotor</b>: impulzusonként néhány fokos lépés; bipoláris (erősebb, H-híd kell) vagy unipoláris; 3D nyomtató, CNC.</li>
+</ul></div></div>
+
+<h3>Kommunikációs protokollok</h3>
+<figure>
+<svg viewBox="0 0 700 92" width="640" font-family="Segoe UI" font-size="11">
+ <polyline points="20,25 70,25 70,65 120,65 120,25 170,25 170,65 270,65 270,25 370,25 370,65 420,65 420,25 520,25 520,65 570,65 570,25 680,25" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+ <g fill="#16324f" text-anchor="middle"><text x="45" y="18">tétlen=1</text><text x="95" y="85" font-weight="700">START (0)</text>
+ <text x="145" y="85">D0</text><text x="195" y="85">D1</text><text x="245" y="85">D2</text><text x="295" y="85">D3</text><text x="345" y="85">D4</text><text x="395" y="85">D5</text><text x="445" y="85">D6</text><text x="495" y="85">D7</text>
+ <text x="545" y="85" fill="#b45309">paritás</text><text x="595" y="85" font-weight="700">STOP (1)</text></g>
+ <g stroke="#d6dee6"><line x1="120" y1="20" x2="120" y2="70"/><line x1="520" y1="20" x2="520" y2="70"/><line x1="570" y1="20" x2="570" y2="70"/><line x1="620" y1="20" x2="620" y2="70"/></g>
+</svg><figcaption>UART keret: start bit (0) – 5…9 adatbit (LSB elöl) – opcionális paritás – stop bit (1)</figcaption></figure>
+<table><tr><th></th><th>UART</th><th>SPI</th><th>I²C</th><th>USB</th></tr>
+<tr><td>Típus</td><td>soros, <b>aszinkron</b></td><td>soros, szinkron, <b>full-duplex</b></td><td>soros, szinkron, <b>fél-duplex</b></td><td>soros, differenciális, host-központú</td></tr>
+<tr><td>Vezetékek</td><td>RXD, TXD, GND</td><td>SCLK, MOSI, MISO, CS/SS (4)</td><td>SCL (órajel), SDA (adat)</td><td>VBUS (+5 V), GND, D+, D−</td></tr>
+<tr><td>Topológia</td><td>pont-pont</td><td>1 master, több slave (külön CS)</td><td>több master, több slave (címzés)</td><td>csillag, 1 host, max. 127 eszköz</td></tr>
+<tr><td>Címzés</td><td>–</td><td>CS vonallal</td><td>7 (10) bites cím + R/W bit</td><td>1–127 eszközcím + végpontok</td></tr>
+<tr><td>Sebesség</td><td>szabványos baud: 9600 … 115200 bit/s</td><td>akár 10+ Mbit/s (1–70 MHz SCLK)</td><td>10 kbit/s – 3,4 Mbit/s</td><td>Mbit/s – Gbit/s</td></tr>
+<tr><td>Jellemző</td><td>mindkét félnek azonos beállítás kell (baud, adatbit, paritás, stop)</td><td>„buffer-csere”: 2 shift-regiszter körbe → 8 órajel után kicserélődnek</td><td>open-drain + felhúzó ellenállás; ACK, arbitráció, clock stretching</td><td>token/adat/státusz csomag, CRC <span class="x">(ciklikus redundancia-ellenőrzés)</span></td></tr></table>
+<div class="small">
+<p><b>UART</b> <span class="x">(Universal Asynchronous Receiver Transmitter)</span>: nincs közös órajel. TTL szintek: 0 = 0–0,8 V, 1 = 2,4–5 V. A vevő lefutó élnél fél bitidőt vár (zajszűrés), majd minden bitidő közepén mintavételez. Az RS-232 hasonló, más feszültségszintekkel.</p>
+<p><b>SPI</b> <span class="x">(Serial Peripheral Interface)</span>: a master választja ki a slave-et (CS aktív), adja az órajelet; minden órajelre egy bit megy MOSI-n és egy jön MISO-n. Előny: gyors, egyszerű, tetszőleges szóhossz; hátrány: sok vezeték, kis hatótáv.</p>
+<p><b>I²C</b> <span class="x">(Inter-Integrated Circuit)</span>: START/STOP feltétel: SDA vált, miközben SCL magas (máskor SDA csak SCL alacsonynál változhat). Cím után az első bit jelzi írás/olvasás; általános hívási cím → minden slave-nek. Több master → <b>arbitráció</b> (ki kapja a buszt). Rokon: SMBus.</p>
+<p><b>USB</b> <span class="x">(Universal Serial Bus)</span>: a host kezdeményez minden tranzakciót (token → opcionális adat → státusz/nyugta). A végpont (endpoint) az eszköz adatpuffere; EP0 kötelező (vezérlés). Átviteli típusok: <b>control</b> (konfigurálás), <b>interrupt</b> (kevés, valós idejű adat, pl. egér), <b>isochronous</b> (állandó sávszélesség, pl. hang), <b>bulk</b> (nagy, nem időkritikus adat, pl. nyomtató).</p>
+</div>
+<!--B-->
+<h3>Programegységek</h3>
+<p>Az eljárásorientált (procedurális) nyelvekben a program szövege többé-kevésbé önálló részekre, <b>programegységekre</b> tagolható: <span class="pill a">alprogram</span><span class="pill a">blokk</span><span class="pill a">csomag</span><span class="pill a">task</span>. Fordítás szerint: külön fordítható, nem egymásba ágyazható részek (pl. FORTRAN); egy egységként fordított, mélységben strukturált program (pl. Pascal); vagy a kettő keveréke (pl. Ada).</p>
+
+<h3>Alprogram</h3>
+<p>Az újrafelhasználás és a <b>procedurális absztrakció</b> eszköze: az ismétlődő programrészt egyszer írjuk meg, formális paraméterekkel látjuk el, és ahol kell, meghívjuk.</p>
+<div class="two"><div>
+<p><b>Felépítés:</b> fej (specifikáció) – törzs (implementáció) – vég.<br><b>Komponensek:</b> név, formális paraméterlista, törzs (deklarációk + utasítások), környezet (a globális változók összessége).</p>
+</div><div>
+<table class="plain"><tr><th>Eljárás</th><th>Függvény</th></tr>
+<tr><td style="font-weight:400">tevékenységet hajt végre</td><td>egy értéket ad vissza (típusa megadott)</td></tr>
+<tr><td style="font-weight:400">utasításként hívjuk (néhol <code>CALL</code>)</td><td>kifejezésben hívjuk</td></tr>
+</table></div></div>
+<p class="small"><b>Mellékhatás</b>: a függvény megváltoztatja paramétereit vagy környezetét – általában kerülendő. Visszatérési érték megadása: a függvény nevének értékadással, vagy külön utasítással (<code>return</code>). Szabálytalan befejezés: <code>GOTO</code>-val kiugrás, ill. függvénynél visszatérési érték nélkül. A <b>főprogram</b> speciális egység: ő kapja az indításkor a vezérlést, és a befejeződésekor ér véget a program.</p>
+<p><b>Hívási lánc, rekurzió:</b> a hívási lánc első tagja a főprogram; mindegyik tag aktív, de csak az utoljára hívott működik (LIFO). <b>Rekurzió</b>: aktív alprogram újrahívása – <i>közvetlen</i> (önmagát hívja; speciális eset a <i>farokrekurzió</i>, amikor a hívás az utolsó utasítás) vagy <i>közvetett</i>. Minden rekurzió átírható iterációvá (farokrekurziót a fordító is átírja); az iteráció általában gyorsabb, kevesebb memóriát használ.</p>
+
+<h3>Paraméterkiértékelés és paraméterátadás</h3>
+<p><b>Paraméterkiértékelés</b>: a hívásnál a formális és aktuális paraméterek egymáshoz rendelése. A formális lista az elsődleges (egy van), aktuális lista hívásonként. Kérdései:</p>
+<ul><li><b>Melyik melyikhez?</b> – sorrendi kötés (általános) vagy név szerinti kötés.</li>
+<li><b>Hány aktuális paraméter?</b> – fix számú (esetleg alapértelmezett értékekkel) vagy változó számú.</li>
+<li><b>Típusviszony?</b> – típusegyenértékűség vagy típuskényszerítés (automatikus konverzió).</li></ul>
+<table><tr><th>Átadási mód</th><th>Mi adódik át</th><th>Irány</th><th>Megjegyzés</th></tr>
+<tr><td>Érték szerinti</td><td>az aktuális paraméter <b>értéke</b> másolódik a formális címére</td><td>be (input)</td><td>a hívott a saját területén dolgozik (pl. C)</td></tr>
+<tr><td>Cím szerinti</td><td>az aktuális paraméter <b>címe</b></td><td>kétirányú</td><td>a hívott a hívó területén dolgozik</td></tr>
+<tr><td>Eredmény szerinti</td><td>cím; a végén az eredmény visszamásolódik</td><td>ki (output)</td><td>saját területen számol</td></tr>
+<tr><td>Érték-eredmény szerinti</td><td>érték + cím; a végén visszamásolás</td><td>kétirányú</td><td>kétszeres másolás</td></tr>
+<tr><td>Név szerinti</td><td>szimbólumsorozat; a formális név minden előfordulását helyettesíti</td><td>kétirányú</td><td>a hívás környezetében értelmezve</td></tr>
+<tr><td>Szöveg szerinti</td><td>mint név szerinti, de a helyettesítés csak az első előforduláskor</td><td>kétirányú</td><td>késleltetett</td></tr></table>
+<p class="small">Nyelvek: csak egy mód (C: érték); explicit megadás (Ada: <code>in</code>, <code>out</code>, <code>in out</code>); a formális/aktuális paraméter típusa dönt (PL/I). Paraméterfajták: <b>input</b>, <b>output</b>, <b>input-output</b>.</p>
+
+<h3>Blokk, hatáskör, láthatóság</h3>
+<p><b>Blokk</b>: csak más programegységen belül állhat; van kezdete, törzse (deklarációk + utasítások), vége; <b>nincs paramétere</b>, néha van neve (címke). Ott állhat, ahol végrehajtható utasítás; aktivizálás szekvenciálisan vagy <code>GOTO</code>-val. Szerepe: a <b>nevek hatáskörének elhatárolása</b>.</p>
+<p><b>Hatáskör</b> (szinonimája a láthatóság): a programszöveg azon része, ahol egy név ugyanazt az eszközt jelenti. <b>Lokális név</b>: az adott egységben deklarált; <b>szabad név</b>: ott használt, de nem ott deklarált; <b>globális név</b>: nem lokális, de látható.</p>
+<table><tr><th></th><th>Statikus hatáskörkezelés</th><th>Dinamikus hatáskörkezelés</th></tr>
+<tr><td>Mikor / ki</td><td>fordítási idő, fordító</td><td>futási idő, futtató rendszer</td></tr>
+<tr><td>Alapja</td><td>a programszöveg egységszerkezete</td><td>a hívási lánc</td></tr>
+<tr><td>Szabad név feloldása</td><td>kifelé lépked a tartalmazó egységeken</td><td>visszafelé lépked a hívási láncon</td></tr>
+<tr><td>Hatáskör</td><td>a deklaráló egység + a tartalmazott egységek (ha nincs újradeklarálás); <b>befelé terjed, kifelé soha</b></td><td>a deklaráló egység + a belőle induló hívási lánc egységei</td></tr>
+<tr><td>Ha nem található</td><td>fordítási hiba vagy automatikus deklaráció</td><td>futási hiba vagy automatikus deklaráció</td></tr></table>
+<p class="small">Az eljárásorientált nyelvek statikus hatáskörkezelést használnak. A formális paraméterek az alprogram lokális nevei; a programegység neve az egység számára globális.</p>
+
+<h3>Absztrakt adattípus és generikus programozás</h3>
+<div class="box def"><div class="bt">Absztrakt adattípus (ADT)</div>
+<p>Absztrakt adatok halmazát és a rajtuk végezhető műveleteket adja meg, a konkrét (gépi) megvalósítástól függetlenül. Megvalósítja a <b>bezárást (információrejtést)</b>: a reprezentáció és a műveletek implementációja rejtett, az értékekhez csak az interfészen át férünk hozzá → nem ronthatók el. Példák: verem, sor, lista, halmaz, fa, gráf, komplex szám.</p></div>
+<p><b>Generikus programozás</b>: az újrafelhasználás eszköze; <b>paraméterezhető forrásszöveg-minta</b> (sablon), amelyet a fordító kezel: aktuális paraméterekkel – akár <b>típussal</b> is – konkrét szöveg generálható belőle, majd lefordítható. Bármely paradigmába beépíthető (pl. C++ template, Java/C# generics, Ada generic).</p>
+
+<h3>I/O eszközök, állománykezelés</h3>
+<p>Az I/O a perifériákkal való kommunikáció; a nyelvek itt térnek el leginkább (sokszor implementációfüggő). Központi fogalom az <b>állomány</b>: <b>logikai</b> (programbeli, névvel és attribútumokkal) ↔ <b>fizikai</b> (az operációs rendszer szintjén létező).</p>
+<div class="two"><div>
+<p class="small"><b>Funkció szerint:</b> input (csak olvasás, léteznie kell), output (csak írás, a feldolgozás hozza létre), input-output (mindkettő).</p>
+<p class="small"><b>Átviteli mód:</b> <i>folyamatos</i> (van konverzió: a periférián karaktersorozat, a tárban belső ábrázolás – formátum kell) és <i>bináris/rekord</i> (nincs konverzió, csak háttértárnál).</p>
+</div><div>
+<p class="small"><b>Lépések:</b></p>
+<ol class="small"><li>deklaráció (név, attribútumok)</li><li>összerendelés logikai ↔ fizikai</li><li>megnyitás (OS ellenőrzi az attribútumokat; esetleg itt dől el a funkció)</li><li>feldolgozás (olvasás változólistába, írás kifejezéslistából)</li><li>lezárás (könyvtárinformációk frissítése; output fájlt kötelező)</li></ol>
+</div></div>
+<p class="small"><b>C nyelvben</b> az I/O nem része a nyelvnek, standard könyvtári függvények végzik (<code>fopen</code>, <code>fprintf</code>, <code>fread</code>…); bináris és folyamatos átvitel is van.</p>
+
+<h3>Kivételkezelés</h3>
+<p>A megszakítások kezelését az operációs rendszertől a <b>program szintjére</b> hozza. <b>Kivétel</b>: megszakítást okozó esemény (pl. nullával osztás); <b>kivételkezelő</b>: az a programrész, amely a kivétel bekövetkezésekor lefut. Eseményvezérelt programozást tesz lehetővé. A kivételeknek neve és kódja van; figyelésük letiltható (ilyenkor a program úgy fut tovább, mintha mi sem történt volna – kiszámíthatatlan következménnyel). Modern forma: <code>try – catch – finally</code>, <code>throw</code>.</p>
+
+<h3>Párhuzamos programozás</h3>
+<p>A Neumann-gép szekvenciális; egy végrehajtás alatt álló program a <b>folyamat (processz)</b> – saját erőforrásokkal, memóriával, jogosultságokkal; a <b>szál (thread)</b> a processz része, a szálak erőforrásokon osztoznak (állapotai: futó, várakozó, befejezett). Egymagos CPU-n a párhuzamosság csak látszólagos (időosztás).</p>
+<table><tr><th>Alapfogalom</th><th>Jelentés</th></tr>
+<tr><td>Kommunikáció</td><td>a folyamatok adatot cserélnek</td></tr>
+<tr><td>Szinkronizáció</td><td>bizonyos pontokon találkozniuk kell (pl. egyik a másik eredményére vár)</td></tr>
+<tr><td>Konkurencia</td><td>a folyamatok versengenek az erőforrásokért</td></tr>
+<tr><td>Kölcsönös kizárás</td><td>amíg az egyik módosít egy adatot, a másik nem használhatja (pl. mutex, szemafor)</td></tr></table>

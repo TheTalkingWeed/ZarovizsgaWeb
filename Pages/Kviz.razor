@@ -1,0 +1,73 @@
+@page "/kviz"
+@inject QuizService Quiz
+@inject ProgressService Progress
+@inject NavigationManager Nav
+
+<PageTitle>Kvíz – Záróvizsga</PageTitle>
+
+<div class="page-head">
+    <h1>Kvíz</h1>
+    <p class="muted">Válaszd ki, melyik tételből szeretnél gyakorolni. Minden kvízbe @QuizService.QuizLength véletlenszerűen kiválasztott kérdés kerül a tétel kérdésbankjából, a válaszok sorrendje is keveredik.</p>
+</div>
+
+<div class="quiz-options">
+    <div class="opt-group">
+        <div class="opt-label">Melyik rész?</div>
+        <div class="seg">
+            <button class="@(part == "AB" ? "on" : "")" @onclick='() => part = "AB"'>A + B</button>
+            <button class="@(part == "A" ? "on" : "")" @onclick='() => part = "A"'>Csak A</button>
+            <button class="@(part == "B" ? "on" : "")" @onclick='() => part = "B"'>Csak B</button>
+        </div>
+    </div>
+    <label class="switch">
+        <input type="checkbox" @bind="weak" />
+        <span class="switch-ui"></span>
+        <span>A még nem látott és elrontott kérdések előnyben</span>
+    </label>
+</div>
+
+@if (counts is null || data is null)
+{
+    <div class="loading">Kérdésbankok betöltése…</div>
+}
+else
+{
+    <div class="card-grid quiz-grid">
+        <button class="qcard mixed" @onclick="() => Start(0)">
+            <div class="qcard-head"><span class="num-badge amber">★</span><span class="qcount">@counts.Values.Sum() kérdés</span></div>
+            <div class="qcard-title">Vegyes kvíz</div>
+            <div class="muted small">Mind a 15 tételből – vizsgaszimuláció</div>
+            @{ var mixed = data.Results.Where(r => r.Tetel == 0).ToList(); }
+            <div class="qcard-foot">@(mixed.Count == 0 ? "Még nem töltötted ki" : $"Legjobb: {mixed.Max(r => r.Percent):0}% · {mixed.Count}×")</div>
+        </button>
+        @foreach (var t in TetelService.All)
+        {
+            var res = data.Results.Where(r => r.Tetel == t.Num).ToList();
+            var m = ProgressService.Mastery(data, t.Num, counts[t.Num]);
+            <button class="qcard" @onclick="() => Start(t.Num)">
+                <div class="qcard-head"><span class="num-badge">@t.Num</span><span class="qcount">@counts[t.Num] kérdés</span></div>
+                <div class="qcard-title"><span class="tag">A</span>@t.ShortA</div>
+                <div class="qcard-title"><span class="tag b">B</span>@t.ShortB</div>
+                <div class="qcard-foot">
+                    <span>@(res.Count == 0 ? "Még nem töltötted ki" : $"Legjobb: {res.Max(r => r.Percent):0}% · {res.Count}×")</span>
+                    <ProgressBar Value="@m" />
+                </div>
+            </button>
+        }
+    </div>
+}
+
+@code {
+    private Dictionary<int, int>? counts;
+    private ProgressData? data;
+    private string part = "AB";
+    private bool weak = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        data = await Progress.GetAsync();
+        counts = await Quiz.GetCountsAsync();
+    }
+
+    private void Start(int n) => Nav.NavigateTo($"kviz/{n}?resz={part}&gyenge={(weak ? 1 : 0)}");
+}

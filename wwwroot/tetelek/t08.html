@@ -1,0 +1,108 @@
+<h3>Beágyazott rendszer – fogalom, alkalmazások</h3>
+<div class="box def"><div class="bt">Definíció</div>
+<p>Olyan <b>speciális célú</b> számítógépes rendszer, amely egy nagyobb rendszer (készülék, jármű, gép) része, és annak egy jól meghatározott feladatát látja el (vezérlés, mérés, kommunikáció); a hardver és a szoftver együtt, a feladatra optimalizálva készül. Gyakran a felhasználó számára „láthatatlan”.</p></div>
+<p class="small"><b>Alkalmazások</b>: járműipar (egy autóban 50–100 ECU <span class="x">(Electronic Control Unit – elektronikus vezérlőegység)</span>: ABS, motorvezérlés, légzsák), háztartási gépek, okostelefon, orvosi eszközök (pacemaker), ipari automatizálás (PLC), repülés, vasút, telekommunikáció, IoT <span class="x">(Internet of Things – dolgok internete)</span>, okosotthon.</p>
+
+<h3>Követelmények</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Időzítési követelmények</b>: a válasznak adott időn belül kell megszületnie (valós idejűség).</li>
+<li><b>Megbízhatóság, biztonság</b> (safety – ne okozzon kárt; security – támadások elleni védelem), rendelkezésre állás.</li>
+<li><b>Alacsony fogyasztás</b> (akkumulátoros üzem), kis méret, alacsony ár (nagy sorozat).</li>
+<li>Környezeti hatások tűrése (hőmérséklet, rezgés, EMC <span class="x">(elektromágneses összeférhetőség)</span>).</li>
+<li>Hosszú élettartam, karbantartás nélküli működés.</li>
+</ul></div><div>
+<div class="box warn"><div class="bt">Biztonságkritikus rendszerek</div><p class="small">Hiba esetén emberélet vagy nagy érték van veszélyben (repülés, vasút, orvosi eszköz). Tanúsítás szabványok szerint: <b>ARP 4754</b> (repülőgép-rendszerek fejlesztése), <b>DO-178B/C</b> (repülési szoftver), <b>EN 50128</b> (vasúti szoftver), ISO 26262 (autóipar). Technikák: <b>redundancia</b> (többszörözött egységek, szavazás), <b>particionálás</b> (a funkciók egymástól elszigetelt futtatása időben és memóriában), hibatűrés, watchdog <span class="x">(felügyelő időzítő, lefagyáskor újraindít)</span>.</p></div>
+</div></div>
+
+<h3>Valós idejű és reaktív rendszerek</h3>
+<div class="box def"><div class="bt">Valós idejű rendszer</div><p class="small">A működés helyessége nemcsak a logikai eredménytől, hanem attól is függ, hogy az eredmény <b>mikor</b> születik meg: a rendszernek a környezeti eseményekre előre meghatározott <b>határidőn</b> (deadline) belül kell reagálnia. A valós idejű nem „gyorsat”, hanem <b>kiszámíthatót (determinisztikusat)</b> jelent.</p></div>
+<table><tr><th></th><th>Kemény (hard) valós idejű</th><th>Puha (soft) valós idejű</th></tr>
+<tr><td>Határidő túllépése</td><td>a rendszer <b>hibás</b>, katasztrofális következmény</td><td>csak a szolgáltatás minősége romlik</td></tr>
+<tr><td>Példa</td><td>légzsák, ABS, repülésirányítás, pacemaker</td><td>videó-lejátszás, VoIP, játékok</td></tr></table>
+<ul class="small">
+<li><b>Válaszidő</b>: az esemény bekövetkezésétől a rendszer reakciójáig eltelt idő; a legrosszabb esetre (WCET <span class="x">(Worst-Case Execution Time – legrosszabb végrehajtási idő)</span>) kell tervezni.</li>
+<li><b>RTOS</b> <span class="x">(Real-Time Operating System, pl. FreeRTOS)</span>: prioritásos, preemptív ütemezés, determinisztikus megszakításkezelés.</li>
+<li><b>Reaktív rendszer</b>: folyamatos kölcsönhatásban áll a környezetével, és annak <b>eseményeire reagál</b> (nem bemenet → kimenet → leáll jellegű); tipikusan végtelen ciklusban fut, állapotgéppel modellezhető. A legtöbb beágyazott rendszer reaktív.</li>
+</ul>
+
+<h3>Felépítés</h3>
+<figure><svg viewBox="0 0 640 120" width="600" font-family="Segoe UI" font-size="10.5">
+ <defs><marker id="ar81" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#16324f"/></marker></defs>
+ <rect x="5" y="40" width="100" height="44" rx="6" fill="#f3effc" stroke="#5b21b6"/><text x="55" y="59" text-anchor="middle" font-weight="700">Érzékelők</text><text x="55" y="74" text-anchor="middle" font-size="9">(szenzorok)</text>
+ <rect x="150" y="40" width="80" height="44" rx="6" fill="#eef2f6" stroke="#16324f"/><text x="190" y="66" text-anchor="middle">A/D, kondic.</text>
+ <rect x="270" y="25" width="120" height="74" rx="8" fill="#e6f4f2" stroke="#0f766e" stroke-width="2"/><text x="330" y="55" text-anchor="middle" font-weight="700">Feldolgozó</text><text x="330" y="70" text-anchor="middle">egység + memória</text><text x="330" y="85" text-anchor="middle" font-size="9">(MCU, DSP, FPGA)</text>
+ <rect x="430" y="40" width="80" height="44" rx="6" fill="#eef2f6" stroke="#16324f"/><text x="470" y="66" text-anchor="middle">D/A, meghajtó</text>
+ <rect x="545" y="40" width="90" height="44" rx="6" fill="#fff7e6" stroke="#b45309"/><text x="590" y="59" text-anchor="middle" font-weight="700">Beavatkozók</text><text x="590" y="74" text-anchor="middle" font-size="9">(aktuátorok)</text>
+ <g stroke="#16324f" stroke-width="1.6" marker-end="url(#ar81)"><line x1="105" y1="62" x2="148" y2="62"/><line x1="230" y1="62" x2="268" y2="62"/><line x1="390" y1="62" x2="428" y2="62"/><line x1="510" y1="62" x2="543" y2="62"/><line x1="330" y1="99" x2="330" y2="116"/></g>
+ <text x="340" y="115" font-size="9">kommunikációs interfészek (CAN, Ethernet, WiFi…)</text>
+ <text x="330" y="15" text-anchor="middle" font-size="9">← környezet (fizikai folyamat) →</text>
+</svg><figcaption>Beágyazott rendszer felépítése: érzékelés → feldolgozás → beavatkozás</figcaption></figure>
+<p class="small"><b>Interfészek</b>: chipen belüli/kártyán belüli: SPI, I²C, UART; eszközök között: USB; járműipar: <b>CAN</b> <span class="x">(Controller Area Network – megbízható, prioritásos járműbusz)</span>, <b>FlexRay</b> <span class="x">(gyorsabb, determinisztikus járműbusz)</span>, LIN; hálózat: Ethernet; vezeték nélküli: WiFi, Bluetooth, ZigBee <span class="x">(kis fogyasztású szenzorhálózati protokoll)</span>.</p>
+<table><tr><th>Feldolgozó egység</th><th>Jellemző</th></tr>
+<tr><td>MCU (mikrokontroller)</td><td>CPU + memória + perifériák egy chipen; olcsó, kis fogyasztás (pl. ARM Cortex-M, AVR)</td></tr>
+<tr><td>DSP / ASIP</td><td>jelfeldolgozásra / adott alkalmazásra optimalizált utasításkészletű processzor <span class="x">(ASIP: Application-Specific Instruction-set Processor)</span></td></tr>
+<tr><td>ASIC</td><td>egyedi célra gyártott chip: leggyorsabb, legkisebb fogyasztás, de drága tervezés, nem módosítható</td></tr>
+<tr><td>CPLD / FPGA</td><td>programozható logika: párhuzamos, újrakonfigurálható hardver</td></tr>
+<tr><td>SoC</td><td>teljes rendszer egy chipen <span class="x">(System on Chip: CPU-magok, GPU, memóriavezérlő, perifériák)</span></td></tr></table>
+
+<h3>Hardver- és szoftverrétegek (absztrakciós szintek)</h3>
+<div class="two"><div>
+<figure><svg viewBox="0 0 300 250" width="290" font-family="Segoe UI" font-size="10.5">
+ <g stroke-width="1.3">
+ <rect x="10" y="5" width="280" height="25" rx="4" fill="#fff7e6" stroke="#b45309"/><rect x="10" y="33" width="280" height="25" rx="4" fill="#fff7e6" stroke="#b45309"/>
+ <rect x="10" y="61" width="280" height="25" rx="4" fill="#e6f4f2" stroke="#0f766e"/><rect x="10" y="89" width="280" height="25" rx="4" fill="#e6f4f2" stroke="#0f766e"/>
+ <rect x="10" y="117" width="280" height="25" rx="4" fill="#eef2f6" stroke="#16324f"/><rect x="10" y="145" width="280" height="25" rx="4" fill="#eef2f6" stroke="#16324f"/>
+ <rect x="10" y="173" width="280" height="25" rx="4" fill="#f3effc" stroke="#5b21b6"/><rect x="10" y="201" width="280" height="25" rx="4" fill="#f3effc" stroke="#5b21b6"/></g>
+ <g text-anchor="middle"><text x="150" y="22"><tspan font-weight="700">Alkalmazói szoftver</tspan> (programok)</text><text x="150" y="50"><tspan font-weight="700">Operációs rendszer</tspan> (RTOS, driverek)</text>
+ <text x="150" y="78"><tspan font-weight="700">Architektúra</tspan> (ISA: ARM, x86, MIPS)</text><text x="150" y="106"><tspan font-weight="700">Mikroarchitektúra</tspan> (adatút, vezérlő)</text>
+ <text x="150" y="134"><tspan font-weight="700">Logika</tspan> (összeadó, regiszter)</text><text x="150" y="162"><tspan font-weight="700">Digitális áramkörök</tspan> (kapuk)</text>
+ <text x="150" y="190"><tspan font-weight="700">Analóg áramkörök</tspan> (erősítők)</text><text x="150" y="218"><tspan font-weight="700">Eszközök, fizika</tspan> (tranzisztor, elektron)</text></g>
+ <text x="150" y="243" text-anchor="middle" font-size="9" fill="#5b6b7b">szoftver ↑   ·   hardver ↓</text>
+</svg></figure>
+</div><div>
+<ul class="small">
+<li><b>Eszközfizika</b>: elektronok mozgása, félvezetők.</li>
+<li><b>Eszközök</b>: tranzisztor, dióda, ellenállás.</li>
+<li><b>Analóg áramkörök</b>: erősítők, szűrők.</li>
+<li><b>Digitális áramkörök</b>: logikai kapuk (két feszültségszint).</li>
+<li><b>Logika</b>: összeadók, multiplexerek, tárolók, regiszterek.</li>
+<li><b>Mikroarchitektúra</b>: az ISA megvalósítása – egyciklusos, többciklusos, futószalagos (pipelined).</li>
+<li><b>Architektúra</b> (ISA): a programozó által látott utasítások, regiszterek (ARM, x86, MIPS).</li>
+<li><b>Operációs rendszer</b>: erőforrás-kezelés, I/O, ütemezés; meghajtók (driverek), HAL <span class="x">(Hardware Abstraction Layer)</span>.</li>
+<li><b>Alkalmazói réteg</b>: a konkrét feladatot megvalósító program; az alsó rétegeket API-kon keresztül használja.</li>
+</ul></div></div>
+<!--B-->
+<h3>Hálózatfelügyelet</h3>
+<p class="small">A hálózati eszközök és szolgáltatások <b>állapotának, forgalmának és teljesítményének</b> folyamatos figyelése, a hibák gyors észlelése és jelzése. <b>Aktív monitorozás</b>: a felügyelő rendszer maga küld próbacsomagokat (ping, HTTP-kérés) és méri a választ. <b>Passzív monitorozás</b>: a meglévő forgalmat / az eszközök által küldött adatokat (SNMP, naplók) gyűjti, nem terheli a hálózatot.</p>
+
+<div class="two"><div>
+<h3>MRTG</h3>
+<p class="small"><b>MRTG</b> <span class="x">(Multi Router Traffic Grapher)</span>: ingyenes, nyílt forráskódú eszköz a hálózati kapcsolatok <b>forgalmi terhelésének</b> mérésére és megjelenítésére.</p>
+<ul class="small">
+<li>Perl és C nyelven íródott, Linuxon és Windowson is fut.</li>
+<li><b>SNMP</b>-vel <span class="x">(Simple Network Management Protocol)</span> kérdezi le az eszközök (router, switch) forgalmi számlálóit (be/ki bájtok).</li>
+<li><b>5 percenként</b> gyűjt, és ebből <b>HTML-oldalakat PNG grafikonokkal</b> készít.</li>
+<li><b>Napi, heti, havi, éves</b> grafikon és statisztika (átlag, maximum); <b>2 évnyi napló</b>, a régebbi adatokat összevonja → a napló mérete nem nő.</li>
+<li>Bármely SNMP-változó (CPU-terhelés, hőmérséklet, lemez) ábrázolható; külső szkriptekkel is bővíthető.</li>
+<li>Hasonló: RRDtool, Cacti; Windowsra: PRTG.</li>
+</ul></div><div>
+<h3>Nagios</h3>
+<p class="small">Nyílt forráskódú (GPLv2) <b>rendszer- és hálózatfelügyeleti</b> alkalmazás: hosztokat és szolgáltatásokat figyel, és <b>riaszt</b>, ha valami elromlik, majd ha helyreállt.</p>
+<ul class="small">
+<li>Szolgáltatások figyelése: SMTP, POP3, HTTP, SSH, ping stb.; erőforrások: CPU, memória, lemez, naplók.</li>
+<li><b>Pluginek</b> (bővítmények) végzik az ellenőrzést: egyszerűen írhatók saját szkriptek is (OK / WARNING / CRITICAL / UNKNOWN).</li>
+<li><b>Értesítés</b> e-mailben, SMS-ben, egyéb módon; eszkaláció.</li>
+<li><b>Eseménykezelők</b>: hiba esetén automatikus beavatkozás (pl. szolgáltatás újraindítása).</li>
+<li><b>Soft / hard állapot</b>: többszöri sikertelen ellenőrzés után lesz „hard” hiba → kevesebb téves riasztás.</li>
+<li><b>Hoszt-függőségek</b> (szülő-gyermek): egy router kiesésekor nem riaszt a mögötte lévő összes gépre.</li>
+<li>Webes felület az állapot, napló, jelentések megtekintéséhez.</li>
+<li>Távoli gépek belső adataihoz <b>ágensek</b>: NRPE <span class="x">(Nagios Remote Plugin Executor)</span>, NRDP, NSClient++ (Windows), NCPA.</li>
+</ul></div></div>
+<table><tr><th>Szempont</th><th>MRTG</th><th>Nagios</th></tr>
+<tr><td>Fő feladat</td><td>forgalom / terhelés <b>mérése, grafikonok</b></td><td><b>állapotfigyelés és riasztás</b></td></tr>
+<tr><td>Adatgyűjtés</td><td>SNMP lekérdezés (5 percenként)</td><td>pluginek, ágensek, SNMP, aktív és passzív ellenőrzések</td></tr>
+<tr><td>Kimenet</td><td>HTML oldal, PNG grafikonok, statisztikák</td><td>webes állapotfelület, értesítések, jelentések</td></tr>
+<tr><td>Riasztás</td><td>alapból nincs (küszöb-szkript lehetséges)</td><td>beépített (e-mail, SMS), eszkaláció</td></tr>
+<tr><td>Erősség</td><td>trendek, kapacitástervezés</td><td>gyors hibafelismerés, automatikus beavatkozás</td></tr></table>
+<p class="small">A két eszköz <b>kiegészíti</b> egymást: az MRTG a teljesítmény-trendeket, a Nagios a rendelkezésre állást felügyeli.</p>

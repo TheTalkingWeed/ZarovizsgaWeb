@@ -1,0 +1,88 @@
+﻿@page "/"
+@inject ProgressService Progress
+@inject QuizService Quiz
+
+<PageTitle>Záróvizsga-tételek</PageTitle>
+
+<section class="hero">
+    <div class="hero-kicker">Mérnökinformatikus BSc · Záróvizsga</div>
+    <h1>Záróvizsga-tételek<br />tömörített kidolgozás</h1>
+    <p>15 tétel, mindegyik A és B résszel: a felelethez szükséges lényeg táblázatokkal és ábrákkal. Gyakorolj kvízekkel, és kövesd a haladásodat.</p>
+    <div class="hero-actions">
+        <a class="btn btn-light" href="tetelek">Tételek böngészése</a>
+        <a class="btn btn-amber" href="kviz">Kvíz indítása</a>
+    </div>
+</section>
+
+@if (data is not null && counts is not null)
+{
+    var totalQ = counts.Values.Sum();
+    var mastered = data.Questions.Count(q => q.Value.LastCorrect);
+    var avg = data.Results.Count == 0 ? 0 : data.Results.Average(r => r.Percent);
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-label">Átnézett tételrészek</div>
+            <div class="stat-value">@data.Read.Count<small> / 30</small></div>
+            <ProgressBar Value="@(100.0 * data.Read.Count / 30)" />
+        </div>
+        <div class="stat">
+            <div class="stat-label">Elsajátított kérdések</div>
+            <div class="stat-value">@mastered<small> / @totalQ</small></div>
+            <ProgressBar Value="@(totalQ == 0 ? 0 : 100.0 * mastered / totalQ)" Variant="amber" />
+        </div>
+        <div class="stat">
+            <div class="stat-label">Kitöltött kvízek</div>
+            <div class="stat-value">@data.Results.Count</div>
+            <div class="muted small">@(data.Results.Count == 0 ? "Még nincs kitöltés" : $"Utolsó: {data.Results[^1].Date:yyyy.MM.dd. HH:mm}")</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Átlagos eredmény</div>
+            <div class="stat-value">@avg.ToString("0")<small>%</small></div>
+            <ProgressBar Value="@avg" Variant="navy" />
+        </div>
+    </div>
+
+    <h2 class="section-title">Tételek</h2>
+    <div class="card-grid">
+        @foreach (var t in TetelService.All)
+        {
+            var m = ProgressService.Mastery(data, t.Num, counts.GetValueOrDefault(t.Num));
+            var best = data.Results.Where(r => r.Tetel == t.Num).Select(r => r.Percent).DefaultIfEmpty(-1).Max();
+            <div class="tcard">
+                <a class="tcard-link" href="@($"tetel/{t.Num}")">
+                    <div class="tcard-head">
+                        <span class="num-badge">@t.Num</span>
+                        <span class="read-dots">
+                            <span class="dot @(data.Read.Contains($"{t.Code}A") ? "on" : "")" title="A rész átnézve">A</span>
+                            <span class="dot b @(data.Read.Contains($"{t.Code}B") ? "on" : "")" title="B rész átnézve">B</span>
+                        </span>
+                    </div>
+                    <div class="tcard-part"><span class="tag">A</span>@t.ShortA</div>
+                    <div class="tcard-part"><span class="tag b">B</span>@t.ShortB</div>
+                </a>
+                <div class="tcard-foot">
+                    <div class="tcard-meter">
+                        <span class="muted small">Elsajátítás @m.ToString("0")%</span>
+                        <ProgressBar Value="@m" />
+                    </div>
+                    <a class="btn btn-sm" href="@($"kviz/{t.Num}")">Kvíz@(best >= 0 ? $" · {best:0}%" : "")</a>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="loading">Betöltés…</div>
+}
+
+@code {
+    private ProgressData? data;
+    private Dictionary<int, int>? counts;
+
+    protected override async Task OnInitializedAsync()
+    {
+        data = await Progress.GetAsync();
+        counts = await Quiz.GetCountsAsync();
+    }
+}

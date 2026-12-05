@@ -1,0 +1,20 @@
+@{
+    var r = 42.0;
+    var c = 2 * Math.PI * r;
+    var v = Math.Clamp(Value, 0, 100);
+    var dash = (c * v / 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var gap = c.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var color = v >= 80 ? "var(--teal)" : v >= 50 ? "var(--amber)" : "var(--rose)";
+}
+<svg class="ring" viewBox="0 0 100 100" width="@Size" height="@Size">
+    <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9" />
+    <circle cx="50" cy="50" r="42" fill="none" stroke="@color" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="@dash @gap" transform="rotate(-90 50 50)" />
+    <text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="800" fill="var(--navy)">@Label</text>
+</svg>
+
+@code {
+    [Parameter] public double Value { get; set; }
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public int Size { get; set; } = 110;
+}

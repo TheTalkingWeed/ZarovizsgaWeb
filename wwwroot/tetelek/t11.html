@@ -1,0 +1,190 @@
+<h3>Alapfogalmak</h3>
+<div class="box def"><div class="bt">Folyamat és IPC</div><p class="small"><b>Folyamat (processz)</b>: futó program a saját címterével, erőforrásaival és állapotával; azonosítója a <b>PID</b> <span class="x">(Process ID)</span>; szülő-gyermek viszony (<code>fork()</code>). Az <b>ütemező</b> (scheduler) osztja el köztük a CPU-időt. A folyamatok címterei <b>el vannak szigetelve</b>, ezért adatcseréjükhöz az operációs rendszer eszközei kellenek: <b>IPC</b> <span class="x">(Inter-Process Communication)</span>. Céljai: adatcsere, szinkronizáció, eseményjelzés.</p></div>
+
+<h3>Fájl</h3>
+<div class="two"><div>
+<ul class="small">
+<li>A legegyszerűbb mód: az egyik folyamat ír a fájlba, a másik olvassa; a fájl <b>megmarad</b> a folyamatok után is (perzisztens).</li>
+<li><b>Szöveges</b> (karakterek, sorok, olvasható) vagy <b>bináris</b> (memóriakép, tömörebb).</li>
+<li>Hátrány: lassú (háttértár), az egyidejű hozzáférést szinkronizálni kell (<b>zárolás</b>: <code>flock</code>/<code>fcntl</code>), a másik fél nem kap értesítést.</li>
+</ul></div><div>
+<table class="small plain"><tr><th>Művelet</th><th>C könyvtár (FILE*)</th><th>Rendszerhívás (fd)</th></tr>
+<tr><td>megnyitás</td><td><code>fopen</code></td><td><code>open</code></td></tr>
+<tr><td>írás / olvasás</td><td><code>fprintf, fwrite / fscanf, fread</code></td><td><code>write / read</code></td></tr>
+<tr><td>pozicionálás</td><td><code>fseek</code></td><td><code>lseek</code></td></tr>
+<tr><td>bezárás</td><td><code>fclose</code></td><td><code>close</code></td></tr></table>
+</div></div>
+
+<h3>Szignál (jelzés)</h3>
+<div class="two"><div>
+<ul class="small">
+<li>Aszinkron <b>értesítés</b> egy folyamatnak egy esemény bekövetkeztéről; adatot (a szignál számán kívül) nem visz.</li>
+<li>Forrás: a kernel (pl. hibás memóriaelérés), másik folyamat (<code>kill()</code>), terminál (Ctrl+C).</li>
+<li>Kezelés: <b>alapértelmezett</b> művelet (pl. leállás), <b>figyelmen kívül hagyás</b>, vagy <b>saját kezelőfüggvény</b> (<code>signal()</code>/<code>sigaction()</code>).</li>
+<li><b>SIGKILL</b> és <b>SIGSTOP</b> nem kapható el és nem hagyható figyelmen kívül.</li>
+<li><code>kill(pid, sig)</code> – küldés; <code>pause()</code> – várakozás szignálra; <code>alarm(s)</code> – SIGALRM időzítés.</li>
+</ul></div><div>
+<table class="small plain"><tr><th>Szignál</th><th>Jelentés</th></tr>
+<tr><td>SIGINT (2)</td><td>megszakítás (Ctrl+C)</td></tr>
+<tr><td>SIGKILL (9)</td><td>azonnali leállítás (nem kezelhető)</td></tr>
+<tr><td>SIGTERM (15)</td><td>kérés a leállásra (kezelhető)</td></tr>
+<tr><td>SIGSEGV (11)</td><td>érvénytelen memóriaelérés</td></tr>
+<tr><td>SIGCHLD</td><td>gyermekfolyamat leállt</td></tr>
+<tr><td>SIGUSR1/2</td><td>felhasználó által definiált</td></tr>
+<tr><td>SIGALRM</td><td>időzítő lejárt</td></tr></table>
+</div></div>
+
+<h3>Socket (csatlakozó)</h3>
+<div class="two"><div>
+<ul class="small">
+<li>Kétirányú kommunikációs végpont; ugyanazon a gépen (<b>Unix domain socket</b>) vagy <b>hálózaton</b> keresztül (IP-cím + port) is működik → elosztott rendszerek alapja.</li>
+<li><b>Stream</b> socket (SOCK_STREAM, <b>TCP</b>): kapcsolatorientált, megbízható, sorrendhelyes bájtfolyam.</li>
+<li><b>Datagram</b> socket (SOCK_DGRAM, <b>UDP</b>): kapcsolat nélküli, üzenetalapú, nem garantált kézbesítés.</li>
+<li>Kliens–szerver modell.</li>
+</ul></div><div>
+<figure><svg viewBox="0 0 300 150" width="285" font-family="Consolas,monospace" font-size="10">
+ <defs><marker id="ar111" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+ <text x="60" y="12" text-anchor="middle" font-family="Segoe UI" font-weight="700">Szerver</text><text x="235" y="12" text-anchor="middle" font-family="Segoe UI" font-weight="700">Kliens</text>
+ <g fill="#e6f4f2" stroke="#0f766e"><rect x="15" y="18" width="90" height="18" rx="3"/><rect x="15" y="40" width="90" height="18" rx="3"/><rect x="15" y="62" width="90" height="18" rx="3"/><rect x="15" y="84" width="90" height="18" rx="3"/><rect x="15" y="106" width="90" height="18" rx="3"/><rect x="15" y="128" width="90" height="18" rx="3"/></g>
+ <g fill="#fff7e6" stroke="#b45309"><rect x="190" y="18" width="90" height="18" rx="3"/><rect x="190" y="84" width="90" height="18" rx="3"/><rect x="190" y="106" width="90" height="18" rx="3"/><rect x="190" y="128" width="90" height="18" rx="3"/></g>
+ <g text-anchor="middle"><text x="60" y="31">socket()</text><text x="60" y="53">bind()</text><text x="60" y="75">listen()</text><text x="60" y="97">accept()</text><text x="60" y="119">recv/send</text><text x="60" y="141">close()</text>
+ <text x="235" y="31">socket()</text><text x="235" y="97">connect()</text><text x="235" y="119">send/recv</text><text x="235" y="141">close()</text></g>
+ <g stroke="#0f766e" stroke-width="1.3" marker-end="url(#ar111)"><line x1="188" y1="93" x2="107" y2="93"/><line x1="188" y1="113" x2="107" y2="113"/><line x1="107" y1="119" x2="188" y2="119"/></g>
+</svg></figure>
+</div></div>
+
+<h3>Csővezeték (pipe)</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Névtelen cső</b>: <code>pipe(fd)</code> → fd[0] olvasó, fd[1] író vég; <b>egyirányú</b>, FIFO bájtfolyam, csak <b>rokon folyamatok</b> (szülő–gyermek, <code>fork()</code> után) között; a kernel pufferében él.</li>
+<li><b>Nevesített cső (FIFO)</b>: <code>mkfifo</code>; a fájlrendszerben névvel látszik → <b>független folyamatok</b> is használhatják; megnyitás után fájlként írható/olvasható.</li>
+<li>Blokkoló működés: üres csőből olvasás vár, tele csőbe írás vár → beépített szinkronizáció.</li>
+</ul></div><div>
+<pre><span class="c"># shell: az első kimenete a második bemenete</span>
+less tmp.txt | wc -c
+
+<span class="k">int</span> fd[2]; pipe(fd);
+<span class="k">if</span> (fork() == 0) {          <span class="c">// gyermek</span>
+  close(fd[1]);
+  read(fd[0], buf, sizeof buf);
+} <span class="k">else</span> {                     <span class="c">// szülő</span>
+  close(fd[0]);
+  write(fd[1], <span class="c">"hello"</span>, 6);
+}</pre>
+</div></div>
+
+<h3>Összehasonlítás</h3>
+<table><tr><th>Eszköz</th><th>Irány</th><th>Kik között</th><th>Adat</th><th>Jellemző</th></tr>
+<tr><td>Fájl</td><td>tetszőleges</td><td>bármely folyamat (akár időben eltolva)</td><td>tetszőleges mennyiség</td><td>perzisztens, lassú, zárolás kell</td></tr>
+<tr><td>Szignál</td><td>egyirányú</td><td>azonos gép, jogosultság szerint</td><td>csak a szignál száma</td><td>aszinkron eseményjelzés</td></tr>
+<tr><td>Névtelen pipe</td><td>egyirányú</td><td>rokon folyamatok</td><td>bájtfolyam</td><td>egyszerű, gyors, kernelpuffer</td></tr>
+<tr><td>Nevesített pipe</td><td>egyirányú</td><td>bármely folyamat, azonos gép</td><td>bájtfolyam</td><td>névvel a fájlrendszerben</td></tr>
+<tr><td>Socket</td><td><b>kétirányú</b></td><td>azonos gép vagy <b>hálózat</b></td><td>folyam / üzenet</td><td>legáltalánosabb, kliens–szerver</td></tr></table>
+<p class="small">További IPC-eszközök: osztott memória (leggyorsabb, szemaforral szinkronizálva), üzenetsor, szemafor.</p>
+<!--B-->
+<h3>Lépésszám, aszimptotikus jelölések</h3>
+<p class="small">Az algoritmus <b>lépésszáma</b> (időbonyolultsága): a végrehajtott alapműveletek (pl. összehasonlítás, mozgatás) száma a bemenet <b>n</b> méretének függvényében. <b>O</b> (felső korlát), <b>Ω</b> (alsó korlát), <b>Θ</b> (pontos nagyságrend). Vizsgáljuk a legjobb, legrosszabb és átlagos esetet.</p>
+<table class="tc small"><tr><th>Osztály</th><th>Név</th><th>n = 1000</th><th>Példa</th></tr>
+<tr><td>O(1)</td><td style="font-weight:400">konstans</td><td style="font-weight:400">1</td><td style="font-weight:400">tömbelem elérése</td></tr>
+<tr><td>O(log n)</td><td style="font-weight:400">logaritmikus</td><td style="font-weight:400">≈ 10</td><td style="font-weight:400">bináris keresés</td></tr>
+<tr><td>O(n)</td><td style="font-weight:400">lineáris</td><td style="font-weight:400">1000</td><td style="font-weight:400">lineáris keresés</td></tr>
+<tr><td>O(n log n)</td><td style="font-weight:400">linearitmikus</td><td style="font-weight:400">≈ 10 000</td><td style="font-weight:400">összefésülő, gyorsrendezés (átlag)</td></tr>
+<tr><td>O(n²)</td><td style="font-weight:400">négyzetes</td><td style="font-weight:400">1 000 000</td><td style="font-weight:400">beszúrásos rendezés</td></tr>
+<tr><td>O(2ⁿ)</td><td style="font-weight:400">exponenciális</td><td style="font-weight:400">≈ 10³⁰¹</td><td style="font-weight:400">összes részhalmaz</td></tr></table>
+
+<h3>Keresések</h3>
+<div class="two"><div>
+<h4>Lineáris keresés – O(n)</h4>
+<pre><span class="k">for</span> i = 1..n:
+    <span class="k">if</span> A[i] == x: <span class="k">return</span> i
+<span class="k">return</span> NINCS</pre>
+<p class="small">Rendezetlen tömbön is működik. Legjobb: 1, legrosszabb: n, átlag: n/2 összehasonlítás.</p>
+</div><div>
+<h4>Logaritmikus (bináris) keresés – O(log n)</h4>
+<pre>bal = 1; jobb = n
+<span class="k">while</span> bal &lt;= jobb:
+    k = (bal + jobb) / 2
+    <span class="k">if</span> A[k] == x: <span class="k">return</span> k
+    <span class="k">if</span> A[k] &lt; x: bal = k + 1
+    <span class="k">else</span>: jobb = k - 1</pre>
+<p class="small"><b>Rendezett</b> tömb kell; minden lépés felezi a tartományt: legfeljebb ⌊log₂n⌋+1 lépés.</p>
+</div></div>
+<div class="box key"><div class="bt">Példa</div><p class="small">1 000 000 elem: lineáris keresés átlagosan <b>500 000</b>, bináris keresés legfeljebb <b>20</b> összehasonlítás (2²⁰ ≈ 10⁶).</p></div>
+
+<h3>Beszúrásos rendezés – O(n²)</h3>
+<div class="two"><div>
+<pre><span class="k">for</span> j = 2..n:
+    kulcs = A[j]; i = j - 1
+    <span class="k">while</span> i &gt; 0 <span class="k">and</span> A[i] &gt; kulcs:
+        A[i+1] = A[i]; i = i - 1
+    A[i+1] = kulcs</pre>
+</div><div>
+<ul class="small">
+<li>A tömb eleje rendezett; a következő elemet a helyére szúrjuk, a nagyobbakat jobbra toljuk.</li>
+<li><b>Legjobb</b> eset (rendezett): n−1 összehasonlítás → <b>Θ(n)</b>.</li>
+<li><b>Legrosszabb</b> (fordított): n(n−1)/2 összehasonlítás és mozgatás → <b>Θ(n²)</b>; átlag is Θ(n²).</li>
+<li>A hely <b>bináris kereséssel</b> is megkereshető → O(n log n) összehasonlítás, de a mozgatás továbbra is O(n²).</li>
+<li>Helyben rendez, stabil, kis n-re hatékony.</li></ul>
+</div></div>
+
+<h3>Összefésüléses rendezés – Θ(n log n)</h3>
+<div class="two"><div>
+<figure><svg viewBox="0 0 280 150" width="270" font-family="Consolas,monospace" font-size="10">
+ <g fill="#eef2f6" stroke="#16324f"><rect x="70" y="5" width="140" height="18" rx="3"/><rect x="25" y="35" width="90" height="18" rx="3"/><rect x="165" y="35" width="90" height="18" rx="3"/>
+ <rect x="5" y="65" width="45" height="18" rx="3"/><rect x="70" y="65" width="45" height="18" rx="3"/><rect x="165" y="65" width="45" height="18" rx="3"/><rect x="230" y="65" width="45" height="18" rx="3"/></g>
+ <g fill="#fff7e6" stroke="#b45309"><rect x="25" y="97" width="90" height="18" rx="3"/><rect x="165" y="97" width="90" height="18" rx="3"/><rect x="70" y="127" width="140" height="18" rx="3"/></g>
+ <g text-anchor="middle"><text x="140" y="18">5 2 4 7 1 3 2 6</text><text x="70" y="48">5 2 4 7</text><text x="210" y="48">1 3 2 6</text><text x="27" y="78">2 5</text><text x="92" y="78">4 7</text><text x="187" y="78">1 3</text><text x="252" y="78">2 6</text><text x="70" y="110">2 4 5 7</text><text x="210" y="110">1 2 3 6</text><text x="140" y="140">1 2 2 3 4 5 6 7</text></g>
+</svg><figcaption>Felosztás (kék) és összefésülés (narancs)</figcaption></figure>
+</div><div>
+<ul class="small">
+<li><b>Oszd meg és uralkodj</b>: a tömböt felezzük, a feleket rekurzívan rendezzük, majd a két rendezett részt <b>összefésüljük</b> (mindig a kisebb elejű elemet vesszük; ≤ n−1 összehasonlítás).</li>
+<li>Rekurzió: T(n) = 2T(n/2) + Θ(n) → <b>Θ(n log n)</b> minden esetben (log₂n szint, szintenként n munka).</li>
+<li>Stabil, de <b>Θ(n) segédmemória</b> kell; láncolt listára és külső rendezésre is jó.</li></ul>
+</div></div>
+
+<h3>Gyorsrendezés (Quicksort)</h3>
+<div class="two"><div>
+<pre>quicksort(A, p, r):
+  <span class="k">if</span> p &lt; r:
+    q = partition(A, p, r)
+    quicksort(A, p, q-1)
+    quicksort(A, q+1, r)
+partition(A, p, r):     <span class="c">// Lomuto</span>
+  x = A[r]; i = p - 1
+  <span class="k">for</span> j = p..r-1:
+    <span class="k">if</span> A[j] &lt;= x: i++; csere(A[i], A[j])
+  csere(A[i+1], A[r]); <span class="k">return</span> i+1</pre>
+</div><div>
+<ul class="small">
+<li>Választunk egy <b>pivot</b> (osztó) elemet; a <b>particionálás</b> a kisebbeket elé, a nagyobbakat mögé teszi (Θ(n)), majd a két részt rekurzívan rendezzük.</li>
+<li><b>Legjobb / átlagos</b> eset (kiegyensúlyozott felosztás): <b>Θ(n log n)</b>.</li>
+<li><b>Legrosszabb</b> eset (pl. már rendezett tömb, utolsó elem a pivot → 0 és n−1 méretű részek): <b>Θ(n²)</b>.</li>
+<li>Javítás: véletlen pivot, „3 közül a középső”. Helyben rendez, nem stabil; a gyakorlatban a leggyorsabb.</li></ul>
+</div></div>
+
+<h3>Az összehasonlítások minimális száma</h3>
+<div class="two"><div>
+<p class="small">Minden <b>összehasonlítás-alapú</b> rendezés leírható egy <b>döntési fával</b>: belső csúcs = egy összehasonlítás, levél = a bemenet egy permutációja. A fának mind az <b>n!</b> permutációt tartalmaznia kell levélként; egy h magasságú bináris fának legfeljebb 2<sup>h</sup> levele van:</p>
+<div class="formula">2<sup>h</sup> ≥ n!  ⇒  h ≥ log₂(n!) ≈ n·log₂n − 1,44·n = Ω(n log n)</div>
+</div><div>
+<div class="box key"><div class="bt">Következmény</div><p class="small">Összehasonlítás-alapú rendezés a legrosszabb esetben <b>legalább Ω(n log n)</b> összehasonlítást végez → az összefésülő rendezés (és a kupacrendezés) <b>aszimptotikusan optimális</b>. Gyorsabb csak akkor lehet egy rendezés, ha nem összehasonlításon alapul (pl. radix, vödör). Pl. n = 3: 3! = 6 levél → legalább ⌈log₂6⌉ = 3 összehasonlítás.</p></div>
+</div></div>
+
+<h3>Lineáris idejű rendezések</h3>
+<div class="two"><div>
+<h4>Radix (számjegyes) rendezés – O(n·k)</h4>
+<ul class="small"><li>A kulcsokat számjegyenként rendezi, a <b>legkisebb helyiértékűtől</b> (LSD) a legnagyobbig, minden menetben <b>stabil</b> rendezéssel (pl. leszámláló rendezés).</li>
+<li>k jegyű kulcsok, d alapú számrendszer: O(k·(n + d)) → rögzített k esetén <b>lineáris</b>.</li>
+<li>Pl. 329, 457, 657, 839 → egyesek, tízesek, százasok szerint.</li></ul>
+</div><div>
+<h4>Vödör (bucket) rendezés – átlag O(n)</h4>
+<ul class="small"><li>Feltételezés: a kulcsok <b>egyenletes eloszlásúak</b> egy intervallumban (pl. [0, 1)).</li>
+<li>n egyforma „vödörre” osztjuk az intervallumot, minden elemet a vödrébe teszünk, a vödröket külön (pl. beszúrással) rendezzük, majd sorban összefűzzük.</li>
+<li><b>Átlagos</b> eset: <b>O(n)</b>; legrosszabb (minden elem egy vödörbe kerül): <b>O(n²)</b>.</li></ul>
+</div></div>
+<table class="small"><tr><th>Algoritmus</th><th>Legjobb</th><th>Átlagos</th><th>Legrosszabb</th><th>Extra memória</th><th>Stabil</th></tr>
+<tr><td>Beszúrásos</td><td>n</td><td>n²</td><td>n²</td><td>O(1)</td><td>igen</td></tr>
+<tr><td>Összefésüléses</td><td>n log n</td><td>n log n</td><td>n log n</td><td>O(n)</td><td>igen</td></tr>
+<tr><td>Gyorsrendezés</td><td>n log n</td><td>n log n</td><td>n²</td><td>O(log n)</td><td>nem</td></tr>
+<tr><td>Radix</td><td>n·k</td><td>n·k</td><td>n·k</td><td>O(n + d)</td><td>igen</td></tr>
+<tr><td>Vödör</td><td>n</td><td>n</td><td>n²</td><td>O(n)</td><td>igen</td></tr></table>

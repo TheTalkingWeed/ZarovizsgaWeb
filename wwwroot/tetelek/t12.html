@@ -1,0 +1,150 @@
+<h3>Az egyed-kapcsolat (ER) modell</h3>
+<p class="small"><b>ER</b> <span class="x">(Entity–Relationship, Chen 1976)</span>: <b>szemantikus, koncepcionális</b> adatmodell – az adatbázis tervezésének első lépése, a valóságot egyedekkel, tulajdonságokkal és kapcsolatokkal írja le, független az adatbázis-kezelőtől.</p>
+<div class="two"><div>
+<ul class="small">
+<li><b>Egyed</b> (entitás): a valós világ egy önállóan létező, megkülönböztethető dolga (pl. Hallgató); <b>egyedtípus</b> – az azonos tulajdonságú egyedek halmaza.</li>
+<li><b>Gyenge egyed</b>: nincs saját kulcsa, csak a <b>tulajdonos</b> egyeddel együtt azonosítható (dupla téglalap); <b>részleges kulcs</b> (szaggatott aláhúzás) + <b>azonosító kapcsolat</b> (dupla rombusz).</li>
+<li><b>Tulajdonság</b> (attribútum) fajtái: <b>egyszerű</b> / <b>összetett</b> (pl. cím: város, utca); <b>egyértékű</b> / <b>többértékű</b> (dupla ellipszis, pl. telefonszámok); <b>származtatott</b> (szaggatott, pl. életkor a születési dátumból); <b>kulcs</b> (aláhúzott, egyedi azonosító); érték hiányában NULL.</li>
+</ul></div><div>
+<ul class="small">
+<li><b>Kapcsolat</b>: egyedek közötti viszony (rombusz); lehet saját tulajdonsága. <b>Fokszám</b>: bináris, ternáris…; <b>rekurzív</b> (önmagával, szerepnevekkel).</li>
+<li><b>Számosság</b>: <b>1:1</b>, <b>1:N</b>, <b>M:N</b>.</li>
+<li><b>Részvétel</b>: <b>teljes</b> (minden egyednek részt kell vennie, dupla vonal) vagy <b>részleges</b>; (min, max) jelölés.</li>
+<li><b>Specializáció/általánosítás</b> („is-a”): altípusok, öröklik a főtípus tulajdonságait.</li>
+</ul></div></div>
+<figure><svg viewBox="0 0 640 140" width="620" font-family="Segoe UI" font-size="10.5">
+ <rect x="20" y="55" width="110" height="36" fill="#e6f4f2" stroke="#0f766e" stroke-width="1.8"/><text x="75" y="78" text-anchor="middle" font-weight="700">Hallgató</text>
+ <polygon points="270,45 330,73 270,101 210,73" fill="#fff7e6" stroke="#b45309" stroke-width="1.8"/><text x="270" y="77" text-anchor="middle">Felvesz</text>
+ <rect x="410" y="55" width="110" height="36" fill="#e6f4f2" stroke="#0f766e" stroke-width="1.8"/><text x="465" y="78" text-anchor="middle" font-weight="700">Kurzus</text>
+ <g stroke="#16324f" stroke-width="1.5"><line x1="130" y1="73" x2="210" y2="73"/><line x1="330" y1="73" x2="410" y2="73"/></g>
+ <text x="170" y="66" text-anchor="middle" font-weight="700">M</text><text x="370" y="66" text-anchor="middle" font-weight="700">N</text>
+ <g fill="#fff" stroke="#16324f"><ellipse cx="40" cy="18" rx="36" ry="13"/><ellipse cx="125" cy="18" rx="34" ry="13"/><ellipse cx="75" cy="125" rx="42" ry="13" stroke-dasharray="4,3"/><ellipse cx="270" cy="125" rx="30" ry="13"/><ellipse cx="440" cy="18" rx="30" ry="13"/><ellipse cx="520" cy="18" rx="30" ry="13"/>
+ <ellipse cx="590" cy="110" rx="40" ry="15"/><ellipse cx="590" cy="110" rx="35" ry="11"/></g>
+ <g stroke="#16324f"><line x1="45" y1="31" x2="60" y2="55"/><line x1="120" y1="31" x2="100" y2="55"/><line x1="75" y1="91" x2="75" y2="112"/><line x1="270" y1="101" x2="270" y2="112"/><line x1="445" y1="31" x2="455" y2="55"/><line x1="515" y1="31" x2="490" y2="55"/><line x1="520" y1="85" x2="555" y2="100"/></g>
+ <g text-anchor="middle" font-size="9.5"><text x="40" y="22" text-decoration="underline">Neptun</text><text x="125" y="22">Név</text><text x="75" y="129">Életkor</text><text x="270" y="129">Jegy</text><text x="440" y="22" text-decoration="underline">Kód</text><text x="520" y="22">Cím</text><text x="590" y="113" font-size="8.5">Oktatók</text></g>
+ <g font-size="8.5" fill="#5b6b7b"><text x="128" y="138">szaggatott = származtatott</text><text x="545" y="138">dupla = többértékű</text></g>
+</svg><figcaption>ER-diagram példa: M:N kapcsolat saját tulajdonsággal (Jegy); aláhúzott = kulcs</figcaption></figure>
+
+<h3>A relációs adatmodell</h3>
+<div class="two"><div>
+<p class="small"><b>Codd</b> (1970): az adatokat <b>táblákban (relációkban)</b> tárolja, matematikai halmazelméleti alapon.</p>
+<ul class="small">
+<li><b>Tartomány</b> (domain): egy attribútum lehetséges (atomi) értékeinek halmaza.</li>
+<li><b>Attribútum</b>: oszlop, névvel és tartománnyal.</li>
+<li><b>Relációséma</b>: R(A₁, A₂, …, Aₙ) – a reláció neve és attribútumai.</li>
+<li><b>Reláció</b> (előfordulás): r(R) ⊆ dom(A₁) × … × dom(Aₙ), azaz <b>sorok (n-esek) halmaza</b>; a sorok sorrendje nem számít, nincs két egyforma sor.</li>
+<li><b>Fokszám</b>: attribútumok száma; <b>számosság</b>: sorok száma.</li>
+</ul></div><div>
+<ul class="small">
+<li><b>Kulcs</b>: minimális attribútumhalmaz, amely egyértelműen azonosít egy sort; <b>szuperkulcs</b> (nem feltétlen minimális), <b>jelöltkulcs</b>, <b>elsődleges kulcs</b> (PK).</li>
+<li><b>Idegen kulcs</b> (FK): egy másik reláció elsődleges kulcsára hivatkozik.</li>
+<li><b>Integritási feltételek</b>: <b>egyed-integritás</b> (a PK nem lehet NULL), <b>hivatkozási integritás</b> (az FK értéke létező PK vagy NULL), tartomány-megszorítás.</li>
+<li><b>Adatbázisséma</b>: relációsémák + megszorítások összessége.</li>
+</ul></div></div>
+
+<h3>Relációs séma előállítása ER-diagramból</h3>
+<table class="small"><tr><th>ER elem</th><th>Leképezés</th></tr>
+<tr><td>Erős egyed</td><td>saját reláció az egyszerű attribútumokkal; összetett attribútumnak csak az <b>összetevői</b> kerülnek be; a kulcs lesz a PK</td></tr>
+<tr><td>Gyenge egyed</td><td>saját reláció + a <b>tulajdonos PK-ja</b> idegen kulcsként; PK = tulajdonos PK + részleges kulcs</td></tr>
+<tr><td>1:1 kapcsolat</td><td>az egyik (lehetőleg a <b>teljes részvételű</b>) oldal relációjába kerül a másik PK-ja idegen kulcsként (vagy összevonás)</td></tr>
+<tr><td>1:N kapcsolat</td><td>az <b>N oldali</b> relációba kerül az 1 oldal PK-ja idegen kulcsként (+ a kapcsolat attribútumai)</td></tr>
+<tr><td>M:N kapcsolat</td><td><b>új (kapcsoló) reláció</b>: mindkét fél PK-ja (együtt a PK) + a kapcsolat attribútumai</td></tr>
+<tr><td>Többértékű attribútum</td><td><b>külön reláció</b>: a tulajdonos PK-ja + az érték; PK = mindkettő</td></tr>
+<tr><td>n-es (ternáris) kapcsolat</td><td>új reláció a résztvevők PK-ival</td></tr>
+<tr><td>Rekurzív kapcsolat</td><td>mint a fenti, a saját PK szerepnévvel még egyszer (pl. Dolgozó(…, főnök_id))</td></tr>
+<tr><td>Specializáció</td><td>főtípus + altípusonként reláció a főtípus PK-jával; vagy egyetlen reláció típusjelzővel; vagy csak altípus-relációk</td></tr>
+<tr><td>Származtatott attribútum</td><td>általában nem tároljuk (lekérdezéskor számolható)</td></tr></table>
+<div class="box key"><div class="bt">A fenti példa leképezése</div><p class="small"><b>Hallgató</b>(<u>Neptun</u>, Név, Születési_dátum) · <b>Kurzus</b>(<u>Kód</u>, Cím) · <b>Kurzus_oktató</b>(<u>Kód, Oktató</u>) – többértékű attribútum · <b>Felvesz</b>(<u>Neptun, Kód</u>, Jegy) – M:N kapcsolat. Fórum-példa 1:N kapcsolattal: Felhasználó(<u>uid</u>, név) – Hozzászólás(<u>hid</u>, szöveg, idő, uid → Felhasználó).</p></div>
+<!--B-->
+<h3>Diódák</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Dióda</b>: <b>pn-átmenet</b>, áramot csak egy irányba (anód → katód) vezet. <b>Nyitóirányban</b> a küszöbfeszültség felett vezet (Si: ≈ <b>0,6–0,7 V</b>, Schottky: 0,2–0,4 V, LED: 1,8–3 V); <b>záróirányban</b> csak kis szivárgási áram folyik, a <b>letörési</b> feszültségig.</li>
+<li>Diódaegyenlet: I = I<sub>S</sub>(e<sup>U/U<sub>T</sub></sup> − 1), U<sub>T</sub> ≈ 26 mV.</li>
+</ul>
+<table class="small plain"><tr><th>Típus</th><th>Felhasználás</th></tr>
+<tr><td>Egyenirányító</td><td>nagy áram, hálózati egyenirányítás</td></tr>
+<tr><td>Zener</td><td>záróirányú letörésben, <b>feszültségstabilizálás</b></td></tr>
+<tr><td>Schottky</td><td>fém–félvezető, kis nyitófeszültség, gyors (kapcsolóüzem)</td></tr>
+<tr><td>PIN</td><td>nagyfrekvenciás kapcsoló, fotodióda</td></tr>
+<tr><td>Tűs (pont-)dióda</td><td>kis kapacitás, nagyfrekvenciás detektálás</td></tr>
+<tr><td>LED, fotodióda, varicap</td><td>fénykibocsátás, fényérzékelés, feszültségvezérelt kapacitás</td></tr></table>
+</div><div>
+<figure><svg viewBox="0 0 270 170" width="260" font-family="Segoe UI" font-size="10">
+ <line x1="20" y1="100" x2="255" y2="100" stroke="#16324f"/><line x1="140" y1="10" x2="140" y2="165" stroke="#16324f"/>
+ <text x="250" y="114" font-size="9">U</text><text x="146" y="18" font-size="9">I</text>
+ <path d="M140,100 L170,99 Q185,97 192,80 Q200,50 205,12" fill="none" stroke="#7c4a12" stroke-width="2"/>
+ <path d="M140,100 L60,102 Q52,103 50,120 L47,160" fill="none" stroke="#7c4a12" stroke-width="2"/>
+ <text x="180" y="115" font-size="8.5">≈ 0,7 V</text><line x1="192" y1="98" x2="192" y2="104" stroke="#16324f"/>
+ <text x="22" y="140" font-size="8.5">letörés</text><text x="22" y="151" font-size="8.5">(Zener: U<tspan baseline-shift="sub" font-size="7">Z</tspan>)</text>
+ <text x="160" y="40" font-size="8.5">nyitóirány</text><text x="60" y="92" font-size="8.5">záróirány</text>
+</svg><figcaption>Dióda karakterisztikája</figcaption></figure>
+</div></div>
+
+<h3>Egyenirányítás</h3>
+<p class="small">Váltakozó feszültség (AC) átalakítása <b>egyirányú (lüktető) feszültséggé</b>, majd simítás → DC. Hálózati tápegység: transzformátor → egyenirányító → szűrő (puffer) kondenzátor → stabilizátor.</p>
+<div class="two"><div>
+<table class="small plain"><tr><th>Kapcsolás</th><th>Jellemző</th></tr>
+<tr><td><b>Egyutas</b> (1 dióda)</td><td>csak az egyik félperiódust engedi át; nagy hullámosság, rossz kihasználás (hatásfok max. ~40,5%)</td></tr>
+<tr><td><b>Kétutas, középleágazásos</b> (2 dióda)</td><td>mindkét félperiódus; középleágazásos transzformátor kell</td></tr>
+<tr><td><b>Graetz-híd</b> (4 dióda)</td><td>mindkét félperiódus egyszerű transzformátorral; egyszerre 2 dióda vezet (2 × 0,7 V esés)</td></tr>
+<tr><td><b>Feszültségkétszerező</b> (Villard, Delon)</td><td>diódák + kondenzátorok: a csúcsfeszültség többszöröse (kis áramra)</td></tr></table>
+<p class="small"><b>Pufferkondenzátor</b>: a csúcsra feltöltődik, a völgyekben táplálja a terhelést → a kimenet közelít U<sub>csúcs</sub>-hoz; maradék <b>hullámosság</b> ΔU ≈ I/(f·C) (kétutasnál f = 2·50 Hz).</p>
+</div><div>
+<figure><svg viewBox="0 0 280 180" width="270" font-family="Segoe UI" font-size="10">
+ <g stroke="#16324f" stroke-width="1.5" fill="none">
+ <polygon points="140,20 200,80 140,140 80,80"/>
+ <circle cx="30" cy="80" r="16"/><path d="M22,80 q4,-8 8,0 t8,0"/>
+ <line x1="30" y1="64" x2="30" y2="20"/><line x1="30" y1="20" x2="140" y2="20"/><line x1="30" y1="96" x2="30" y2="140"/><line x1="30" y1="140" x2="140" y2="140"/>
+ <line x1="200" y1="80" x2="250" y2="80"/><line x1="80" y1="80" x2="60" y2="80"/><line x1="60" y1="80" x2="60" y2="170"/><line x1="60" y1="170" x2="250" y2="170"/>
+ <rect x="240" y="100" width="20" height="45"/><line x1="250" y1="80" x2="250" y2="100"/><line x1="250" y1="145" x2="250" y2="170"/>
+ <line x1="215" y1="80" x2="215" y2="115"/><line x1="203" y1="115" x2="227" y2="115"/><line x1="203" y1="122" x2="227" y2="122"/><line x1="215" y1="122" x2="215" y2="170"/></g>
+ <g fill="#7c4a12"><polygon points="105,45 117,49 109,57"/><polygon points="172,52 176,40 164,44" /><polygon points="108,110 104,122 116,118"/><polygon points="168,118 176,108 164,108"/></g>
+ <g font-size="9"><text x="5" y="110">~ U<tspan baseline-shift="sub" font-size="7">be</tspan></text><text x="226" y="112">C</text><text x="263" y="126">R<tspan baseline-shift="sub" font-size="7">t</tspan></text><text x="205" y="74">+</text><text x="64" y="74">−</text></g>
+ <g font-size="8.5" fill="#5b6b7b"><text x="100" y="98">Graetz-híd</text></g>
+</svg><figcaption>Graetz-híd pufferkondenzátorral (C) és terheléssel</figcaption></figure>
+</div></div>
+
+<h3>Egyenáramú (DC-DC) átalakítók</h3>
+<p class="small">Egy egyenfeszültséget más értékű egyenfeszültséggé alakítanak. <b>Lineáris</b> (áteresztő tranzisztoros) megoldás: csak csökkenteni tud, a különbség hővé alakul → rossz hatásfok. <b>Kapcsolóüzemű</b> átalakító: tranzisztor kapcsol nagy frekvencián (10 kHz – MHz), az energiát <b>tekercs</b> és kondenzátor tárolja → hatásfok 80–95%, kis méret.</p>
+<div class="two"><div>
+<h4>Buck (feszültségcsökkentő)</h4>
+<ul class="small"><li>Bekapcsolt kapcsolónál a tekercsen át töltődik a kimenet, kikapcsoláskor a tekercs árama a <b>szabadonfutó diódán</b> folyik tovább.</li>
+<li><b>U<sub>ki</sub> = D · U<sub>be</sub></b> (D = kitöltési tényező, 0…1).</li>
+<li><b>Szinkron buck</b>: a dióda helyett MOSFET → kisebb veszteség.</li></ul>
+</div><div>
+<h4>Boost (feszültségnövelő)</h4>
+<ul class="small"><li>Bekapcsolt kapcsolónál a tekercs energiát gyűjt; kikapcsoláskor az önindukciós feszültség a bemenetihez <b>hozzáadódik</b>, és a diódán át tölti a kimenetet.</li>
+<li><b>U<sub>ki</sub> = U<sub>be</sub> / (1 − D)</b>.</li>
+<li>Egyéb: buck-boost (invertáló), flyback (transzformátoros, galvanikus leválasztás).</li></ul>
+</div></div>
+<ul class="small">
+<li><b>Folytonos</b> üzem: a tekercs árama sosem csökken nullára; <b>szaggatott</b> üzem: kis terhelésnél nullára esik.</li>
+<li>Szabályozás: <b>PWM</b> <span class="x">(Pulse Width Modulation – fix frekvencia, változó kitöltés)</span> vagy <b>PFM</b> <span class="x">(Pulse Frequency Modulation – változó frekvencia, kis terhelésnél jobb hatásfok)</span>; visszacsatolás a kimeneti feszültségről.</li>
+</ul>
+
+<h3>Feszültségstabilizálás</h3>
+<div class="two"><div>
+<ul class="small">
+<li>Cél: a kimeneti feszültség állandó maradjon a bemeneti feszültség, a terhelés és a hőmérséklet változásakor.</li>
+<li><b>Diódás</b>: nyitóirányú diódák soros láncán ≈ 0,7 V/dióda (kis feszültségre).</li>
+<li><b>Zener-diódás</b> (párhuzamos stabilizátor): előtét-ellenállás + záróirányban előfeszített Zener; a Zener áramának változása veszi fel az ingadozást, U<sub>ki</sub> ≈ U<sub>Z</sub>. Csak kis terhelőáramra; R<sub>e</sub> = (U<sub>be</sub> − U<sub>Z</sub>) / (I<sub>Z</sub> + I<sub>t</sub>).</li>
+<li><b>Soros áteresztő tranzisztoros</b>: Zener-referencia + emitterkövető → nagyobb áram; műveleti erősítős hibajel-erősítővel pontosabb.</li>
+<li><b>Integrált stabilizátorok</b>: 78xx (pozitív, pl. 7805 → 5 V), 79xx (negatív), LM317 (állítható), <b>LDO</b> <span class="x">(Low Drop-Out – kis bemenet–kimenet különbséggel is működik)</span>.</li>
+</ul></div><div>
+<figure><svg viewBox="0 0 250 130" width="240" font-family="Segoe UI" font-size="10">
+ <g stroke="#16324f" stroke-width="1.5" fill="none"><line x1="15" y1="25" x2="60" y2="25"/><rect x="60" y="17" width="45" height="16"/><line x1="105" y1="25" x2="230" y2="25"/>
+ <line x1="15" y1="115" x2="230" y2="115"/><line x1="145" y1="25" x2="145" y2="58"/><line x1="145" y1="82" x2="145" y2="115"/><line x1="133" y1="58" x2="157" y2="58"/><polyline points="133,58 129,53"/><polyline points="157,58 161,63"/>
+ <rect x="210" y="50" width="18" height="40"/><line x1="219" y1="25" x2="219" y2="50"/><line x1="219" y1="90" x2="219" y2="115"/></g>
+ <polygon points="145,58 135,80 155,80" fill="#7c4a12"/>
+ <g font-size="9"><text x="68" y="12">R<tspan baseline-shift="sub" font-size="7">e</tspan></text><text x="160" y="76">Z</text><text x="232" y="74">R<tspan baseline-shift="sub" font-size="7">t</tspan></text><text x="5" y="72">U<tspan baseline-shift="sub" font-size="7">be</tspan></text><text x="175" y="45">U<tspan baseline-shift="sub" font-size="7">ki</tspan> ≈ U<tspan baseline-shift="sub" font-size="7">Z</tspan></text></g>
+</svg><figcaption>Zener-diódás feszültségstabilizátor</figcaption></figure>
+</div></div>
+
+<h3>Áramstabilizálás</h3>
+<ul class="small">
+<li>Cél: a terhelésen <b>állandó áram</b> folyjon a terhelőellenállás és a tápfeszültség változásától függetlenül (pl. LED-meghajtás, akkumulátortöltés).</li>
+<li><b>Soros</b> áramstabilizátor: a terheléssel sorba kötött szabályozó elem (tranzisztor) – a <b>bázisfeszültséget Zener vagy diódák rögzítik</b>, így az emitterellenálláson állandó feszültség → állandó áram: I ≈ (U<sub>Z</sub> − 0,7 V)/R<sub>E</sub>.</li>
+<li><b>Párhuzamos</b> áramstabilizátor: a terheléssel párhuzamos elem veszi fel a felesleges áramot (rosszabb hatásfok).</li>
+<li>Egyéb: JFET + ellenállás (kétpólusú áramgenerátor), áramtükör, LM317 áramgenerátor-kapcsolásban (I = 1,25 V / R).</li>
+</ul>

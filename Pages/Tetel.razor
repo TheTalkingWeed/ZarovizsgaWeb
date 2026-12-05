@@ -1,0 +1,103 @@
+@page "/tetel/{Num:int}"
+@inject TetelService Tetelek
+@inject ProgressService Progress
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+@if (info is null)
+{
+    <PageTitle>Nincs ilyen tétel</PageTitle>
+    <div class="empty">Nincs @Num. tétel. <a href="tetelek">Vissza a listához</a></div>
+}
+else
+{
+    <PageTitle>@Num. tétel – Záróvizsga</PageTitle>
+
+    <div class="tetel-nav">
+        <a class="btn btn-sm btn-ghost @(Num <= 1 ? "disabled" : "")" href="@(Num > 1 ? $"tetel/{Num - 1}" : null)">← @(Num - 1). tétel</a>
+        <select class="tetel-select" value="@Num" @onchange="Jump">
+            @foreach (var t in TetelService.All)
+            {
+                <option value="@t.Num">@t.Num. tétel – @t.ShortA</option>
+            }
+        </select>
+        <a class="btn btn-sm btn-ghost @(Num >= 15 ? "disabled" : "")" href="@(Num < 15 ? $"tetel/{Num + 1}" : null)">@(Num + 1). tétel →</a>
+    </div>
+
+    <div class="tabs">
+        <button class="@(part == "A" ? "on" : "")" @onclick='() => SetPart("A")'><span class="tag">A</span> A rész</button>
+        <button class="@(part == "B" ? "on b" : "")" @onclick='() => SetPart("B")'><span class="tag b">B</span> B rész</button>
+        <button class="@(part == "AB" ? "on" : "")" @onclick='() => SetPart("AB")'>Mindkettő</button>
+        <span class="tabs-spacer"></span>
+        <a class="btn btn-sm btn-amber" href="@($"kviz/{Num}?resz={part}")">Kvíz ebből: @(part == "AB" ? "A + B" : part + " rész")</a>
+    </div>
+
+    @if (content is null)
+    {
+        <div class="loading">Betöltés…</div>
+    }
+    else
+    {
+        <article class="doc">
+            @if (part is "A" or "AB")
+            {
+                <div class="thead">
+                    <div class="n">@Num<small>/A</small></div>
+                    <div class="ttl"><div class="lbl">@Num. tétel – A rész</div><h2>@info.TitleA</h2></div>
+                </div>
+                <div class="a-sec">@((MarkupString)content.Value.A)</div>
+                <ReadToggle On="@readA" OnToggle='() => Toggle("A")' Part="A" />
+            }
+            @if (part is "B" or "AB")
+            {
+                <div class="thead b @(part == "AB" ? "spaced" : "")">
+                    <div class="n">@Num<small>/B</small></div>
+                    <div class="ttl"><div class="lbl">@Num. tétel – B rész</div><h2>@info.TitleB</h2></div>
+                </div>
+                <div class="b-sec">@((MarkupString)content.Value.B)</div>
+                <ReadToggle On="@readB" OnToggle='() => Toggle("B")' Part="B" />
+            }
+        </article>
+    }
+}
+
+@code {
+    [Parameter] public int Num { get; set; }
+    [SupplyParameterFromQuery(Name = "resz")] public string? Resz { get; set; }
+
+    private TetelInfo? info;
+    private (string A, string B)? content;
+    private string part = "AB";
+    private bool readA, readB;
+    private int loadedNum;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        info = TetelService.Get(Num);
+        part = Resz is "A" or "B" ? Resz : "AB";
+        if (info is null) return;
+        if (loadedNum != Num)
+        {
+            content = null;
+            loadedNum = Num;
+            content = await Tetelek.GetContentAsync(Num);
+            await JS.InvokeVoidAsync("window.scrollTo", 0, 0);
+        }
+        readA = await Progress.IsReadAsync(Num, "A");
+        readB = await Progress.IsReadAsync(Num, "B");
+    }
+
+    private void SetPart(string p) => Nav.NavigateTo($"tetel/{Num}" + (p == "AB" ? "" : $"?resz={p}"));
+
+    private void Jump(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var n)) Nav.NavigateTo($"tetel/{n}");
+    }
+
+    private async Task Toggle(string p)
+    {
+        await Progress.ToggleReadAsync(Num, p);
+        readA = await Progress.IsReadAsync(Num, "A");
+        readB = await Progress.IsReadAsync(Num, "B");
+    }
+}

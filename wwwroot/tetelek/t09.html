@@ -1,0 +1,172 @@
+<h3>Programozható logikai eszközök (PLD)</h3>
+<p class="small">Digitális logika megvalósítási lehetőségei: <b>szabványos IC-k</b> (kapuk, 74xx), <b>ASSP</b> <span class="x">(Application-Specific Standard Product – adott alkalmazási területre készült, bárki által megvehető chip)</span>, <b>ASIC</b> <span class="x">(Application-Specific Integrated Circuit – egyetlen megrendelőnek tervezett chip; nagy sorozatnál olcsó, de drága és lassú fejlesztés, nem módosítható)</span>, és a <b>PLD</b> <span class="x">(Programmable Logic Device)</span>: gyártás után a felhasználó konfigurálja a funkcióját.</p>
+<table><tr><th>Eszköz</th><th>Felépítés</th><th>Jellemző</th></tr>
+<tr><td>PROM</td><td>fix ÉS (teljes dekóder) + programozható VAGY</td><td>igazságtábla tárolása</td></tr>
+<tr><td>PLA</td><td>programozható ÉS + programozható VAGY mátrix</td><td>rugalmas, de lassú, drága</td></tr>
+<tr><td>PAL</td><td>programozható ÉS + fix VAGY</td><td>gyorsabb, egyszer programozható</td></tr>
+<tr><td>GAL</td><td>PAL-szerű, EEPROM-alapú, kimeneti makrocellákkal (tároló is)</td><td><b>újraprogramozható</b></td></tr>
+<tr><td>CPLD</td><td>több PAL-szerű <b>makrocella-blokk</b> + központi kapcsolómátrix</td><td>nem illékony (flash), kiszámítható késleltetés, néhány ezer kapu</td></tr>
+<tr><td>FPGA</td><td><b>logikai blokkok tömbje</b> + programozható összeköttetések + I/O blokkok</td><td>legnagyobb kapacitás (milliók), általában SRAM-alapú</td></tr></table>
+
+<h3>Az FPGA felépítése</h3>
+<div class="two"><div>
+<figure><svg viewBox="0 0 280 210" width="270" font-family="Segoe UI" font-size="9.5">
+ <rect x="5" y="5" width="270" height="200" rx="8" fill="#fbfcfd" stroke="#16324f" stroke-width="1.5"/>
+ <g fill="#fff7e6" stroke="#b45309"><rect x="12" y="12" width="256" height="14" rx="3"/><rect x="12" y="184" width="256" height="14" rx="3"/></g>
+ <text x="140" y="23" text-anchor="middle" font-size="8.5">IOB – I/O blokkok</text><text x="140" y="195" text-anchor="middle" font-size="8.5">IOB – I/O blokkok</text>
+ <g stroke="#9aa8b5" stroke-dasharray="2,2"><line x1="20" y1="65" x2="260" y2="65"/><line x1="20" y1="110" x2="260" y2="110"/><line x1="20" y1="155" x2="260" y2="155"/><line x1="70" y1="30" x2="70" y2="180"/><line x1="125" y1="30" x2="125" y2="180"/><line x1="180" y1="30" x2="180" y2="180"/></g>
+ <g fill="#e6f4f2" stroke="#0f766e" stroke-width="1.3">
+ <rect x="25" y="38" width="35" height="22" rx="3"/><rect x="80" y="38" width="35" height="22" rx="3"/><rect x="135" y="38" width="35" height="22" rx="3"/>
+ <rect x="25" y="82" width="35" height="22" rx="3"/><rect x="80" y="82" width="35" height="22" rx="3"/><rect x="135" y="82" width="35" height="22" rx="3"/>
+ <rect x="25" y="126" width="35" height="22" rx="3"/><rect x="80" y="126" width="35" height="22" rx="3"/><rect x="135" y="126" width="35" height="22" rx="3"/></g>
+ <g text-anchor="middle" font-size="8.5"><text x="42" y="52">CLB</text><text x="97" y="52">CLB</text><text x="152" y="52">CLB</text><text x="42" y="96">CLB</text><text x="97" y="96">CLB</text><text x="152" y="96">CLB</text><text x="42" y="140">CLB</text><text x="97" y="140">CLB</text><text x="152" y="140">CLB</text></g>
+ <rect x="192" y="38" width="30" height="110" rx="3" fill="#f3effc" stroke="#5b21b6"/><text x="207" y="96" text-anchor="middle" font-size="8.5" transform="rotate(-90 207 93)">BRAM</text>
+ <rect x="230" y="38" width="35" height="50" rx="3" fill="#fde8ee" stroke="#9f1239"/><text x="247" y="66" text-anchor="middle" font-size="8.5">DSP</text>
+ <rect x="230" y="98" width="35" height="50" rx="3" fill="#eef2f6" stroke="#16324f"/><text x="247" y="121" text-anchor="middle" font-size="8.5">DCM/</text><text x="247" y="132" text-anchor="middle" font-size="8.5">PLL</text>
+ <text x="100" y="175" text-anchor="middle" font-size="8.5" fill="#5b6b7b">programozható összeköttetések</text>
+</svg><figcaption>FPGA vázlatos felépítése</figcaption></figure>
+</div><div>
+<ul class="small">
+<li><b>CLB</b> <span class="x">(Configurable Logic Block)</span>: <b>LUT</b> <span class="x">(Look-Up Table – kis SRAM, tetszőleges 4–6 bemenetű logikai függvény igazságtáblája)</span> + <b>D flip-flop</b> + multiplexerek, gyors átviteli lánc (összeadókhoz).</li>
+<li><b>IOB</b>: a lábak kezelése (irány, szabvány, tri-state, regiszter).</li>
+<li><b>Programozható összeköttetés</b> (routing): kapcsolómátrixok a blokkok között.</li>
+<li><b>Dedikált erőforrások</b>: BRAM (blokk-RAM), DSP-blokk (szorzó-akkumulátor), DCM/PLL <span class="x">(órajel-kezelés, frekvenciaszorzás)</span>, nagysebességű soros adó-vevők.</li>
+<li><b>Processzor</b>: <i>soft</i> (logikából: MicroBlaze, Nios II) vagy <i>hard</i> (beépített: Zynq ARM magok).</li>
+</ul></div></div>
+<table><tr><th>Programozási technológia</th><th>Tulajdonság</th></tr>
+<tr><td>Biztosíték (fuse) / antifuse</td><td>egyszer programozható; antifuse: a programozás <b>létrehozza</b> a kapcsolatot; sugárzástűrő, nem illékony (űrtechnika)</td></tr>
+<tr><td>EPROM / EEPROM / Flash</td><td>lebegő kapus tranzisztor; nem illékony, többször programozható (CPLD-k, flash FPGA)</td></tr>
+<tr><td>SRAM</td><td>a konfiguráció SRAM-cellákban: korlátlanul újraírható, de <b>illékony</b> → bekapcsoláskor külső flash-ből töltődik; sugárzás okozta bitátbillenés (SEU <span class="x">(Single Event Upset)</span>) veszélye</td></tr></table>
+
+<h3>Tervezési folyamat (HDL → FPGA)</h3>
+<figure><svg viewBox="0 0 660 54" width="640" font-family="Segoe UI" font-size="9.8">
+ <defs><marker id="ar91" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+ <g fill="#e6f4f2" stroke="#0f766e" stroke-width="1.4"><rect x="2" y="8" width="92" height="38" rx="6"/><rect x="113" y="8" width="92" height="38" rx="6"/><rect x="224" y="8" width="92" height="38" rx="6"/><rect x="335" y="8" width="104" height="38" rx="6"/><rect x="458" y="8" width="92" height="38" rx="6"/><rect x="569" y="8" width="88" height="38" rx="6"/></g>
+ <g stroke="#0f766e" stroke-width="1.5" marker-end="url(#ar91)"><line x1="94" y1="27" x2="111" y2="27"/><line x1="205" y1="27" x2="222" y2="27"/><line x1="316" y1="27" x2="333" y2="27"/><line x1="439" y1="27" x2="456" y2="27"/><line x1="550" y1="27" x2="567" y2="27"/></g>
+ <g text-anchor="middle" font-weight="600"><text x="48" y="24">Terv bevitele</text><text x="48" y="37" font-weight="400" font-size="8.5">HDL / kapcsolási rajz</text><text x="159" y="24">Funkcionális</text><text x="159" y="37">szimuláció</text><text x="270" y="24">Szintézis</text><text x="270" y="37" font-weight="400" font-size="8.5">→ netlista</text><text x="387" y="24">Implementáció</text><text x="387" y="37" font-weight="400" font-size="8.5">map, place &amp; route</text><text x="504" y="24">Időzítés-</text><text x="504" y="37">analízis</text><text x="613" y="24">Bitstream,</text><text x="613" y="37">letöltés</text></g>
+</svg><figcaption>FPGA tervezési folyamat (Xilinx Vivado / Intel Quartus)</figcaption></figure>
+<p class="small"><b>HDL</b> <span class="x">(Hardware Description Language – hardverleíró nyelv: Verilog, VHDL)</span>: a hardver <b>viselkedését és szerkezetét</b> írja le; az utasítások <b>párhuzamosan</b> „futnak” (valós áramkör jön létre), nem sorosan, mint egy programban. A <b>szintézis</b> a leírásból kapukból és tárolókból álló netlistát készít; a megkötések (pl. lábkiosztás, órajel) külön fájlban (XDC/UCF).</p>
+
+<h3>Verilog alapok</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Modul</b>: <code>module név(portok); … endmodule</code>; portok: <code>input</code>, <code>output</code>, <code>inout</code>.</li>
+<li><b>Adattípusok</b>: <code>wire</code> (összeköttetés, folyamatos értékadás), <code>reg</code> (always blokkban kap értéket; nem feltétlen tároló). Értékek: 0, 1, x (ismeretlen), z (nagyimpedancia).</li>
+<li><b>Konstansok</b>: <code>méret'alap érték</code>, pl. <code>5'b00100</code>, <code>8'hFF</code>, <code>4'd9</code>.</li>
+<li><b>Operátorok</b>: bitenkénti <code>~ &amp; | ^</code>, logikai <code>! &amp;&amp; ||</code>, <b>redukciós</b> (<code>&amp;a</code> = a összes bitjének ÉS-e), léptetés <code>&lt;&lt; &gt;&gt;</code>, összefűzés <code>{a,b}</code>, feltételes <code>c ? a : b</code>.</li>
+</ul>
+<table class="small plain"><tr><th>Modellezési szint</th><th>Eszköz</th></tr>
+<tr><td><b>Strukturális</b></td><td>modulok/kapuk példányosítása, összekötése</td></tr>
+<tr><td><b>Adatfolyam</b></td><td><code>assign y = a &amp; b;</code> – kombinációs logika</td></tr>
+<tr><td><b>Viselkedési</b></td><td><code>always @(…)</code> blokk, if, case</td></tr></table>
+</div><div>
+<pre><span class="k">module</span> szamlalo(
+  <span class="k">input</span>  clk, rst, en,
+  <span class="k">output reg</span> [3:0] q);
+  <span class="k">always</span> @(<span class="k">posedge</span> clk)
+    <span class="k">if</span> (rst)     q &lt;= 4'd0;
+    <span class="k">else if</span> (en) q &lt;= q + 1'b1;
+<span class="k">endmodule</span>
+
+<span class="c">// kombinációs: 2→1 MUX</span>
+<span class="k">assign</span> y = sel ? b : a;</pre>
+<div class="box key"><div class="bt">Tervezési szabályok</div><ul class="small">
+<li>Sorrendi logika: <code>always @(posedge clk)</code> + <b>nem blokkoló</b> <code>&lt;=</code>.</li>
+<li>Kombinációs: <code>always @(*)</code> + <b>blokkoló</b> <code>=</code>; minden ágban értéket kell adni, különben nem kívánt latch keletkezik.</li>
+<li>Szinkron tervezés egy órajellel; egy jelet csak egy always blokk hajtson meg.</li></ul></div>
+</div></div>
+<!--B-->
+<h3>Rendszerszervezési alapfogalmak</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Rendszer</b>: egymással kölcsönhatásban álló elemek összessége, amely egy célt szolgál, és a környezetétől elhatárolható (elemek, kapcsolatok, cél, környezet, határ).</li>
+<li><b>Rendszerszervezés</b>: egy (információs) rendszer elemzése, tervezése, megvalósítása és bevezetése módszeres lépésekben.</li>
+<li><b>Absztrakció</b>: a lényeges tulajdonságok kiemelése, a lényegtelenek elhagyása.</li>
+</ul></div><div>
+<ul class="small">
+<li><b>Modell</b>: a valóság egyszerűsített mása egy adott célra. Követelmények: <b>hasonlóság</b> (a lényegben), <b>egyszerűség</b>, kezelhetőség, <b>érthetőség</b>, ellenőrizhetőség.</li>
+<li><b>Paradigma</b>: gondolkodásmód, megközelítés (pl. strukturált / objektumorientált fejlesztés).</li>
+<li><b>Módszertan</b>: a fejlesztés lépéseit, eszközeit, dokumentumait előíró szabályrendszer.</li>
+</ul></div></div>
+
+<h3>Klasszikus (vízesés) modell</h3>
+<div class="two"><div>
+<figure><svg viewBox="0 0 300 170" width="290" font-family="Segoe UI" font-size="10">
+ <defs><marker id="ar92" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7c4a12"/></marker></defs>
+ <g fill="#fff7e6" stroke="#b45309" stroke-width="1.4"><rect x="5" y="5" width="100" height="24" rx="4"/><rect x="45" y="37" width="100" height="24" rx="4"/><rect x="85" y="69" width="100" height="24" rx="4"/><rect x="125" y="101" width="100" height="24" rx="4"/><rect x="165" y="133" width="120" height="24" rx="4"/></g>
+ <g text-anchor="middle"><text x="55" y="21">Követelmények</text><text x="95" y="53">Tervezés</text><text x="135" y="85">Implementáció</text><text x="175" y="117">Tesztelés</text><text x="225" y="149">Üzemeltetés, karb.</text></g>
+ <g stroke="#7c4a12" stroke-width="1.4" fill="none" marker-end="url(#ar92)"><path d="M105,17 h15 v18"/><path d="M145,49 h15 v18"/><path d="M185,81 h15 v18"/><path d="M225,113 h15 v18"/></g>
+</svg><figcaption>Vízesés modell: szigorúan egymást követő fázisok</figcaption></figure>
+</div><div>
+<p class="small">Minden fázis a <b>teljes</b> előző fázis eredményére (dokumentumára) épül, visszalépés nincs vagy költséges.</p>
+<div class="box warn"><div class="bt">Problémák</div><ul class="small">
+<li>A követelményeket az elején teljesen ismerni kell – a valóságban változnak.</li>
+<li>Működő szoftver csak a végén készül → a megrendelő későn látja.</li>
+<li>A hibák (különösen a követelményhibák) későn derülnek ki, javításuk drága.</li>
+<li>Nagy dokumentációs teher.</li></ul></div>
+<p class="small">Akkor jó, ha a követelmények stabilak és jól ismertek (pl. biztonságkritikus rendszerek; V-modell: minden fázishoz tesztszint tartozik).</p>
+</div></div>
+
+<h3>Iteratív és inkrementális modellek</h3>
+<ul class="small">
+<li><b>Iteratív</b>: a fejlesztési ciklus (elemzés–tervezés–megvalósítás–tesztelés) <b>többször ismétlődik</b>, minden iteráció finomítja a terméket.</li>
+<li><b>Inkrementális</b>: a rendszer <b>részenként</b> készül el, minden lépés új, működő funkcióval bővíti.</li>
+<li>Változatok: <b>prototípus</b> modell (gyors mintarendszer a követelmények tisztázására), <b>spirál</b> modell (Boehm: iterációk + <b>kockázatelemzés</b> minden körben), <b>RUP</b> <span class="x">(Rational Unified Process – UML-alapú iteratív módszertan, 4 fázis: előkészítés, kidolgozás, megvalósítás, átadás)</span>.</li>
+</ul>
+
+<h3>Agilis módszertanok</h3>
+<div class="box def"><div class="bt">Agilis kiáltvány (2001)</div><p class="small"><b>Egyének és interakciók</b> &gt; folyamatok és eszközök · <b>Működő szoftver</b> &gt; átfogó dokumentáció · <b>Együttműködés a megrendelővel</b> &gt; szerződéses tárgyalás · <b>Reagálás a változásra</b> &gt; terv követése.</p></div>
+<div class="two"><div>
+<h4>Scrum</h4>
+<ul class="small">
+<li><b>Szerepek</b>: <b>Product Owner</b> (termékgazda: a követelményeket priorizálja, a backlogot kezeli), <b>Scrum Master</b> (a folyamatot segíti, akadályokat elhárít), <b>fejlesztőcsapat</b> (önszerveződő, 3–9 fő).</li>
+<li><b>Termékek</b>: <b>Product Backlog</b> (priorizált követelménylista, user story-k), <b>Sprint Backlog</b>, inkrementum; <b>DoD</b> <span class="x">(Definition of Done – mikor tekintünk késznek egy feladatot)</span>.</li>
+<li><b>Sprint</b>: 1–4 hetes időkeret, végén működő, átadható inkrementum.</li>
+<li><b>Események</b>: sprinttervezés; <b>napi scrum</b> (15 perc, 3 kérdés: mit csináltam tegnap, mit csinálok ma, mi akadályoz); <b>sprint review</b> (bemutatás a megrendelőnek); <b>retrospektív</b> (a folyamat javítása).</li></ul>
+</div><div>
+<h4>Kanban</h4>
+<ul class="small">
+<li>Folyamatos munkafolyam, nincs fix iteráció.</li>
+<li><b>Kanban-tábla</b>: oszlopok (pl. Teendő – Folyamatban – Tesztelés – Kész), a feladatok kártyákként mozognak → a munka <b>vizualizálása</b>.</li>
+<li><b>WIP-korlát</b> <span class="x">(Work In Progress – egy oszlopban egyszerre lévő feladatok max. száma)</span> → szűk keresztmetszetek láthatók.</li>
+<li>Átfutási idő mérése, folyamatos javítás.</li></ul>
+<p class="small">Egyéb agilis: XP <span class="x">(Extreme Programming – páros programozás, TDD, folyamatos integráció)</span>, Lean.</p>
+</div></div>
+
+<h3>OO tervezési alapelvek</h3>
+<ul class="small">
+<li><b>DRY</b> <span class="x">(Don't Repeat Yourself)</span> – ne ismételd a kódot; <b>KISS</b> <span class="x">(Keep It Simple, Stupid)</span> – maradjon egyszerű; <b>YAGNI</b> – ne írj olyat, amire nincs szükség; <b>Demeter-törvény</b> – egy objektum csak a közvetlen „ismerőseivel” kommunikáljon; <b>SoC</b> <span class="x">(Separation of Concerns – a felelősségi körök szétválasztása)</span>.</li>
+<li><b>GoF-elvek</b> <span class="x">(Gang of Four – a Tervezési minták könyv 4 szerzője)</span>: programozz <b>interfészre</b>, ne implementációra; részesítsd előnyben az <b>objektum-összetételt</b> az öröklődéssel szemben; zárd egységbe azt, ami változik.</li>
+<li><b>GRASP</b> <span class="x">(General Responsibility Assignment Software Patterns – felelősségkiosztási elvek)</span>: Information Expert (az kapja a feladatot, akinél az adat van), Creator, Controller, <b>alacsony csatolás</b>, <b>magas kohézió</b>, polimorfizmus, Pure Fabrication, Indirection, Protected Variations.</li>
+</ul>
+<table><tr><th>SOLID</th><th>Elv</th><th>Jelentés</th></tr>
+<tr><td>S</td><td>Single Responsibility</td><td>egy osztálynak egy felelőssége (egy oka a változásra) legyen</td></tr>
+<tr><td>O</td><td>Open/Closed</td><td>nyitott a bővítésre, zárt a módosításra</td></tr>
+<tr><td>L</td><td>Liskov Substitution</td><td>a leszármazott mindenhol helyettesítheti az ősét</td></tr>
+<tr><td>I</td><td>Interface Segregation</td><td>sok kis, specifikus interfész egy nagy helyett</td></tr>
+<tr><td>D</td><td>Dependency Inversion</td><td>absztrakcióktól függjünk, ne konkrét osztályoktól</td></tr></table>
+
+<h3>Tervezési minták</h3>
+<p class="small"><b>Tervezési minta</b>: gyakran előforduló tervezési problémára adott, bevált, újrafelhasználható <b>általános megoldás</b> (név, probléma, megoldás, következmények).</p>
+<table><tr><th>Kategória</th><th>Cél</th><th>Példák</th></tr>
+<tr><td>Létrehozási</td><td>objektumok létrehozása</td><td><b>Singleton</b> (egyetlen példány, globális hozzáférés), <b>Factory Method</b> (a leszármazott dönti el, melyik osztályt példányosítja), Abstract Factory, <b>Builder</b> (összetett objektum lépésenkénti felépítése), Prototype</td></tr>
+<tr><td>Szerkezeti</td><td>osztályok/objektumok összeállítása</td><td>Adapter, Decorator, Composite, Facade, Proxy, Bridge</td></tr>
+<tr><td>Viselkedési</td><td>objektumok együttműködése, felelősség</td><td>Observer, Strategy, Command, Iterator, State, Template Method</td></tr></table>
+
+<h3>MVC</h3>
+<div class="two"><div>
+<figure><svg viewBox="0 0 280 150" width="270" font-family="Segoe UI" font-size="10.5">
+ <defs><marker id="ar93" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7c4a12"/></marker></defs>
+ <rect x="95" y="5" width="90" height="36" rx="7" fill="#fff7e6" stroke="#b45309" stroke-width="1.6"/><text x="140" y="28" text-anchor="middle" font-weight="700">Model</text>
+ <rect x="5" y="100" width="90" height="36" rx="7" fill="#e6f4f2" stroke="#0f766e" stroke-width="1.6"/><text x="50" y="123" text-anchor="middle" font-weight="700">View</text>
+ <rect x="185" y="100" width="90" height="36" rx="7" fill="#eef2f6" stroke="#16324f" stroke-width="1.6"/><text x="230" y="123" text-anchor="middle" font-weight="700">Controller</text>
+ <g stroke="#7c4a12" stroke-width="1.5" marker-end="url(#ar93)"><line x1="205" y1="98" x2="168" y2="43"/><line x1="112" y1="43" x2="72" y2="98"/><line x1="183" y1="118" x2="97" y2="118"/></g>
+ <g font-size="8.8" fill="#5b6b7b"><text x="192" y="66">módosít</text><text x="30" y="66">értesít / lekérdez</text><text x="118" y="112">kiválaszt</text><text x="160" y="148">← felhasználói esemény</text></g>
+</svg></figure>
+</div><div>
+<ul class="small">
+<li><b>Model</b>: adatok és üzleti logika; független a megjelenítéstől.</li>
+<li><b>View</b>: a modell megjelenítése a felhasználónak; több nézet is tartozhat egy modellhez.</li>
+<li><b>Controller</b>: a felhasználói bemenetet fogadja, a modellt módosítja, a nézetet választja.</li>
+<li>Előny: felelősségek szétválasztása, könnyebb tesztelés, párhuzamos fejlesztés, újrahasznosítható modell. (Observer mintára épül.) Változatok: MVP, MVVM.</li>
+</ul></div></div>

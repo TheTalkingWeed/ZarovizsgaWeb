@@ -1,0 +1,12 @@
+<div class="read-toggle @(Part == "B" ? "b" : "") @(On ? "on" : "")">
+    <button @onclick="OnToggle">
+        <span class="box-ico">@(On ? "✓" : "")</span>
+        @(On ? $"{Part} rész átnézve" : $"Megjelölöm: {Part} rész átnézve")
+    </button>
+</div>
+
+@code {
+    [Parameter] public bool On { get; set; }
+    [Parameter] public string Part { get; set; } = "A";
+    [Parameter] public EventCallback OnToggle { get; set; }
+}

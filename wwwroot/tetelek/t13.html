@@ -1,0 +1,156 @@
+<h3>Futószalag (pipeline)</h3>
+<p class="small">Az utasítás-végrehajtást <b>fázisokra</b> bontjuk, és a fázisokat külön hardveregységek végzik; így egyszerre több utasítás van végrehajtás alatt, különböző fázisokban (mint a futószalagos gyártásnál). Egy utasítás ideje nem csökken, de az <b>átbocsátóképesség</b> ideális esetben fázisszámszorosára nő (ütemenként 1 utasítás befejeződik).</p>
+<figure><svg viewBox="0 0 560 120" width="540" font-family="Segoe UI" font-size="9.5">
+ <g font-weight="600" fill="#5b6b7b"><text x="5" y="34">1. utasítás</text><text x="5" y="56">2. utasítás</text><text x="5" y="78">3. utasítás</text><text x="5" y="100">4. utasítás</text></g>
+ <g stroke="#fff" stroke-width="1.5">
+ <g fill="#16324f"><rect x="80" y="22" width="60" height="18"/><rect x="140" y="44" width="60" height="18"/><rect x="200" y="66" width="60" height="18"/><rect x="260" y="88" width="60" height="18"/></g>
+ <g fill="#0f766e"><rect x="140" y="22" width="60" height="18"/><rect x="200" y="44" width="60" height="18"/><rect x="260" y="66" width="60" height="18"/><rect x="320" y="88" width="60" height="18"/></g>
+ <g fill="#5b21b6"><rect x="200" y="22" width="60" height="18"/><rect x="260" y="44" width="60" height="18"/><rect x="320" y="66" width="60" height="18"/><rect x="380" y="88" width="60" height="18"/></g>
+ <g fill="#b45309"><rect x="260" y="22" width="60" height="18"/><rect x="320" y="44" width="60" height="18"/><rect x="380" y="66" width="60" height="18"/><rect x="440" y="88" width="60" height="18"/></g>
+ <g fill="#9f1239"><rect x="320" y="22" width="60" height="18"/><rect x="380" y="44" width="60" height="18"/><rect x="440" y="66" width="60" height="18"/><rect x="500" y="88" width="55" height="18"/></g></g>
+ <g fill="#fff" text-anchor="middle" font-weight="700"><text x="110" y="35">IF</text><text x="170" y="35">ID</text><text x="230" y="35">OF</text><text x="290" y="35">EX</text><text x="350" y="35">WB</text>
+ <text x="170" y="57">IF</text><text x="230" y="57">ID</text><text x="290" y="57">OF</text><text x="350" y="57">EX</text><text x="410" y="57">WB</text>
+ <text x="230" y="79">IF</text><text x="290" y="79">ID</text><text x="350" y="79">OF</text><text x="410" y="79">EX</text><text x="470" y="79">WB</text>
+ <text x="290" y="101">IF</text><text x="350" y="101">ID</text><text x="410" y="101">OF</text><text x="470" y="101">EX</text><text x="527" y="101">WB</text></g>
+ <g fill="#5b6b7b" text-anchor="middle"><text x="110" y="14">1. ütem</text><text x="170" y="14">2.</text><text x="230" y="14">3.</text><text x="290" y="14">4.</text><text x="350" y="14">5.</text><text x="410" y="14">6.</text><text x="470" y="14">7.</text><text x="527" y="14">8.</text></g>
+</svg><figcaption>5 fokozatú futószalag: IF – lehívás, ID – dekódolás, OF – operandus-lehívás, EX – végrehajtás, WB – visszaírás</figcaption></figure>
+
+<h3>Hazardok (egymásrahatások) és kezelésük</h3>
+<table class="small"><tr><th>Hazard</th><th>Oka</th><th>Kezelés</th></tr>
+<tr><td>Adat-hazard</td><td>egy utasítás egy korábbi, még be nem fejezett utasítás <b>eredményét</b> használná (RAW <span class="x">(Read After Write)</span>; WAR, WAW)</td><td><b>buborék</b> (várakozó ütem, stall), <b>bypassing / forwarding</b> (az eredmény közvetlenül az EX után továbbítva), <b>regiszter-átnevezés</b> (WAR, WAW ellen), átrendezés (fordító / OoOE)</td></tr>
+<tr><td>Strukturális (erőforrás-)hazard</td><td>két fázis ugyanazt az <b>erőforrást</b> használná egyszerre (pl. közös memória a lehíváshoz és az adathoz)</td><td>erőforrás többszörözése (külön utasítás- és adatcache – Harvard), várakoztatás</td></tr>
+<tr><td>Vezérlési hazard</td><td><b>elágazásnál</b> csak később derül ki, honnan kell a következő utasítást lehívni → a már lehívott utasítások feleslegesek</td><td>várakozás, késleltetett elágazás, <b>elágazásbecslés</b> (statikus; dinamikus: elágazási előzménytábla, BTB <span class="x">(Branch Target Buffer – ugrási célcímek gyorsítótára)</span>), spekulatív végrehajtás</td></tr></table>
+
+<h3>Sorrenden kívüli és spekulatív végrehajtás</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>OoOE</b> <span class="x">(Out-of-Order Execution – sorrenden kívüli végrehajtás)</span>: a processzor az utasításokat nem a programbeli sorrendben, hanem <b>amint az operandusaik rendelkezésre állnak</b>, hajtja végre; a függő utasítás várakozása alatt a független utasítások továbbhaladhatnak. Az eredmények <b>sorrendben</b> véglegesítődnek (ROB <span class="x">(Reorder Buffer – átrendező puffer)</span>), így a program számára az eredmény ugyanaz. (Tomasulo-algoritmus, foglalási állomások.)</li>
+<li><b>Regiszter-átnevezés</b>: a logikai regisztereket több fizikai regiszterre képezi le → megszűnnek a hamis (WAR, WAW) függőségek.</li>
+</ul></div><div>
+<ul class="small">
+<li><b>Spekulatív végrehajtás</b>: elágazásbecslés alapján a processzor a feltétel kiértékelése <b>előtt</b> végrehajtja a valószínű ág utasításait; ha a becslés helyes, időt nyert, ha hibás, az eredményeket <b>eldobja</b> (a futószalag kiürítése).</li>
+<li><b>Mohó (eager) végrehajtás</b>: <b>mindkét</b> ágat végrehajtja, a rossz ág eredményét eldobja (több erőforrás kell).</li>
+<li>Biztonsági mellékhatás: Spectre/Meltdown típusú támadások.</li>
+</ul></div></div>
+
+<h3>Szuperskalár, VLIW, vektorprocesszorok</h3>
+<table class="small"><tr><th>Megoldás</th><th>Lényeg</th><th>Párhuzamosság felismerése</th></tr>
+<tr><td><b>Szuperskalár</b></td><td>több párhuzamos futószalag / végrehajtó egység: <b>ütemenként több utasítás</b> indul (pl. 4–8); Pentium óta minden x86</td><td><b>dinamikusan, hardverben</b> (függőségvizsgálat, OoOE) → bonyolult, nagy fogyasztású vezérlés</td></tr>
+<tr><td><b>VLIW</b> <span class="x">(Very Long Instruction Word)</span></td><td>egy hosszú utasításszó <b>több, párhuzamosan végrehajtható műveletet</b> tartalmaz, mindegyik egy-egy végrehajtó egységnek; <b>EPIC</b> <span class="x">(Explicitly Parallel Instruction Computing – Intel Itanium)</span></td><td><b>statikusan, a fordító</b> ütemez → egyszerű hardver, de jó fordító kell, gyenge kompatibilitás, üres műveletek (NOP) ha nincs elég párhuzamosság; DSP-kben elterjedt</td></tr>
+<tr><td><b>Vektor / SIMD</b> <span class="x">(Single Instruction Multiple Data)</span></td><td><b>egy utasítás több adaton</b> (vektoron) végzi ugyanazt a műveletet: multimédia, grafika, tudományos számítás, MI</td><td>programozó / fordító (vektorizálás)</td></tr></table>
+<div class="two"><div>
+<table class="small plain"><tr><th>x86 SIMD bővítés</th><th>Regiszter</th></tr>
+<tr><td>MMX (1997)</td><td>MM0–7, 64 bit, egész</td></tr>
+<tr><td>3DNow! (AMD)</td><td>64 bit, lebegőpontos</td></tr>
+<tr><td>SSE – SSE4</td><td>XMM, 128 bit</td></tr>
+<tr><td>AVX, AVX2</td><td>YMM, 256 bit</td></tr>
+<tr><td>AVX-512</td><td>ZMM, 512 bit</td></tr></table>
+</div><div>
+<p class="small">Pl. egy 128 bites SSE utasítás 4 db 32 bites lebegőpontos számot ad össze egyszerre. A GPU-k is tömeges SIMD (SIMT) párhuzamosságot használnak.</p>
+<p class="small"><b>Egyéb modern megoldások</b>: többszintű <b>cache</b>, <b>többmagos</b> processzor, <b>Hyper-Threading</b> <span class="x">(SMT – egy mag két szálat futtat, az üres végrehajtó egységeket kihasználva)</span>, <b>Turbo Boost</b> (dinamikus órajel-emelés), hardveres virtualizáció (VT-x / AMD-V).</p>
+</div></div>
+<!--B-->
+<h3>Alapok: relációs lekérdezőnyelvek</h3>
+<p class="small"><b>Relációs adatbázisséma</b>: relációsémák halmaza + integritási megszorítások. Absztrakt lekérdezőnyelvek: <b>relációalgebra</b> (procedurális: <i>hogyan</i> – műveletek sorozata), <b>relációkalkulus</b> (deklaratív: <i>mit</i> – sor- és tartománykalkulus), <b>QBE</b> <span class="x">(Query By Example – minta alapú grafikus lekérdezés)</span>. Az SQL deklaratív; a DBMS belül relációalgebrai kifejezéssé alakítja.</p>
+<table class="small"><tr><th>Művelet</th><th>Jel</th><th>Jelentés</th></tr>
+<tr><td>Kiválasztás (szelekció)</td><td>σ<sub>F</sub>(R)</td><td>az F feltételnek eleget tevő <b>sorok</b> (SQL: WHERE)</td></tr>
+<tr><td>Vetítés (projekció)</td><td>π<sub>A,B</sub>(R)</td><td>a megadott <b>oszlopok</b>, ismétlődés nélkül (SELECT lista)</td></tr>
+<tr><td>Átnevezés</td><td>ρ</td><td>reláció vagy attribútum átnevezése</td></tr>
+<tr><td>Halmazműveletek</td><td>∪, ∩, −</td><td>unió, metszet, különbség (azonos sémájú relációkon)</td></tr>
+<tr><td>Descartes-szorzat</td><td>R × S</td><td>minden sor minden sorral párosítva</td></tr>
+<tr><td>Összekapcsolás (join)</td><td>R ⋈<sub>θ</sub> S</td><td>θ-join = σ<sub>θ</sub>(R × S); <b>equi-join</b> (=); <b>természetes</b> join (azonos nevű oszlopokon, egyszer szerepelnek)</td></tr>
+<tr><td>Osztás</td><td>R ÷ S</td><td>R azon értékei, amelyek S <b>összes</b> sorával párban állnak („minden” típusú kérdés)</td></tr>
+<tr><td>Kiterjesztések</td><td>⟕ ⟖ ⟗, 𝔉</td><td>külső összekapcsolás (bal, jobb, teljes – NULL-lal kiegészítve), aggregáció / csoportosítás (COUNT, SUM, AVG, MIN, MAX)</td></tr></table>
+<div class="box note"><div class="bt">Példa</div><p class="small"><code>SELECT nev FROM Dolgozo WHERE fizetes &gt; 500000;</code> ≡ π<sub>nev</sub>(σ<sub>fizetes&gt;500000</sub>(Dolgozo))</p></div>
+
+<h3>A lekérdezés feldolgozásának lépései</h3>
+<figure><svg viewBox="0 0 660 90" width="640" font-family="Segoe UI" font-size="9.5">
+ <defs><marker id="ar131" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7c4a12"/></marker></defs>
+ <g fill="#fff7e6" stroke="#b45309" stroke-width="1.4"><rect x="2" y="25" width="78" height="44" rx="6"/><rect x="98" y="25" width="100" height="44" rx="6"/><rect x="216" y="25" width="100" height="44" rx="6"/><rect x="334" y="25" width="100" height="44" rx="6"/><rect x="452" y="25" width="90" height="44" rx="6"/><rect x="560" y="25" width="98" height="44" rx="6"/></g>
+ <g stroke="#7c4a12" stroke-width="1.5" marker-end="url(#ar131)"><line x1="80" y1="47" x2="96" y2="47"/><line x1="198" y1="47" x2="214" y2="47"/><line x1="316" y1="47" x2="332" y2="47"/><line x1="434" y1="47" x2="450" y2="47"/><line x1="542" y1="47" x2="558" y2="47"/></g>
+ <g text-anchor="middle"><text x="41" y="44" font-weight="700">SQL</text><text x="41" y="57">lekérdezés</text>
+ <text x="148" y="42" font-weight="700">Elemzés</text><text x="148" y="55" font-size="8.5">scan, parse,</text><text x="148" y="65" font-size="8.5">validálás</text>
+ <text x="266" y="42" font-weight="700">Belső forma</text><text x="266" y="55" font-size="8.5">lekérdezési fa /</text><text x="266" y="65" font-size="8.5">gráf</text>
+ <text x="384" y="42" font-weight="700">Optimalizálás</text><text x="384" y="55" font-size="8.5">→ végrehajtási</text><text x="384" y="65" font-size="8.5">terv</text>
+ <text x="497" y="42" font-weight="700">Kód-</text><text x="497" y="55">generálás</text>
+ <text x="609" y="42" font-weight="700">Futtató</text><text x="609" y="55">processzor</text><text x="609" y="65" font-size="8.5">→ eredmény</text></g>
+ <text x="330" y="12" text-anchor="middle" font-size="8.5" fill="#5b6b7b">a katalógus (statisztikák, indexek) segíti az optimalizálást</text>
+</svg><figcaption>Lekérdezések feldolgozása</figcaption></figure>
+<p class="small">A lekérdezést a rendszer <b>lekérdezési blokkokra</b> bontja (egy blokk = egy SELECT–FROM–WHERE[–GROUP BY–HAVING]); egy beágyazott (al)lekérdezés külön blokk. Pl. <code>SELECT nev FROM Dolgozo WHERE fizetes &gt; (SELECT MAX(fizetes) FROM Dolgozo WHERE osztaly = 5)</code> → a belső blokk egyszer kiértékelődik, az eredményét a külső használja. Minden blokkot külön optimalizál. Az optimalizálás valójában „<b>jó</b>” (nem feltétlen optimális) tervet keres.</p>
+
+<h3>Műveletek megvalósító algoritmusai</h3>
+<table class="small"><tr><th>Művelet</th><th>Algoritmusok</th></tr>
+<tr><td>Rendezés</td><td><b>külső összefésüléses rendezés</b> (sort-merge): a memóriába férő részeket rendezi (runok), majd összefésüli – ORDER BY, join, DISTINCT, UNION alapja</td></tr>
+<tr><td>Kiválasztás (σ)</td><td><b>lineáris keresés</b> (teljes beolvasás); <b>bináris keresés</b> (rendezett fájlon); <b>elsődleges index</b> / <b>hash-kulcs</b> (egyenlőségre); <b>klaszterező index</b>; <b>B+-fa</b> (tartományra is); <b>konjunktív</b> feltétel: a legszelektívebb indexelt feltétellel szűrünk, a többit utána ellenőrizzük, vagy rekordmutatók metszete</td></tr>
+<tr><td>Összekapcsolás (⋈)</td><td><b>beágyazott ciklusú</b> (nested loop, blokkonként); <b>egyciklusú / indexes</b> (a belső reláción index); <b>rendezéses-összefésüléses</b> (sort-merge join); <b>partíciós hash</b> join (mindkét relációt ugyanazzal a hash-függvénnyel particionálja, majd páronként illeszt)</td></tr>
+<tr><td>Vetítés, halmazműveletek</td><td>ismétlődések kiszűrése rendezéssel vagy hash-eléssel; ∪, ∩, − rendezés + összefésülés vagy hash</td></tr>
+<tr><td>Aggregáció</td><td>MIN/MAX indexből; COUNT/AVG/SUM teljes beolvasással; GROUP BY rendezéssel vagy hash-eléssel</td></tr>
+<tr><td>Külső összekapcsolás</td><td>módosított join-algoritmus, vagy join + a párosítatlan sorok NULL-lal kiegészítve (ideiglenes relációk)</td></tr></table>
+<div class="two"><div>
+<p class="small"><b>Materializálás</b>: minden részeredményt ideiglenes relációként <b>lemezre ír</b>, a következő művelet onnan olvassa → sok I/O.</p>
+</div><div>
+<p class="small"><b>Csővezetékezés</b> (pipelining): a részeredmény sorait azonnal továbbadja a következő műveletnek → kevesebb I/O és memória.</p>
+</div></div>
+
+<h3>Heurisztikus (relációalgebrai fa alapú) optimalizálás</h3>
+<p class="small">A lekérdezést <b>lekérdezési fával</b> ábrázoljuk (levelek: relációk, belső csúcsok: műveletek), majd <b>ekvivalens átalakítási szabályokkal</b> hatékonyabb fává alakítjuk. Cél: a <b>részeredmények méretének csökkentése</b> minél korábban.</p>
+<table class="small"><tr><th>#</th><th>Átalakítási szabály</th></tr>
+<tr><td>1</td><td>Konjunktív σ felbontása: σ<sub>c1∧c2</sub>(R) ≡ σ<sub>c1</sub>(σ<sub>c2</sub>(R))</td></tr>
+<tr><td>2</td><td>σ kommutatív: σ<sub>c1</sub>(σ<sub>c2</sub>(R)) ≡ σ<sub>c2</sub>(σ<sub>c1</sub>(R))</td></tr>
+<tr><td>3</td><td>π-láncból csak az utolsó (legkülső) kell</td></tr>
+<tr><td>4</td><td>σ és π felcserélhető, ha a feltétel csak a vetített attribútumokat használja</td></tr>
+<tr><td>5</td><td>⋈ és × kommutatív</td></tr>
+<tr><td>6</td><td>σ és ⋈ (×) felcserélése: a feltétel arra az operandusra „süllyeszthető”, amelyre vonatkozik</td></tr>
+<tr><td>7</td><td>π és ⋈ (×) felcserélése: a vetítés a join alá vihető (a join-attribútumokat megtartva)</td></tr>
+<tr><td>8</td><td>∪ és ∩ kommutatív</td></tr>
+<tr><td>9</td><td>⋈, ×, ∪, ∩ asszociatív (átzárójelezhető)</td></tr>
+<tr><td>10</td><td>σ disztributív ∪, ∩, − felett</td></tr>
+<tr><td>11</td><td>π disztributív ∪ felett</td></tr>
+<tr><td>12</td><td>σ<sub>c</sub>(R × S) ≡ R ⋈<sub>c</sub> S; logikai azonosságok (De Morgan) a feltételekre</td></tr></table>
+<div class="box key"><div class="bt">Heurisztikus algoritmus</div><ol class="small">
+<li>A konjunktív szelekciókat <b>bontsuk fel</b> (1. szabály).</li>
+<li>A szelekciókat <b>süllyesszük</b> a fában a lehető legmélyebbre (2, 4, 6, 10).</li>
+<li>A leveleket rendezzük át úgy, hogy a <b>legszigorúbb</b> (legkisebb eredményt adó) szelekciók és joinok kerüljenek előre (5, 9); kerüljük a Descartes-szorzatot.</li>
+<li>A <b>Descartes-szorzat + szelekció</b> párokat cseréljük <b>összekapcsolásra</b> (12).</li>
+<li>A <b>vetítéseket</b> is süllyesszük, csak a később szükséges attribútumokat tartsuk meg (3, 4, 7, 11).</li>
+<li>Az együtt végrehajtható részfákat (csővezetékkel) vonjuk össze.</li></ol></div>
+
+<p class="small"><b>Példa</b>: az „IT” osztály azon dolgozóinak neve, akik egy projekten több mint 10 órát dolgoznak – Dolgozo(id, nev, oszt), Osztaly(id, nev), Projekt(dolg, ora).</p>
+<figure><svg viewBox="0 0 660 250" width="640" font-family="Segoe UI" font-size="11.5">
+ <g stroke="#16324f" stroke-width="1.4">
+ <line x1="130" y1="28" x2="130" y2="58"/><line x1="130" y1="82" x2="130" y2="112"/><line x1="130" y1="136" x2="75" y2="166"/><line x1="130" y1="136" x2="190" y2="166"/><line x1="75" y1="190" x2="40" y2="210"/><line x1="75" y1="190" x2="110" y2="210"/>
+ <line x1="490" y1="28" x2="490" y2="48"/><line x1="490" y1="72" x2="410" y2="96"/><line x1="490" y1="72" x2="570" y2="96"/><line x1="410" y1="120" x2="410" y2="144"/><line x1="410" y1="168" x2="410" y2="200"/><line x1="570" y1="120" x2="520" y2="144"/><line x1="570" y1="120" x2="620" y2="144"/><line x1="520" y1="168" x2="520" y2="200"/><line x1="620" y1="168" x2="620" y2="200"/></g>
+ <g fill="#fff" stroke="#16324f"><rect x="100" y="6" width="60" height="22" rx="11"/><rect x="460" y="6" width="60" height="22" rx="11"/></g>
+ <g fill="#fde8ee" stroke="#9f1239"><rect x="2" y="58" width="280" height="24" rx="12"/></g>
+ <g fill="#eef2f6" stroke="#16324f"><rect x="115" y="112" width="30" height="24" rx="12"/><rect x="60" y="166" width="30" height="24" rx="12"/></g>
+ <g fill="#e6f4f2" stroke="#0f766e"><rect x="420" y="48" width="140" height="24" rx="12"/><rect x="360" y="144" width="100" height="24" rx="12"/><rect x="520" y="96" width="100" height="24" rx="12"/><rect x="580" y="144" width="78" height="24" rx="12"/></g>
+ <g fill="#fff" stroke="#16324f"><rect x="370" y="96" width="80" height="24" rx="12"/><rect x="465" y="144" width="110" height="24" rx="12"/></g>
+ <g fill="#fff7e6" stroke="#b45309"><rect x="5" y="210" width="70" height="22" rx="4"/><rect x="80" y="210" width="65" height="22" rx="4"/><rect x="160" y="166" width="65" height="22" rx="4"/>
+ <rect x="375" y="200" width="70" height="22" rx="4"/><rect x="485" y="200" width="70" height="22" rx="4"/><rect x="588" y="200" width="65" height="22" rx="4"/></g>
+ <g text-anchor="middle">
+ <text x="130" y="22"><tspan font-weight="700">π</tspan> nev</text>
+ <text x="142" y="74" fill="#9f1239" font-size="9.8"><tspan font-weight="700" font-size="11.5">σ</tspan> D.oszt=O.id ∧ O.nev='IT' ∧ D.id=P.dolg ∧ P.ora&gt;10</text>
+ <text x="130" y="129" font-weight="700">×</text><text x="75" y="183" font-weight="700">×</text>
+ <text x="40" y="226">Dolgozo</text><text x="112" y="226">Osztaly</text><text x="192" y="182">Projekt</text>
+ <text x="490" y="22"><tspan font-weight="700">π</tspan> nev</text>
+ <text x="490" y="65" fill="#0f766e"><tspan font-weight="700">⋈</tspan> D.id = P.dolg</text>
+ <text x="410" y="113"><tspan font-weight="700">π</tspan> dolg</text>
+ <text x="570" y="113" fill="#0f766e"><tspan font-weight="700">⋈</tspan> oszt = O.id</text>
+ <text x="410" y="161" fill="#0f766e"><tspan font-weight="700">σ</tspan> ora &gt; 10</text>
+ <text x="520" y="161"><tspan font-weight="700">π</tspan> id, nev, oszt</text>
+ <text x="619" y="161" fill="#0f766e"><tspan font-weight="700">σ</tspan> nev='IT'</text>
+ <text x="410" y="216">Projekt</text><text x="520" y="216">Dolgozo</text><text x="620" y="216">Osztaly</text></g>
+ <g font-size="9.5" fill="#5b6b7b" text-anchor="middle"><text x="130" y="246">a) kanonikus fa: ×, a σ legfelül → óriási részeredmény</text><text x="510" y="246">e) optimalizált: σ, π lesüllyesztve; × + σ → ⋈</text></g>
+ <text x="300" y="130" font-size="26" fill="#b45309">⟹</text>
+</svg><figcaption>Lekérdezési fa átalakítása heurisztikus optimalizálással (kezdő és végső állapot)</figcaption></figure>
+
+<h3>Költségalapú optimalizálás</h3>
+<div class="two"><div>
+<p class="small">A rendszer több lehetséges végrehajtási tervet állít elő (műveleti sorrend, join-algoritmus, indexhasználat), mindegyikre <b>költséget becsül</b> a katalógus <b>statisztikái</b> alapján (rekordszám, blokkszám, különböző értékek száma, szelektivitás, indexek), és a legkisebb becsült költségűt választja (dinamikus programozás, pl. join-sorrendre).</p>
+<p class="small"><b>Költségtényezők</b>: <b>háttértár-hozzáférés (lemez I/O)</b> – általában a domináns; tárolási költség (ideiglenes fájlok); számítási (CPU) költség; memóriahasználat; kommunikációs költség (elosztott DB).</p>
+</div><div>
+<div class="box note"><div class="bt">Oracle példa</div><ul class="small">
+<li><b>Szabályalapú</b> optimalizáló (RBO, régi): a hozzáférési utak 15 szintű rangsora – a legjobb az <b>1. szint: egy sor ROWID alapján</b> (fizikai sorcím), a legrosszabb a teljes táblaolvasás.</li>
+<li><b>Költségalapú</b> optimalizáló (CBO, ma alapértelmezett): statisztikák (DBMS_STATS) alapján becsül.</li>
+<li><b>Hint</b>-ek: a lekérdezésben megadott tanácsok az optimalizálónak (<code>/*+ INDEX(t idx) */</code>); a végrehajtási terv megtekintése: <code>EXPLAIN PLAN</code>.</li></ul></div>
+</div></div>

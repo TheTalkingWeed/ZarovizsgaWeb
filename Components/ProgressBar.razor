@@ -1,0 +1,9 @@
+<div class="pbar @Variant" title="@($"{Value:0}%")">
+    <div class="pbar-fill" style="width:@(Math.Clamp(Value, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></div>
+</div>
+
+@code {
+    [Parameter] public double Value { get; set; }
+    /// <summary>"" (teal), "amber", "navy"</summary>
+    [Parameter] public string Variant { get; set; } = "";
+}

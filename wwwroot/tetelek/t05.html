@@ -1,0 +1,134 @@
+<h3>Játékok mint keresési problémák</h3>
+<p><b>Ellenséges (adverzális) környezet</b>: több ágens, ellentétes célokkal – tipikusan <b>kétszemélyes, zéró összegű játék</b> (az egyik nyeresége a másik vesztesége). A keresés nem egy cselekvéssorozatot, hanem <b>stratégiát</b> keres, amely az ellenfél minden lépésére választ ad.</p>
+<div class="two"><div>
+<ul class="small">
+<li><b>kezdőállapot</b>, <b>lépésgenerátor</b> (legális lépések), <b>végteszt</b> (vége-e a játéknak)</li>
+<li><b>hasznosságfüggvény</b> (utility): a végállapot értéke MAX szemszögéből (pl. +1 / 0 / −1)</li>
+<li>a két játékos: <b>MAX</b> (mi, maximalizál) és <b>MIN</b> (ellenfél, minimalizál); a szintek váltakoznak, a gyökér MAX</li>
+</ul></div><div>
+<table class="small"><tr><th></th><th>Determinisztikus</th><th>Véletlen is</th></tr>
+<tr><td>Teljes információ</td><td style="font-weight:400">sakk, go, dáma, amőba</td><td style="font-weight:400">ostábla, monopoly</td></tr>
+<tr><td>Nem teljes inf.</td><td style="font-weight:400">torpedó</td><td style="font-weight:400">póker, bridzs</td></tr></table>
+</div></div>
+
+<h3>Nyerő stratégia és létezésének feltételei</h3>
+<div class="box def"><div class="bt">Definíció</div>
+<p><b>Nyerő stratégia</b>: olyan stratégia, amelyet követve a játékos <b>mindig nyer</b>, bármit lép is az ellenfél. <b>Nem vesztő stratégia</b>: legalább döntetlent biztosít.</p></div>
+<div class="box key"><div class="bt">Feltételek – kombinatorikus játék (Zermelo-tétel)</div>
+<ul class="small"><li>két játékos, <b>felváltva</b> lépnek</li><li><b>véges</b>: véges sok lépés után véget ér (véges játékfa)</li><li><b>determinisztikus</b>: a véletlennek nincs szerepe</li><li><b>teljes információjú</b>: mindkét játékos ismeri a teljes állást</li></ul>
+<p class="small">Ekkor <b>pontosan az egyik</b> játékosnak van nyerő stratégiája, <b>vagy</b> (ha döntetlen lehetséges) <b>mindkettőnek van nem vesztő</b> stratégiája. Mindkettőnek nem lehet nyerő stratégiája, mert akkor mindketten nyernének. Bizonyítás: a játékfa leveleitől visszafelé címkézés (visszafelé indukció) – ez éppen a minimax-érték.</p></div>
+
+<h3>Minimax keresés</h3>
+<p>Egy csomópont <b>minimax-értéke</b>: a hasznossága MAX szemszögéből, ha innentől <b>mindkét játékos optimálisan</b> játszik. Rekurzívan: levélnél a hasznosság; MAX-csomópontnál a gyerekek maximuma, MIN-csomópontnál a minimuma. Döntési szabály: minimalizáld a lehetséges maximális veszteséget.</p>
+<figure><svg viewBox="0 0 640 175" width="600" font-family="Segoe UI" font-size="11">
+ <g stroke="#9aa8b5" stroke-width="1.5"><line x1="320" y1="30" x2="120" y2="85"/><line x1="320" y1="30" x2="320" y2="85"/><line x1="320" y1="30" x2="520" y2="85"/>
+ <line x1="120" y1="85" x2="60" y2="140"/><line x1="120" y1="85" x2="120" y2="140"/><line x1="120" y1="85" x2="180" y2="140"/>
+ <line x1="320" y1="85" x2="260" y2="140"/><line x1="320" y1="85" x2="320" y2="140" stroke-dasharray="4 3" stroke="#9f1239"/><line x1="320" y1="85" x2="380" y2="140" stroke-dasharray="4 3" stroke="#9f1239"/>
+ <line x1="520" y1="85" x2="460" y2="140"/><line x1="520" y1="85" x2="520" y2="140"/><line x1="520" y1="85" x2="580" y2="140"/></g>
+ <polygon points="320,12 340,40 300,40" fill="#0f766e"/><text x="320" y="36" text-anchor="middle" fill="#fff" font-weight="700">3</text>
+ <g fill="#b45309"><polygon points="100,72 140,72 120,100"/><polygon points="300,72 340,72 320,100"/><polygon points="500,72 540,72 520,100"/></g>
+ <g fill="#fff" font-weight="700" text-anchor="middle"><text x="120" y="85">3</text><text x="320" y="85">≤2</text><text x="520" y="85">2</text></g>
+ <g text-anchor="middle" font-weight="700"><text x="60" y="158">3</text><text x="120" y="158">12</text><text x="180" y="158">8</text><text x="260" y="158">2</text><text x="320" y="158" fill="#9f1239">4</text><text x="380" y="158" fill="#9f1239">6</text><text x="460" y="158">14</text><text x="520" y="158">5</text><text x="580" y="158">2</text></g>
+ <text x="355" y="22" fill="#0f766e">MAX</text><text x="560" y="80" fill="#b45309">MIN</text>
+ <text x="355" y="125" fill="#9f1239" font-size="10">α-vágás: MAX már 3-at biztosan kap,</text><text x="355" y="138" fill="#9f1239" font-size="10">ez az ág ≤ 2 → nem kell vizsgálni</text>
+</svg><figcaption>Minimax-fa: a MIN-szint értékei 3, 2, 2; a gyökér értéke max(3, 2, 2) = 3. Szaggatottal az alfa-béta által lenyesett ágak</figcaption></figure>
+<p class="small">Komplexitás (mélységi bejárással): idő <b>O(b<sup>m</sup>)</b>, tár <b>O(b·m)</b> (b – legális lépések száma, m – a fa mélysége). Sakknál (b ≈ 35, m ≈ 100) a teljes fa bejárása lehetetlen.</p>
+
+<h3>Alfa-béta nyesés</h3>
+<ul class="small">
+<li><b>α</b>: a MAX számára eddig az úton talált legjobb (legnagyobb) érték; <b>β</b>: a MIN számára eddig talált legjobb (legkisebb) érték.</li>
+<li>Ha egy MIN-csomópont értéke ≤ α, MAX biztosan nem lép oda → a csomópont további gyerekei <b>lenyeshetők</b>; szimmetrikusan, ha egy MAX-csomópont értéke ≥ β, MIN nem lép oda.</li>
+<li>A nyesés <b>nem változtatja meg az eredményt</b> (ugyanazt a minimax-döntést adja).</li>
+<li>Hatékonysága a lépések sorrendjétől függ: tökéletes sorrendnél <b>O(b<sup>m/2</sup>)</b> – azonos idő alatt kétszer olyan mélyre lehet keresni.</li>
+<li><b>Transzpozíciós tábla</b>: a különböző lépéssorrendekkel elért azonos állások értékét eltároljuk → nem számoljuk újra.</li>
+</ul>
+
+<h3>Gyakorlati (tökéletlen, valós idejű) döntések</h3>
+<p class="small">A keresést egy mélységnél <b>levágjuk</b>, és a végteszt helyett egy <b>heurisztikus kiértékelő függvény</b> becsüli az állás jóságát (pl. sakkban a bábuk súlyozott összege). Problémák: <i>horizonthatás</i> (a korlát mögötti elkerülhetetlen veszteség nem látszik); megoldás: <i>nyugalmi keresés</i> (csak „csendes” állásokban értékelünk).</p>
+<div class="two"><div>
+<div class="box note"><div class="bt">Nemdeterminisztikus játékok</div><p class="small">Véletlen (kockadobás) esetén a fában <b>véletlen csomópontok</b> is vannak; ezekben a <b>várható érték</b> számítható (expectiminimax). Minél mélyebbre néz a keresés, a véletlen miatt annál kevésbé hatékony a minimax és az alfa-béta.</p></div>
+</div><div>
+<div class="box note"><div class="bt">Nem teljes információjú játékok</div><p class="small">Pl. póker: az ellenfél lapjai ismeretlenek → az állapotokra csak <b>valószínűségeket</b> adhatunk (hiedelmi állapot), a minimax közvetlenül nem alkalmazható hatékonyan.</p></div>
+</div></div>
+<!--B-->
+<h3>Félvezetők és tranzisztorok</h3>
+<p>A tiszta szilícium (4 vegyértékelektron, kristályrács) gyakorlatilag szigetelő. <b>Szennyezéssel</b> vezetővé tehető: 5 vegyértékű atom → szabad elektron, <b>n-típus</b>; 3 vegyértékű atom → „lyuk”, <b>p-típus</b>. A tranzisztor jelerősítésre és kapcsolásra szolgáló félvezető eszköz; két fő fajtája:</p>
+<table><tr><th></th><th>Bipoláris (BJT)</th><th>Térvezérelt (FET)</th></tr>
+<tr><td>Vezérlés</td><td>áramvezérelt (bázisáram)</td><td>feszültségvezérelt (gate-feszültség, elektromos tér)</td></tr>
+<tr><td>Kivezetések</td><td>bázis (vezérlő), kollektor, emitter</td><td>gate (kapu, vezérlő), source (forrás), drain (nyelő)</td></tr>
+<tr><td>Vezérlőáram</td><td>van → hőtermelés</td><td>gyakorlatilag nincs (MOSFET-nél szigetelt gate)</td></tr>
+<tr><td>Típusok</td><td>NPN, PNP</td><td>JFET <span class="x" style="font-weight:400">(záróréteges)</span>, MOSFET</td></tr></table>
+
+<h3>A MOS tranzisztor felépítése és működése</h3>
+<div class="two"><div>
+<figure style="margin:0"><svg viewBox="0 0 300 160" width="290" font-family="Segoe UI" font-size="10">
+ <rect x="10" y="60" width="280" height="90" fill="#fde7c7" stroke="#b45309"/><text x="150" y="140" text-anchor="middle" font-weight="700">p-típusú szubsztrát (test)</text>
+ <rect x="30" y="60" width="70" height="35" rx="10" fill="#cfe7ff" stroke="#16324f"/><text x="65" y="82" text-anchor="middle" font-weight="700">n+</text>
+ <rect x="200" y="60" width="70" height="35" rx="10" fill="#cfe7ff" stroke="#16324f"/><text x="235" y="82" text-anchor="middle" font-weight="700">n+</text>
+ <rect x="95" y="50" width="110" height="10" fill="#e6edf3" stroke="#5b6b7b"/><text x="150" y="47" text-anchor="middle" font-size="8.5">SiO₂ szigetelő</text>
+ <rect x="95" y="25" width="110" height="14" fill="#9aa8b5" stroke="#16324f"/><text x="150" y="36" text-anchor="middle" fill="#fff" font-weight="700">Gate (fém/poliSi)</text>
+ <rect x="100" y="61" width="100" height="6" fill="#0f766e" opacity=".8"/><text x="150" y="80" text-anchor="middle" fill="#0f766e" font-size="9">indukált n-csatorna</text>
+ <g stroke="#16324f" stroke-width="2"><line x1="65" y1="60" x2="65" y2="10"/><line x1="235" y1="60" x2="235" y2="10"/><line x1="150" y1="25" x2="150" y2="5"/></g>
+ <text x="45" y="12" font-weight="700">S</text><text x="242" y="12" font-weight="700">D</text><text x="157" y="10" font-weight="700">G</text>
+</svg><figcaption>n-csatornás növekményes MOSFET keresztmetszete</figcaption></figure>
+</div><div>
+<p class="small"><b>MOS</b> <span class="x">(Metal–Oxide–Semiconductor – fém-oxid-félvezető)</span>: a gate-et vékony <b>SiO₂</b> réteg szigeteli el a csatornától → a gate-en <b>nem folyik áram</b>. A töltéshordozók forrása a source, a drain nyeli el őket; a csatorna áramát a gate–source feszültség (U<sub>GS</sub>) vezérli.</p>
+<ul class="small"><li><b>Növekményes (önzáró)</b>: csak U<sub>GS</sub> &gt; U<sub>küszöb</sub> esetén alakul ki vezető csatorna.</li>
+<li><b>Kiürítéses (önvezető)</b>: csatorna eleve van, a gate-feszültség csökkenti az áramot.</li>
+<li>n-csatornás (nMOS) és p-csatornás (pMOS) változat.</li>
+<li>Az oxid nagyon vékony → elektrosztatikus kisülés (ESD) tönkreteheti.</li></ul>
+</div></div>
+
+<h3>Kapcsoló üzemmód</h3>
+<p class="small">Digitális áramkörökben a MOSFET-et két szélső állapotban használjuk (a jelleggörbe alapján): <b>lezárt</b> (U<sub>GS</sub> &lt; U<sub>küszöb</sub>) – közel <b>szakadás</b>; <b>teljesen kinyitott</b> (nagy U<sub>GS</sub>, lineáris tartomány) – közel <b>rövidzár</b> (kis R<sub>DS(on)</sub>). Az átmenet gyors, a teljesítményveszteség főleg a kapcsoláskor keletkezik.</p>
+
+<h3>CMOS inverter és alapkapuk</h3>
+<div class="two"><div>
+<figure style="margin:0"><svg viewBox="0 0 250 180" width="240" font-family="Segoe UI" font-size="10">
+ <line x1="125" y1="10" x2="125" y2="40" stroke="#16324f" stroke-width="2"/><text x="132" y="18">U<tspan font-size="7">DD</tspan></text>
+ <rect x="110" y="40" width="30" height="35" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="148" y="62" fill="#b45309" font-weight="700">pMOS</text>
+ <line x1="125" y1="75" x2="125" y2="105" stroke="#16324f" stroke-width="2"/>
+ <rect x="110" y="105" width="30" height="35" fill="#e6f4f2" stroke="#0f766e" stroke-width="2"/><text x="148" y="127" fill="#0f766e" font-weight="700">nMOS</text>
+ <line x1="125" y1="140" x2="125" y2="165" stroke="#16324f" stroke-width="2"/><line x1="110" y1="165" x2="140" y2="165" stroke="#16324f" stroke-width="2"/><text x="132" y="178">GND</text>
+ <line x1="125" y1="90" x2="210" y2="90" stroke="#16324f" stroke-width="2"/><text x="190" y="84" font-weight="700">Ki</text>
+ <polyline points="104,57 70,57 70,122 104,122" fill="none" stroke="#16324f" stroke-width="2"/><line x1="20" y1="90" x2="70" y2="90" stroke="#16324f" stroke-width="2"/><text x="20" y="84" font-weight="700">Be</text>
+ <circle cx="107" cy="57" r="3" fill="#fff" stroke="#b45309"/>
+</svg><figcaption>CMOS inverter</figcaption></figure>
+</div><div>
+<p class="small"><b>CMOS</b> <span class="x">(Complementary MOS – komplementer MOS)</span>: egy pMOS (felhúzó, U<sub>DD</sub>-re) és egy nMOS (lehúzó, földre) sorba kötve, közös gate-tel.</p>
+<ul class="small"><li>Be = 0 → pMOS vezet, nMOS zár → Ki = 1</li><li>Be = 1 → nMOS vezet, pMOS zár → Ki = 0</li></ul>
+<p class="small">Statikus állapotban mindig az egyik tranzisztor zár → <b>szinte nulla nyugalmi fogyasztás</b>; csak kapcsoláskor folyik áram. Ezért a CMOS a mai digitális IC-k alapja.</p>
+</div></div>
+<table><tr><th>Kapu</th><th>nMOS (lehúzó) hálózat</th><th>pMOS (felhúzó) hálózat</th><th>Megjegyzés</th></tr>
+<tr><td>NEM (NOT)</td><td>1 tranzisztor</td><td>1 tranzisztor</td><td>inverter</td></tr>
+<tr><td>NAND</td><td><b>soros</b> (mindkét bemenet 1 → kimenet 0)</td><td>párhuzamos</td><td>4 tranzisztor; univerzális kapu</td></tr>
+<tr><td>NOR</td><td><b>párhuzamos</b> (bármelyik 1 → kimenet 0)</td><td>soros</td><td>4 tranzisztor; univerzális kapu</td></tr>
+<tr><td>ÉS (AND)</td><td colspan="2">NAND + inverter</td><td>6 tranzisztor</td></tr>
+<tr><td>VAGY (OR)</td><td colspan="2">NOR + inverter</td><td>6 tranzisztor</td></tr></table>
+
+<h3>Az erősítés fogalma</h3>
+<p class="small">Az erősítő a kis jelszintű jelet (feszültség, áram, teljesítmény) a szükséges szintre emeli. Az erősítés a kimeneti és bemeneti <b>változás</b> aránya:</p>
+<div class="formula">A<sub>u</sub> = Δu<sub>ki</sub> / Δu<sub>be</sub> &nbsp;&nbsp; A<sub>i</sub> = Δi<sub>ki</sub> / Δi<sub>be</sub> &nbsp;&nbsp; A<sub>p</sub> = p<sub>ki</sub> / p<sub>be</sub> = A<sub>u</sub> · A<sub>i</sub> &nbsp;&nbsp; [dB]: 20·lg A<sub>u</sub></div>
+
+<h3>A műveleti erősítő</h3>
+<div class="two"><div>
+<p class="small">Univerzális, integrált analóg építőelem (tranzisztorokból): <b>nem-invertáló (+)</b> és <b>invertáló (−)</b> bemenet, egy kimenet, két tápfeszültség (V+ &gt; V−). <b>Differenciálerősítő</b>:</p>
+<div class="formula">u<sub>ki</sub> = A · (u<sub>p</sub> − u<sub>n</sub>)</div>
+<p class="small">Felhasználás: jelkondicionálás, szenzorjelek erősítése, szűrők, matematikai műveletek (összegzés, integrálás).</p>
+</div><div>
+<div class="box def"><div class="bt">Ideális műveleti erősítő</div><ul class="small"><li>bemeneti ellenállás ∞ → a bemenetekbe <b>nem folyik áram</b></li><li>kimeneti ellenállás 0, tetszőleges áramot ad</li><li>nyílt hurkú erősítés <b>A → ∞</b></li></ul></div>
+</div></div>
+
+<h3>Negatív visszacsatolás</h3>
+<p class="small">A kimenet β-szorosát (β &lt; 1, <b>visszacsatolási tényező</b>) kivonjuk a bemenetből:</p>
+<div class="formula">u<sub>ki</sub> = A(u<sub>be</sub> − β·u<sub>ki</sub>) &nbsp;⇒&nbsp; A<sub>v</sub> = A / (1 + Aβ) &nbsp;→&nbsp; <b>1/β</b>, ha A → ∞</div>
+<div class="box key"><div class="bt">Virtuális rövidzár</div><p class="small">Negatív visszacsatolásnál a kimenet korlátos marad, ezért u<sub>p</sub> − u<sub>n</sub> = u<sub>ki</sub>/A → 0: a <b>két bemenet feszültsége megegyezik</b>. Ez (és hogy a bemenetekbe nem folyik áram) a számítások kulcsa. Az erősítés csak a külső alkatrészektől (β) függ → stabil, pontos, kevésbé torzít, nő a sávszélesség.</p></div>
+
+<h3>Alapkapcsolások</h3>
+<table><tr><th>Kapcsolás</th><th>Erősítés</th><th>Jellemző</th></tr>
+<tr><td>Feszültségkövető</td><td>A<sub>v</sub> = 1 (β = 1)</td><td>nem terheli a jelforrást, a kimenet jól terhelhető (puffer/illesztő)</td></tr>
+<tr><td>Nem-invertáló (egyenes)</td><td>A<sub>v</sub> = 1 + R₂/R₁</td><td>β = R₁/(R₁+R₂); erősítés ≥ 1, azonos fázis</td></tr>
+<tr><td>Invertáló (fordító)</td><td>A<sub>v</sub> = −R₂/R₁</td><td>a (−) bemenet virtuális föld; i = u<sub>be</sub>/R₁ folyik R₂-n is; |A| lehet &lt; 1 is</td></tr>
+<tr><td>Összegző</td><td>u<sub>ki</sub> = −R<sub>f</sub>·Σ(u<sub>i</sub>/R<sub>i</sub>)</td><td>invertáló kapcsolás több bemenettel</td></tr>
+<tr><td>Komparátor</td><td>visszacsatolás nélkül</td><td>u<sub>p</sub> &gt; u<sub>n</sub> → V<sub>H</sub>, különben V<sub>L</sub>; analóg → kétállapotú (digitális) jel</td></tr>
+<tr><td>Schmitt-trigger</td><td><b>pozitív</b> visszacsatolás</td><td>két küszöb (hiszterézis) → zajos, lassan változó jelnél sincs többszörös átbillenés; tárolóképesség</td></tr></table>

@@ -1,0 +1,214 @@
+@page "/kviz/{Num:int}"
+@implements IDisposable
+@inject QuizService Quiz
+@inject ProgressService Progress
+@inject IJSRuntime JS
+
+<PageTitle>@Title – Kvíz</PageTitle>
+
+@if (Num < 0 || Num > 15)
+{
+    <div class="empty">Nincs ilyen tétel. <a href="kviz">Vissza a kvízekhez</a></div>
+}
+else if (items is null)
+{
+    <div class="loading">Kvíz összeállítása…</div>
+}
+else if (items.Count == 0)
+{
+    <div class="empty">Ehhez a tételhez (részhez) még nincs kérdés. <a href="kviz">Vissza</a></div>
+}
+else if (!finished)
+{
+    var it = items[index];
+    var answered = it.Chosen is not null;
+    <div class="quiz-top">
+        <a class="btn btn-sm btn-ghost" href="kviz">← Kvízek</a>
+        <div class="quiz-title">
+            <b>@Title</b>
+            <span class="muted small">@PartLabel</span>
+        </div>
+        <div class="quiz-score">@items.Count(i => i.Chosen is not null && i.IsCorrect) helyes</div>
+    </div>
+
+    <div class="steps">
+        @for (int i = 0; i < items.Count; i++)
+        {
+            var s = items[i];
+            var cls = s.Chosen is null ? "" : s.IsCorrect ? "ok" : "bad";
+            <span class="step @cls @(i == index ? "cur" : "")"></span>
+        }
+    </div>
+
+    <div class="qbox" @key="it">
+        <div class="qmeta">
+            <span>@(index + 1). kérdés / @items.Count</span>
+            <span class="qsrc">@it.Question.Tetel. tétel · <span class="tag @(it.Question.Part == "B" ? "b" : "")">@it.Question.Part</span></span>
+        </div>
+        <div class="qtext">@it.Question.Text</div>
+        <div class="answers">
+            @for (int k = 0; k < it.Options.Count; k++)
+            {
+                var idx = k;
+                var cls = !answered ? "" : idx == it.CorrectIndex ? "correct" : idx == it.Chosen ? "wrong" : "dim";
+                <button class="answer @cls" disabled="@answered" @onclick="() => Choose(idx)">
+                    <span class="letter">@((char)('a' + idx))</span>
+                    <span>@it.Options[idx]</span>
+                </button>
+            }
+        </div>
+
+        @if (answered)
+        {
+            <div class="feedback @(it.IsCorrect ? "ok" : "bad")">
+                <b>@(it.IsCorrect ? "Helyes válasz!" : $"Helytelen. A helyes válasz: {(char)('a' + it.CorrectIndex)})")</b>
+                @if (!string.IsNullOrWhiteSpace(it.Question.Explanation))
+                {
+                    <div>@it.Question.Explanation</div>
+                }
+            </div>
+            <div class="qactions">
+                @if (index < items.Count - 1)
+                {
+                    <button class="btn" @onclick="Next">Következő kérdés →</button>
+                }
+                else
+                {
+                    <button class="btn btn-amber" @onclick="Finish">Kiértékelés</button>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="muted small hint">Válaszd ki a helyes választ (billentyűzettel: A, B, C, D).</div>
+        }
+    </div>
+}
+else
+{
+    var score = items.Count(i => i.IsCorrect);
+    var pct = 100.0 * score / items.Count;
+    <div class="result">
+        <ScoreRing Value="@pct" Label="@($"{pct:0}%")" Size="140" />
+        <div>
+            <h1>@score / @items.Count helyes válasz</h1>
+            <p class="muted">@Title · @PartLabel · @(seconds / 60) perc @(seconds % 60) mp</p>
+            <p class="verdict">@Verdict(pct)</p>
+            <div class="hero-actions">
+                <button class="btn" @onclick="Restart">Új kvíz ebből</button>
+                @if (Num > 0) { <a class="btn btn-ghost" href="@($"tetel/{Num}")">Tétel átnézése</a> }
+                <a class="btn btn-ghost" href="haladas">Haladásom</a>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Áttekintés</h2>
+    <div class="review">
+        @foreach (var (it, i) in items.Select((x, i) => (x, i)))
+        {
+            <div class="rv @(it.IsCorrect ? "ok" : "bad")">
+                <div class="rv-q"><span class="rv-mark">@(it.IsCorrect ? "✓" : "✗")</span> @(i + 1). @it.Question.Text</div>
+                @if (!it.IsCorrect)
+                {
+                    <div class="rv-a bad">Válaszod: @it.Options[it.Chosen ?? 0]</div>
+                }
+                <div class="rv-a ok">Helyes: @it.Options[it.CorrectIndex]</div>
+                @if (!it.IsCorrect && !string.IsNullOrWhiteSpace(it.Question.Explanation))
+                {
+                    <div class="rv-e">@it.Question.Explanation</div>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public int Num { get; set; }
+    [SupplyParameterFromQuery(Name = "resz")] public string? Resz { get; set; }
+    [SupplyParameterFromQuery(Name = "gyenge")] public int? Gyenge { get; set; }
+
+    private List<QuizItem>? items;
+    private int index;
+    private bool finished;
+    private DateTime started;
+    private int seconds;
+    private DotNetObjectReference<KvizFuttatas>? selfRef;
+
+    private string Part => Resz is "A" or "B" ? Resz : "AB";
+    private string Title => Num == 0 ? "Vegyes kvíz" : $"{Num}. tétel";
+    private string PartLabel => Part switch { "A" => "A rész", "B" => "B rész", _ => "A + B rész" };
+
+    protected override async Task OnParametersSetAsync() => await Restart();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            selfRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("zvQuizKeys.attach", selfRef);
+        }
+    }
+
+    private async Task Restart()
+    {
+        if (Num < 0 || Num > 15) return;
+        items = null;
+        finished = false;
+        index = 0;
+        var progress = await Progress.GetAsync();
+        items = await Quiz.BuildQuizAsync(Num, Part, progress, (Gyenge ?? 1) == 1);
+        started = DateTime.Now;
+    }
+
+    private void Choose(int k)
+    {
+        if (items is null || finished) return;
+        var it = items[index];
+        if (it.Chosen is not null) return;
+        it.Chosen = k;
+    }
+
+    private void Next()
+    {
+        if (items is not null && index < items.Count - 1) index++;
+    }
+
+    private async Task Finish()
+    {
+        if (items is null || finished) return;
+        finished = true;
+        seconds = (int)(DateTime.Now - started).TotalSeconds;
+        await Progress.RecordQuizAsync(Num, Part, items, seconds);
+        await JS.InvokeVoidAsync("window.scrollTo", 0, 0);
+    }
+
+    [JSInvokable]
+    public async Task OnKey(string key)
+    {
+        if (items is null || finished || items.Count == 0) return;
+        var it = items[index];
+        key = key.ToLowerInvariant();
+        if (it.Chosen is null && key.Length == 1 && key[0] >= 'a' && key[0] < 'a' + it.Options.Count)
+            Choose(key[0] - 'a');
+        else if (it.Chosen is not null && key is "enter" or "arrowright" or " ")
+        {
+            if (index < items.Count - 1) Next(); else await Finish();
+        }
+        else return;
+        StateHasChanged();
+    }
+
+    private static string Verdict(double p) => p switch
+    {
+        >= 90 => "Kiváló! Ez a tétel nagyon megy.",
+        >= 75 => "Jó eredmény, csak néhány részletet érdemes átnézni.",
+        >= 50 => "Közepes – nézd át a hibás kérdésekhez tartozó részeket.",
+        _ => "Ezt a tételt érdemes még alaposan átolvasni."
+    };
+
+    public void Dispose()
+    {
+        _ = JS.InvokeVoidAsync("zvQuizKeys.detach");
+        selfRef?.Dispose();
+    }
+}

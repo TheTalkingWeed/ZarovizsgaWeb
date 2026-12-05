@@ -1,0 +1,153 @@
+<h3>A címfordítás célja</h3>
+<div class="box def"><div class="bt">NAT</div><p class="small"><b>NAT</b> <span class="x">(Network Address Translation – hálózati címfordítás)</span>: a határoló router (vagy tűzfal) a csomagok IP-fejlécében lévő címeket <b>lecseréli</b>, jellemzően a belső <b>privát</b> címeket nyilvános (publikus) címre. Fő oka az <b>IPv4-címek hiánya</b>: sok belső eszköz kevés (akár egy) nyilvános címen éri el az internetet.</p></div>
+<div class="two"><div>
+<table class="small plain"><tr><th>Privát címtartományok (RFC 1918)</th></tr>
+<tr><td>10.0.0.0 – 10.255.255.255 (10.0.0.0/8)</td></tr>
+<tr><td>172.16.0.0 – 172.31.255.255 (172.16.0.0/12)</td></tr>
+<tr><td>192.168.0.0 – 192.168.255.255 (192.168.0.0/16)</td></tr></table>
+<p class="small">A privát címek az interneten <b>nem routolhatók</b>, több szervezet is használhatja őket egymástól függetlenül. RFC <span class="x">(Request for Comments – internetes szabványdokumentum)</span>.</p>
+</div><div>
+<table class="small"><tr><th>NAT előnyei</th><th>NAT hátrányai</th></tr>
+<tr><td style="font-weight:400">nyilvános címek megtakarítása</td><td style="font-weight:400">késleltetés (a router minden csomagot átír, ellenőrzőösszeg újraszámolás)</td></tr>
+<tr><td style="font-weight:400">rugalmasság: szolgáltatóváltáskor a belső címzés marad</td><td style="font-weight:400">a végponttól végpontig tartó címzés elvész, nehezebb nyomkövetés</td></tr>
+<tr><td style="font-weight:400">belső hálózat elrejtése (bizonyos védelem)</td><td style="font-weight:400">egyes protokollok (IPsec, VoIP/SIP, FTP) nehezen kezelhetők; kívülről indított kapcsolat csak port-továbbítással</td></tr></table>
+</div></div>
+
+<h3>Terminológia</h3>
+<table class="small"><tr><th>Cím</th><th>Jelentés</th><th>Példa</th></tr>
+<tr><td>Belső helyi (inside local)</td><td>a belső eszköz címe a belső hálózatban (általában privát)</td><td>192.168.1.10</td></tr>
+<tr><td>Belső globális (inside global)</td><td>a belső eszköz címe, ahogy <b>kívülről</b> látszik (nyilvános, a fordítás után)</td><td>209.165.200.226</td></tr>
+<tr><td>Külső globális (outside global)</td><td>a külső célállomás valódi, nyilvános címe</td><td>209.165.201.1</td></tr>
+<tr><td>Külső helyi (outside local)</td><td>a külső állomás címe, ahogy <b>belülről</b> látszik (általában = külső globális)</td><td>209.165.201.1</td></tr></table>
+<p class="small">„Belső/külső” = melyik hálózathoz tartozik az eszköz; „helyi/globális” = honnan nézve látszik így a cím.</p>
+
+<h3>NAT típusai</h3>
+<div class="three"><div>
+<h4>Statikus NAT</h4>
+<p class="small"><b>1:1</b>, kézzel beállított, állandó leképezés belső helyi ↔ belső globális cím között. Kívülről is elérhető <b>szerverekhez</b> (web, mail) kell. Annyi nyilvános cím kell, ahány leképezés.</p>
+<pre style="font-size:7.6pt">ip nat inside source static
+   192.168.1.10 209.165.200.226</pre>
+</div><div>
+<h4>Dinamikus NAT</h4>
+<p class="small">Nyilvános <b>címkészletből (pool)</b> rendel címet a belső eszközhöz, „first come, first served”; a leképezés ideiglenes. Egyszerre csak annyi belső gép mehet ki, ahány cím van a poolban.</p>
+<pre style="font-size:7.6pt">ip nat pool P 209.165.200.226
+   209.165.200.240 netmask …
+ip nat inside source list 1 pool P</pre>
+</div><div>
+<h4>PAT (NAT overload)</h4>
+<p class="small"><b>PAT</b> <span class="x">(Port Address Translation)</span>: <b>sok belső cím → egy (vagy néhány) nyilvános cím</b>; a kapcsolatokat a <b>forrás portszám</b> különbözteti meg. Ha a port foglalt, a router másik szabad portot választ. Az otthoni routerek ezt használják.</p>
+<pre style="font-size:7.6pt">ip nat inside source list 1
+   interface g0/1 overload</pre>
+</div></div>
+<p class="small">Az interfészeket jelölni kell: <code>ip nat inside</code> / <code>ip nat outside</code>; ellenőrzés: <code>show ip nat translations</code>, <code>show ip nat statistics</code>.</p>
+
+<h3>PAT működése – példa</h3>
+<figure><svg viewBox="0 0 660 175" width="640" font-family="Segoe UI" font-size="10">
+ <defs><marker id="ar141" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#16324f"/></marker></defs>
+ <rect x="5" y="10" width="105" height="34" rx="6" fill="#e6f4f2" stroke="#0f766e"/><text x="57" y="26" text-anchor="middle" font-weight="700">PC1</text><text x="57" y="38" text-anchor="middle" font-size="9">192.168.1.1</text>
+ <rect x="5" y="60" width="105" height="34" rx="6" fill="#e6f4f2" stroke="#0f766e"/><text x="57" y="76" text-anchor="middle" font-weight="700">PC2</text><text x="57" y="88" text-anchor="middle" font-size="9">192.168.1.2</text>
+ <rect x="230" y="30" width="110" height="46" rx="8" fill="#fff7e6" stroke="#b45309" stroke-width="1.8"/><text x="285" y="50" text-anchor="middle" font-weight="700">NAT router</text><text x="285" y="64" text-anchor="middle" font-size="9">209.165.202.129</text>
+ <rect x="520" y="30" width="135" height="46" rx="8" fill="#eef2f6" stroke="#16324f"/><text x="587" y="50" text-anchor="middle" font-weight="700">Webszerver</text><text x="587" y="64" text-anchor="middle" font-size="9">209.165.201.1:80</text>
+ <g stroke="#16324f" stroke-width="1.4" marker-end="url(#ar141)"><line x1="110" y1="27" x2="228" y2="45"/><line x1="110" y1="77" x2="228" y2="62"/><line x1="340" y1="53" x2="518" y2="53"/></g>
+ <g font-size="8.8"><text x="120" y="22">forrás 192.168.1.1:7000</text><text x="120" y="96">forrás 192.168.1.2:7000</text><text x="355" y="45">209.165.202.129:7000 (PC1)</text><text x="355" y="68">209.165.202.129:7224 (PC2 – port foglalt)</text></g>
+ <g font-size="9"><rect x="140" y="112" width="380" height="58" fill="#fff" stroke="#b45309"/>
+ <rect x="140" y="112" width="380" height="16" fill="#7c4a12"/><text x="145" y="124" fill="#fff" font-weight="700">Belső helyi IP:port</text><text x="300" y="124" fill="#fff" font-weight="700">Belső globális IP:port</text><text x="445" y="124" fill="#fff" font-weight="700">Külső globális</text>
+ <text x="145" y="143">192.168.1.1:7000</text><text x="300" y="143">209.165.202.129:7000</text><text x="445" y="143">209.165.201.1:80</text>
+ <text x="145" y="162">192.168.1.2:7000</text><text x="300" y="162">209.165.202.129:7224</text><text x="445" y="162">209.165.201.1:80</text></g>
+</svg><figcaption>PAT: két belső gép ugyanazzal a forrásporttal – a router a második kapcsolatnál új portot választ</figcaption></figure>
+<p class="small">A válaszcsomag a célcímében a nyilvános IP-t és portot hordozza; a router a <b>fordítási táblából</b> visszakeresi a belső címet és portot, majd visszaírja. Kifelé induló forgalomnál a bejegyzés automatikusan jön létre, egy idő után elévül.</p>
+
+<h3>NAT és PAT összehasonlítása</h3>
+<table class="small"><tr><th>Szempont</th><th>NAT (statikus/dinamikus)</th><th>PAT</th></tr>
+<tr><td>Leképezés</td><td>IP-cím ↔ IP-cím (1:1)</td><td>IP:port ↔ IP:port (N:1)</td></tr>
+<tr><td>Nyilvános címek</td><td>annyi, ahány egyidejű belső gép</td><td>akár egyetlen cím (≈ 64 000 port/cím)</td></tr>
+<tr><td>Módosított mezők</td><td>csak IP-cím</td><td>IP-cím <b>és</b> portszám (TCP/UDP)</td></tr>
+<tr><td>Kívülről indított kapcsolat</td><td>statikusnál lehetséges</td><td>csak statikus port-továbbítással</td></tr>
+<tr><td>Port nélküli protokoll (pl. ICMP)</td><td>működik</td><td>speciális kezelés (ICMP query ID)</td></tr></table>
+<div class="box warn"><div class="bt">NAT és ACL</div><p class="small">Az <b>ACL</b> <span class="x">(Access Control List – hozzáférés-vezérlési lista)</span> itt a fordítandó <b>belső helyi</b> címeket jelöli ki (<code>access-list 1 permit 192.168.1.0 0.0.0.255</code>). Szűrő ACL esetén figyelni kell a sorrendre: kifelé menő forgalomnál a bejövő (inside) interfész ACL-je a fordítás <b>előtt</b>, a kimenő (outside) interfészé a fordítás <b>után</b> fut → ott már a nyilvános címekre kell szűrni.</p></div>
+<!--B-->
+<h3>Modellezés, absztrakció</h3>
+<div class="two"><div>
+<p class="small">Az adatszerkezet a valós világ adatainak <b>modellje</b>. A modellezés elvei:</p>
+<ul class="small">
+<li><b>Absztrakció</b>: csak a feladat szempontjából lényeges tulajdonságokat tartjuk meg.</li>
+<li><b>Megkülönböztetés</b>: az egyes objektumokat egymástól elkülönítjük, azonosítjuk.</li>
+<li><b>Osztályozás</b>: a közös tulajdonságú objektumokat osztályokba soroljuk.</li>
+<li><b>Általánosítás / specializálás</b>: közös ősosztály kiemelése, illetve altípusok képzése.</li>
+<li><b>Kapcsolatok</b> felépítése (rész–egész, asszociáció).</li>
+</ul></div><div>
+<div class="box def"><div class="bt">Absztrakt adattípus (ADT)</div><p class="small">Az adatok halmaza + a rajtuk értelmezett <b>műveletek</b>, a megvalósítástól (ábrázolástól) <b>függetlenül</b> definiálva: a felhasználó csak a műveleteket látja (specifikáció), a belső szerkezetet nem. <b>Absztrakt adatszerkezet</b>: az elemek közötti <b>kapcsolatrendszer</b> (szerkezet).</p></div>
+<p class="small"><b>Osztályozás szerkezet szerint</b>: <b>homogén</b> (azonos típusú elemek) / heterogén; <b>lineáris (szekvenciális)</b> – lista, verem, sor, tömb; <b>nemlineáris</b> – fa (hierarchikus), gráf (hálós); <b>halmazszerű</b> – nincs rendezés. <b>Statikus</b> (fix méret) / <b>dinamikus</b> (változó méret). Ábrázolás: <b>folytonos</b> (tömb) vagy <b>szétszórt</b> (láncolt, mutatókkal).</p>
+</div></div>
+<p class="small"><b>Általános műveletek</b>: létrehozás, megszüntetés, elérés (keresés), bővítés (beszúrás), törlés, csere/módosítás, bejárás, rendezés.</p>
+
+<h3>Lineáris adatszerkezetek</h3>
+<table class="small"><tr><th>Szerkezet</th><th>Jellemző</th><th>Fő műveletek, költség</th></tr>
+<tr><td>Tömb</td><td>azonos típusú elemek folytonos memóriaterületen, <b>index</b> alapján közvetlen elérés; statikus méret</td><td>elérés O(1); beszúrás/törlés középen O(n) (elemmozgatás)</td></tr>
+<tr><td>Mátrix</td><td>kétdimenziós tömb; sorfolytonos vagy oszlopfolytonos tárolás: cím(i,j) = kezdő + ((i−1)·m + (j−1))·méret; <b>ritka mátrix</b>: csak a nem nulla elemek tárolása (láncolva vagy háromszög-mátrixként)</td><td>elérés O(1)</td></tr>
+<tr><td>Lista (láncolt)</td><td>elemek + mutató a következőre (<b>egyirányú</b>), vagy az előzőre is (<b>kétirányú</b>); fej (head) mutató; lehet ciklikus, fejelemes</td><td>beszúrás/törlés ismert helyen O(1), keresés O(n)</td></tr>
+<tr><td>Verem (stack)</td><td><b>LIFO</b> <span class="x">(Last In, First Out)</span>: csak a tetején lehet bővíteni és venni; rekurzió, kifejezés-kiértékelés, visszalépés</td><td><code>push</code>, <code>pop</code>, <code>top</code>, <code>üres?</code> – O(1)</td></tr>
+<tr><td>Sor (queue)</td><td><b>FIFO</b> <span class="x">(First In, First Out)</span>: a végére teszünk, az elejéről veszünk; ütemezés, pufferelés, szélességi bejárás; tömbben <b>ciklikusan</b>; prioritási sor</td><td><code>enqueue</code>, <code>dequeue</code>, <code>első</code> – O(1)</td></tr></table>
+<div class="two"><div>
+<h4>Halmaz, multihalmaz</h4>
+<ul class="small">
+<li><b>Halmaz</b>: minden elem legfeljebb egyszer szerepel, nincs sorrend. Műveletek: <code>eleme?</code>, beszúrás, törlés, unió, metszet, különbség, részhalmaz?</li>
+<li><b>Multihalmaz</b> (zsák): egy elem <b>többször</b> is szerepelhet (elem + darabszám).</li>
+<li><b>Dinamikus halmaz</b>: futás közben változik: keres, beszúr, töröl, minimum, maximum, rákövetkező, megelőző.</li>
+<li>Ábrázolás: bitvektor (kis alaphalmaznál), lista, hash-tábla, keresőfa.</li></ul>
+</div><div>
+<figure><svg viewBox="0 0 280 110" width="270" font-family="Segoe UI" font-size="10">
+ <defs><marker id="ar142" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7c4a12"/></marker></defs>
+ <text x="5" y="14" font-weight="700" fill="#7c4a12">Egyirányú lista</text>
+ <g fill="#fff7e6" stroke="#b45309"><rect x="5" y="22" width="40" height="22"/><rect x="45" y="22" width="18" height="22"/><rect x="85" y="22" width="40" height="22"/><rect x="125" y="22" width="18" height="22"/><rect x="165" y="22" width="40" height="22"/><rect x="205" y="22" width="18" height="22"/></g>
+ <g text-anchor="middle"><text x="25" y="37">12</text><text x="105" y="37">7</text><text x="185" y="37">31</text><text x="250" y="37" font-size="9">NIL</text></g>
+ <g stroke="#7c4a12" stroke-width="1.4" marker-end="url(#ar142)"><line x1="54" y1="33" x2="83" y2="33"/><line x1="134" y1="33" x2="163" y2="33"/><line x1="214" y1="33" x2="236" y2="33"/></g>
+ <text x="5" y="68" font-weight="700" fill="#7c4a12">Verem (LIFO) és sor (FIFO)</text>
+ <g fill="#e6f4f2" stroke="#0f766e"><rect x="15" y="75" width="40" height="11"/><rect x="15" y="86" width="40" height="11"/><rect x="15" y="97" width="40" height="11"/></g>
+ <text x="62" y="84" font-size="8.5">← push / pop (tető)</text>
+ <g fill="#e6f4f2" stroke="#0f766e"><rect x="150" y="82" width="25" height="20"/><rect x="175" y="82" width="25" height="20"/><rect x="200" y="82" width="25" height="20"/></g>
+ <text x="228" y="96" font-size="8.5">← be (vég)</text><text x="95" y="96" font-size="8.5">ki (eleje) ←</text>
+</svg></figure>
+</div></div>
+
+<h3>Fák</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Fa</b>: hierarchikus szerkezet; egy <b>gyökér</b>, minden más csúcsnak pontosan egy <b>szülője</b> van; gyerek nélküli csúcs: <b>levél</b>. <b>Mélység</b>: a gyökértől mért távolság; <b>magasság</b> (h): a leghosszabb gyökér–levél út.</li>
+<li><b>Bináris fa</b>: minden csúcsnak legfeljebb 2 gyereke van (bal, jobb). Teljes bináris fa: n csúcs esetén h ≈ log₂n.</li>
+<li><b>Ábrázolás</b>: <b>láncoltan</b> – csúcs = (kulcs, bal, jobb, [szülő] mutató); <b>tömbben</b> – az i. csúcs gyerekei 2i és 2i+1 (kupacnál); általános fa: <b>bal gyerek – jobb testvér</b> ábrázolás (bármely fa binárissá alakítható).</li>
+</ul></div><div>
+<h4>Bejárások</h4>
+<ul class="small">
+<li><b>Preorder</b>: gyökér, bal részfa, jobb részfa.</li>
+<li><b>Inorder</b>: bal részfa, gyökér, jobb részfa → keresőfánál <b>rendezett</b> sorrend.</li>
+<li><b>Postorder</b>: bal, jobb, gyökér (pl. törlés, kifejezésfa kiértékelése).</li>
+<li><b>Szintfolytonos</b> (szélességi): szintenként, sorral.</li>
+<li>Mindegyik <b>Θ(n)</b>.</li></ul>
+<pre>inorder(x):
+  <span class="k">if</span> x != NIL:
+    inorder(x.bal); kiír(x.kulcs); inorder(x.jobb)</pre>
+</div></div>
+
+<h3>Bináris keresőfa (BST)</h3>
+<div class="two"><div>
+<figure><svg viewBox="0 0 280 160" width="270" font-family="Segoe UI" font-size="11">
+ <g stroke="#16324f" stroke-width="1.4"><line x1="140" y1="22" x2="75" y2="60"/><line x1="140" y1="22" x2="205" y2="60"/><line x1="75" y1="60" x2="40" y2="100"/><line x1="75" y1="60" x2="110" y2="100"/><line x1="205" y1="60" x2="240" y2="100"/><line x1="110" y1="100" x2="90" y2="140"/><line x1="110" y1="100" x2="130" y2="140"/><line x1="240" y1="100" x2="220" y2="140"/></g>
+ <g fill="#fff7e6" stroke="#b45309" stroke-width="1.6"><circle cx="140" cy="22" r="14"/><circle cx="75" cy="60" r="14"/><circle cx="205" cy="60" r="14"/><circle cx="40" cy="100" r="14"/><circle cx="110" cy="100" r="14"/><circle cx="240" cy="100" r="14"/><circle cx="90" cy="140" r="14"/><circle cx="130" cy="140" r="14"/><circle cx="220" cy="140" r="14"/></g>
+ <g text-anchor="middle" font-weight="700"><text x="140" y="26">8</text><text x="75" y="64">3</text><text x="205" y="64">10</text><text x="40" y="104">1</text><text x="110" y="104">6</text><text x="240" y="104">14</text><text x="90" y="144">4</text><text x="130" y="144">7</text><text x="220" y="144">13</text></g>
+</svg></figure>
+<table class="small plain"><tr><th>Bejárás</th><th>Eredmény</th></tr>
+<tr><td>Inorder</td><td>1 3 4 6 7 8 10 13 14 (rendezett)</td></tr>
+<tr><td>Preorder</td><td>8 3 1 6 4 7 10 14 13</td></tr>
+<tr><td>Postorder</td><td>1 4 7 6 3 13 14 10 8</td></tr></table>
+</div><div>
+<div class="box def"><div class="bt">Keresőfa-tulajdonság</div><p class="small">Minden x csúcsra: a <b>bal</b> részfa minden kulcsa <b>≤ x.kulcs</b>, a <b>jobb</b> részfa minden kulcsa <b>≥ x.kulcs</b>.</p></div>
+<ul class="small">
+<li><b>Keresés</b>: a gyökérből indulva kisebb kulcsnál balra, nagyobbnál jobbra lépünk, amíg megtaláljuk vagy NIL-hez érünk.</li>
+<li><b>Minimum</b>: mindig balra a levélig; <b>maximum</b>: mindig jobbra.</li>
+<li><b>Rákövetkező</b>: ha van jobb részfa, annak minimuma; különben felfelé az első olyan ős, amelynek a bal részfájában vagyunk.</li>
+<li><b>Beszúrás</b>: keresés a helyére, új levélként (pl. 5 → a 4 jobb gyereke).</li>
+<li><b>Törlés</b> – 3 eset: (1) <b>levél</b>: egyszerűen törölhető; (2) <b>egy gyereke van</b>: a gyerek a helyére lép; (3) <b>két gyereke van</b>: a <b>rákövetkezőjével</b> (jobb részfa minimuma) helyettesítjük, majd azt töröljük (annak legfeljebb egy gyereke van). Pl. a 3 törlésekor a helyére a 4 kerül.</li>
+</ul>
+<div class="box key"><div class="bt">Költség</div><p class="small">Minden művelet <b>O(h)</b>: kiegyensúlyozott fánál O(log n), elfajult (lánccá vált, pl. rendezett sorrendű beszúrás) fánál <b>O(n)</b>. Megoldás: kiegyensúlyozott fák (AVL, piros-fekete, B-fa).</p></div>
+</div></div>

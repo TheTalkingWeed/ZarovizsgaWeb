@@ -1,0 +1,173 @@
+@page "/haladas"
+@inject ProgressService Progress
+@inject QuizService Quiz
+@inject IJSRuntime JS
+
+<PageTitle>Haladás – Záróvizsga</PageTitle>
+
+<div class="page-head">
+    <h1>Haladás</h1>
+    <p class="muted">A kvízeredményeid, az elsajátított kérdések és az átnézett tételrészek. Elsajátított egy kérdés, ha legutóbb helyesen válaszoltál rá.</p>
+</div>
+
+@if (data is null || counts is null)
+{
+    <div class="loading">Betöltés…</div>
+}
+else
+{
+    var totalQ = counts.Values.Sum();
+    var mastered = data.Questions.Count(q => q.Value.LastCorrect);
+    var overall = totalQ == 0 ? 0 : 100.0 * mastered / totalQ;
+    var readPct = 100.0 * data.Read.Count / 30;
+    var avg = data.Results.Count == 0 ? 0 : data.Results.Average(r => r.Percent);
+    var last5 = data.Results.TakeLast(5).ToList();
+    var last5avg = last5.Count == 0 ? 0 : last5.Average(r => r.Percent);
+
+    <div class="progress-top">
+        <div class="ring-card">
+            <ScoreRing Value="@overall" Label="@($"{overall:0}%")" />
+            <div><b>Elsajátítás</b><div class="muted small">@mastered / @totalQ kérdés</div></div>
+        </div>
+        <div class="ring-card">
+            <ScoreRing Value="@readPct" Label="@($"{data.Read.Count}/30")" />
+            <div><b>Átnézett részek</b><div class="muted small">tételrész megjelölve</div></div>
+        </div>
+        <div class="ring-card">
+            <ScoreRing Value="@avg" Label="@($"{avg:0}%")" />
+            <div><b>Átlag</b><div class="muted small">@data.Results.Count kitöltés · utolsó 5: @last5avg.ToString("0")%</div></div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Eredmények időrendben</h2>
+    @if (data.Results.Count == 0)
+    {
+        <div class="empty">Még nem töltöttél ki kvízt. <a href="kviz">Indíts egyet!</a></div>
+    }
+    else
+    {
+        <div class="chart-card">
+            @RenderChart(data.Results.TakeLast(40).ToList())
+        </div>
+    }
+
+    <h2 class="section-title">Tételenként</h2>
+    <div class="table-wrap">
+        <table class="ptable">
+            <thead>
+                <tr><th>Tétel</th><th>Átnézve</th><th>Kitöltések</th><th>Legjobb</th><th>Utolsó</th><th>Látott kérdések</th><th class="w-bar">Elsajátítás</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in TetelService.All)
+                {
+                    var res = data.Results.Where(r => r.Tetel == t.Num).ToList();
+                    var m = ProgressService.Mastery(data, t.Num, counts[t.Num]);
+                    var seen = ProgressService.SeenCount(data, t.Num);
+                    <tr>
+                        <td><a class="ptitle" href="@($"tetel/{t.Num}")"><span class="num-badge sm">@t.Num</span><span>@t.ShortA</span></a></td>
+                        <td>
+                            <span class="dot @(data.Read.Contains($"{t.Code}A") ? "on" : "")">A</span>
+                            <span class="dot b @(data.Read.Contains($"{t.Code}B") ? "on" : "")">B</span>
+                        </td>
+                        <td>@res.Count</td>
+                        <td>@(res.Count == 0 ? "–" : $"{res.Max(r => r.Percent):0}%")</td>
+                        <td>@(res.Count == 0 ? "–" : $"{res[^1].Percent:0}%")</td>
+                        <td>@seen / @counts[t.Num]</td>
+                        <td class="w-bar"><div class="bar-cell"><ProgressBar Value="@m" Variant="@(m >= 80 ? "" : m >= 40 ? "amber" : "rose")" /><span>@m.ToString("0")%</span></div></td>
+                        <td><a class="btn btn-sm" href="@($"kviz/{t.Num}")">Kvíz</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (data.Results.Count > 0)
+    {
+        <h2 class="section-title">Előzmények</h2>
+        <div class="table-wrap">
+            <table class="ptable">
+                <thead><tr><th>Időpont</th><th>Kvíz</th><th>Rész</th><th>Eredmény</th><th>Idő</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Enumerable.Reverse(data.Results).Take(showAll ? int.MaxValue : 15))
+                    {
+                        <tr>
+                            <td>@r.Date.ToString("yyyy.MM.dd. HH:mm")</td>
+                            <td>@(r.Tetel == 0 ? "Vegyes" : $"{r.Tetel}. tétel")</td>
+                            <td>@(r.Part == "AB" ? "A + B" : r.Part)</td>
+                            <td><span class="score-pill @(r.Percent >= 80 ? "ok" : r.Percent >= 50 ? "mid" : "bad")">@r.Score / @r.Total · @r.Percent.ToString("0")%</span></td>
+                            <td>@(r.Seconds / 60):@((r.Seconds % 60).ToString("00"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (data.Results.Count > 15)
+        {
+            <button class="btn btn-ghost btn-sm" @onclick="() => showAll = !showAll">@(showAll ? "Kevesebb" : $"Mind a {data.Results.Count} megjelenítése")</button>
+        }
+    }
+
+    <div class="danger-zone">
+        <div>
+            <b>Haladás törlése</b>
+            <div class="muted small">Minden eredmény, kérdésstatisztika és átnézés-jelölés törlődik ebből a böngészőből.</div>
+        </div>
+        <button class="btn btn-danger btn-sm" @onclick="Reset">Törlés</button>
+    </div>
+}
+
+@code {
+    private ProgressData? data;
+    private Dictionary<int, int>? counts;
+    private bool showAll;
+
+    protected override async Task OnInitializedAsync()
+    {
+        data = await Progress.GetAsync();
+        counts = await Quiz.GetCountsAsync();
+    }
+
+    private async Task Reset()
+    {
+        if (await JS.InvokeAsync<bool>("confirm", "Biztosan törlöd a teljes haladásodat?"))
+        {
+            await Progress.ResetAsync();
+            data = await Progress.GetAsync();
+        }
+    }
+
+    private static string F(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    private RenderFragment RenderChart(List<QuizResult> rs) => __builder =>
+    {
+        const double W = 760, H = 220, L = 38, R = 12, T = 14, B = 30;
+        double step = rs.Count > 1 ? (W - L - R) / (rs.Count - 1) : 0;
+        double X(int i) => rs.Count > 1 ? L + i * step : (L + W - R) / 2;
+        double Y(double p) => T + (100 - p) / 100 * (H - T - B);
+        var line = string.Join(" ", rs.Select((r, i) => $"{F(X(i))},{F(Y(r.Percent))}"));
+        var area = $"{F(X(0))},{F(Y(0))} {line} {F(X(rs.Count - 1))},{F(Y(0))}";
+        <svg class="chart" viewBox="0 0 @W @H">
+            @foreach (var g in new[] { 0, 25, 50, 75, 100 })
+            {
+                <g>
+                    <line x1="@L" x2="@(W - R)" y1="@F(Y(g))" y2="@F(Y(g))" class="grid" />
+                    <text x="@(L - 6)" y="@F(Y(g) + 4)" text-anchor="end" class="axis">@g%</text>
+                </g>
+            }
+            <polygon points="@area" class="area" />
+            <polyline points="@line" class="line" />
+            @for (int i = 0; i < rs.Count; i++)
+            {
+                var r = rs[i];
+                <circle cx="@F(X(i))" cy="@F(Y(r.Percent))" r="4.5" class="pt @(r.Percent >= 80 ? "ok" : r.Percent >= 50 ? "mid" : "bad")">
+                    <title>@r.Date.ToString("MM.dd. HH:mm") · @(r.Tetel == 0 ? "Vegyes" : $"{r.Tetel}. tétel") · @r.Percent.ToString("0")%</title>
+                </circle>
+                @if (rs.Count <= 20 || i % 2 == 0)
+                {
+                    <g><text x="@F(X(i))" y="@(H - 10)" text-anchor="middle" class="axis">@(r.Tetel == 0 ? "V" : r.Tetel.ToString())</text></g>
+                }
+            }
+        </svg>
+        <div class="muted small">Az utolsó @rs.Count kitöltés (a pont alatti szám a tétel sorszáma, V = vegyes).</div>
+    };
+}

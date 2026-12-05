@@ -1,0 +1,137 @@
+<h3>A szabályozás</h3>
+<div class="box def"><div class="bt">Definíció</div>
+<p><b>Szabályozás</b>: zárt hatásláncú (visszacsatolt) irányítás; feladata a <b>szabályozott jellemző előírt értéken tartása</b>. Ehhez a folyamatot folyamatosan mérni kell (érzékelők: hőmérő, sebességmérő…), és az eltérés alapján kell beavatkozni.</p></div>
+<table><tr><th>Osztályozási szempont</th><th>Fajták</th></tr>
+<tr><td>Rendelkezés létrejötte</td><td>kézi – önműködő</td></tr>
+<tr><td>Alapjel időbeli lefolyása</td><td>értéktartó – követő (menetrendi, arány-, helyzetszabályozás)</td></tr>
+<tr><td>Jelek folytonossága</td><td>analóg – digitális</td></tr>
+<tr><td>Szerkezet</td><td>egyhurkos – többhurkos</td></tr>
+<tr><td>Működés folytonossága</td><td><b>folytonos</b> (a hatáslánc tartósan zárt) – <b>időszakos / mintavételes</b> (periodikusan záródik)</td></tr></table>
+
+<h3>Jelek osztályozása, mintavételes rendszerek</h3>
+<div class="two"><div>
+<table class="tc"><tr><th></th><th>Folytonos érték</th><th>Diszkrét (kvantált) érték</th></tr>
+<tr><td>Folytonos idő</td><td style="font-weight:400"><b>analóg jel</b><br>x(t), t ∈ ℝ</td><td style="font-weight:400"><b>kvantált jel</b></td></tr>
+<tr><td>Diszkrét idő</td><td style="font-weight:400"><b>mintavételezett (diszkrét idejű) jel</b><br>x[k], k ∈ ℤ</td><td style="font-weight:400"><b>digitális jel</b></td></tr></table>
+</div><div>
+<figure style="margin:0"><svg viewBox="0 0 300 120" width="290" font-family="Segoe UI" font-size="10">
+ <line x1="15" y1="100" x2="290" y2="100" stroke="#5b6b7b"/><line x1="15" y1="10" x2="15" y2="105" stroke="#5b6b7b"/>
+ <path d="M15,60 C40,15 70,15 95,55 S150,105 175,70 S230,15 260,40 L285,55" fill="none" stroke="#0f766e" stroke-width="2"/>
+ <g stroke="#b45309" stroke-width="2"><line x1="35" y1="100" x2="35" y2="34"/><line x1="65" y1="100" x2="65" y2="25"/><line x1="95" y1="100" x2="95" y2="55"/><line x1="125" y1="100" x2="125" y2="88"/><line x1="155" y1="100" x2="155" y2="85"/><line x1="185" y1="100" x2="185" y2="58"/><line x1="215" y1="100" x2="215" y2="30"/><line x1="245" y1="100" x2="245" y2="30"/><line x1="275" y1="100" x2="275" y2="50"/></g>
+ <g fill="#b45309"><circle cx="35" cy="34" r="3"/><circle cx="65" cy="25" r="3"/><circle cx="95" cy="55" r="3"/><circle cx="125" cy="88" r="3"/><circle cx="155" cy="85" r="3"/><circle cx="185" cy="58" r="3"/><circle cx="215" cy="30" r="3"/><circle cx="245" cy="30" r="3"/><circle cx="275" cy="50" r="3"/></g>
+ <text x="200" y="115">t, mintavételi idő T<tspan font-size="7">s</tspan></text></svg>
+<figcaption>Folytonos jel (zöld) és mintái (narancs)</figcaption></figure></div></div>
+<p><b>Mintavételes szabályozás</b>: a számítógépes szabályozó T<sub>s</sub> periódusidővel mintát vesz (A/D átalakító), kiszámítja a beavatkozó jelet, majd D/A átalakítóval és tartószervvel (ZOH <span class="x">(Zero-Order Hold – nulladrendű tartó: a mintát a következőig kitartja)</span>) adja ki. <b>Shannon-féle mintavételi tétel</b>: f<sub>s</sub> &gt; 2·f<sub>max</sub>, különben átlapolódás (aliasing). A differenciálegyenlet helyett <b>differenciaegyenlet</b> írja le (a deriváltat differenciahányadossal közelítjük), a Laplace-transzformáció szerepét a <b>z-transzformáció</b> veszi át.</p>
+
+<h3>Lineáris rendszerek</h3>
+<div class="box key"><div class="bt">Szuperpozíció elve</div>
+<p>Ha az u₁ bemenetre a válasz y₁, az u₂-re y₂, akkor u = C₁u₁ + C₂u₂ bemenetre a válasz y = C₁y₁ + C₂y₂ (tetszőleges C₁, C₂ konstansokra). Ha ez teljesül, a rendszer <b>lineáris</b> (következmény: 0 bemenetre 0 a válasz). Ha a paraméterek időben állandók: <b>LTI</b> <span class="x">(lineáris, időinvariáns)</span> rendszer.</p></div>
+<div class="two"><div>
+<h4>Leírás időtartományban</h4>
+<ul class="small">
+<li><b>n-edrendű lineáris differenciálegyenlet</b> (mintavételes esetben differenciaegyenlet)</li>
+<li><b>súlyfüggvény</b> w(t): a Dirac-impulzusra adott válasz; tetszőleges bemenetre y(t) = (w * u)(t) konvolúció</li>
+<li><b>átmeneti függvény</b> v(t): az egységugrásra adott válasz</li>
+<li><b>állapottér</b>: ẋ = Ax + Bu, y = Cx + Du</li>
+</ul></div><div>
+<h4>Leírás frekvenciatartományban</h4>
+<ul class="small">
+<li>áttérés <b>Laplace-</b> (ill. Fourier-) transzformációval</li>
+<li><b>átviteli függvény</b>: W(s) = Y(s) / U(s) (nulla kezdeti feltételek mellett)</li>
+<li><b>frekvenciafüggvény</b>: W(jω) – szinuszos bemenetre az erősítés |W(jω)| és a fázistolás φ(ω)</li>
+<li>ábrázolás: <b>Bode-diagram</b> (amplitúdó dB-ben és fázis a log ω függvényében), <b>Nyquist-diagram</b> (W(jω) a komplex síkon)</li>
+</ul></div></div>
+
+<h3>Erősítés és fázistartalék</h3>
+<p><b>Erősítés</b>: a kimeneti amplitúdó hányszorosa a bemenetinek (|W(jω)|). <b>Fázisszög</b>: mennyivel van eltolva a kimenet a bemenethez képest. A zárt kör a stabilitás határán van, ha a felnyitott kör erősítése 1, miközben a fázisa −180° (a Nyquist-görbe átmegy a <b>−1 + 0j</b> ponton).</p>
+<div class="two"><div>
+<figure style="margin-top:0"><svg viewBox="0 0 320 230" width="310" font-family="Segoe UI" font-size="10">
+ <text x="10" y="12" font-weight="700" fill="#16324f">|W₀(jω)| [dB]</text>
+ <line x1="40" y1="75" x2="310" y2="75" stroke="#5b6b7b"/><text x="300" y="70">0 dB</text>
+ <line x1="40" y1="20" x2="40" y2="215" stroke="#5b6b7b"/>
+ <path d="M40,30 L150,48 L230,110" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+ <line x1="183" y1="20" x2="183" y2="215" stroke="#9aa8b5" stroke-dasharray="4 3"/><text x="160" y="16" fill="#0f766e">ω<tspan font-size="7">c</tspan> (vágási)</text>
+ <line x1="215" y1="20" x2="215" y2="215" stroke="#9aa8b5" stroke-dasharray="4 3"/><text x="218" y="140" fill="#b45309">ω<tspan font-size="7">180</tspan></text>
+ <line x1="215" y1="75" x2="215" y2="98" stroke="#b45309" stroke-width="3"/><text x="222" y="92" fill="#b45309" font-weight="700">g<tspan font-size="7">t</tspan></text>
+ <text x="10" y="128" font-weight="700" fill="#16324f">φ(ω)</text>
+ <line x1="40" y1="190" x2="310" y2="190" stroke="#5b6b7b"/><text x="270" y="204">−180°</text>
+ <path d="M40,140 C120,145 160,160 190,175 S250,200 300,206" fill="none" stroke="#b45309" stroke-width="2.4"/>
+ <line x1="183" y1="172" x2="183" y2="190" stroke="#0f766e" stroke-width="3"/><text x="145" y="184" fill="#0f766e" font-weight="700">φ<tspan font-size="7">t</tspan></text>
+</svg><figcaption>Bode-diagram: erősítéstartalék (g<sub>t</sub>) és fázistartalék (φ<sub>t</sub>)</figcaption></figure>
+</div><div>
+<ul class="small">
+<li><b>Vágási körfrekvencia</b> ω<sub>c</sub>: ahol a felnyitott kör erősítése |W₀(jω<sub>c</sub>)| = 1 (0 dB).</li>
+<li><b>Fázistartalék</b>: φ<sub>t</sub> = 180° + φ(ω<sub>c</sub>) – mennyivel lehetne még „elforgatni” a görbét a −1 pont eléréséig. Stabil, ha φ<sub>t</sub> &gt; 0 (gyakorlatban 30–60°). Ha φ<sub>t</sub> ≤ 0, a Nyquist-görbe körülöleli a −1 pontot → instabil.</li>
+<li><b>Erősítéstartalék</b>: g<sub>t</sub> = 1 / |W₀(jω<sub>180</sub>)|, ahol φ = −180°; hányszorosára növelhető az erősítés a stabilitás elvesztése nélkül (dB-ben: 0 dB-től mért távolság).</li>
+<li><b>Nyquist-kritérium</b> (egyszerűsítve, stabil felnyitott körre): a zárt kör akkor stabil, ha a felnyitott kör W₀(jω) görbéje nem öleli körül a −1 pontot.</li>
+</ul></div></div>
+
+<h3>Jelátvitel az irányítási rendszerben</h3>
+<p>Az irányítási rendszer <b>tagokból</b> áll; a jelek a hatásvázlat nyilai mentén haladnak. Az eredő átviteli függvény az alapkapcsolásokból számítható:</p>
+<table class="tc"><tr><th>Kapcsolás</th><th>Eredő átviteli függvény</th><th>Megjegyzés</th></tr>
+<tr><td>Soros</td><td>W = W₁ · W₂</td><td>a jel egymás után halad át</td></tr>
+<tr><td>Párhuzamos</td><td>W = W₁ ± W₂</td><td>a kimenetek összegződnek</td></tr>
+<tr><td>Negatív visszacsatolás</td><td>W = W₁ / (1 + W₁·W₂)</td><td>W₁: előrevezető ág, W₂: visszacsatoló ág; W₀ = W₁W₂ a felnyitott kör</td></tr></table>
+<p class="small">Tipikus tagok: arányos (P), integráló (I), differenciáló (D), tárolós (PT1: K/(1+sT)), holtidős (e<sup>−sT<sub>h</sub></sup>). A szabályozó gyakran <b>PID</b> <span class="x">(arányos-integráló-differenciáló)</span>: u = K<sub>p</sub>e + K<sub>i</sub>∫e dt + K<sub>d</sub>·de/dt.</p>
+<!--B--><!--NEWPAGE-->
+<h3>A szállítási réteg</h3>
+<p>Az OSI <span class="x">(Open Systems Interconnection – 7 rétegű hálózati referenciamodell)</span> <b>4. rétege</b>; adategysége (PDU <span class="x">(Protocol Data Unit)</span>) a <b>szegmens</b> (UDP-nél <b>datagram</b>). Az IP csak a címzést és az útvonalat intézi; a szállítási réteg dönti el, <i>hogyan</i> jut el az üzenet a végpontok alkalmazásai között. Az alkalmazásokat <b>portszámok</b> azonosítják; <b>socket</b> = IP-cím + port (pl. 192.168.1.1:7151); egy kapcsolatot a socket-pár azonosít.</p>
+
+<table><tr><th>Szempont</th><th>TCP <span style="font-weight:400">(Transmission Control Protocol)</span></th><th>UDP <span style="font-weight:400">(User Datagram Protocol)</span></th></tr>
+<tr><td>Kapcsolat</td><td>összeköttetés-alapú (kiépítés, bontás)</td><td>összeköttetés-mentes</td></tr>
+<tr><td>Megbízhatóság</td><td>megbízható: nyugtázás, újraküldés időzítő lejártakor</td><td>„best effort”, nincs nyugta, nincs újraküldés</td></tr>
+<tr><td>Sorrend</td><td>sorszámok alapján újrarendez</td><td>érkezési sorrendben adja tovább</td></tr>
+<tr><td>Áramlásszabályozás</td><td>van (ablakméret)</td><td>nincs (az alkalmazásra bízva)</td></tr>
+<tr><td>Fejléc mérete</td><td>20 bájt (opciókkal max. 60)</td><td>8 bájt</td></tr>
+<tr><td>Többletterhelés</td><td>nagyobb (sávszélesség, feldolgozás)</td><td>kicsi, gyors</td></tr>
+<tr><td>Alkalmazások</td><td>HTTP/HTTPS, FTP, SSH, Telnet, SMTP</td><td>DNS, DHCP, SNMP, TFTP, RIP, VoIP, video-/hangfolyam, online játék</td></tr>
+<tr><td>Hasonlat</td><td>tértivevényes levél</td><td>sima levél</td></tr></table>
+
+<div class="two"><div>
+<h4>UDP fejléc (2 × 32 bit)</h4>
+<svg viewBox="0 0 300 62" width="300" font-family="Segoe UI" font-size="10">
+ <g stroke="#7c4a12" fill="#fff7e6"><rect x="1" y="1" width="149" height="28"/><rect x="150" y="1" width="149" height="28"/><rect x="1" y="30" width="149" height="28"/><rect x="150" y="30" width="149" height="28"/></g>
+ <g text-anchor="middle" fill="#1f2933"><text x="75" y="19">Forrásport (16)</text><text x="225" y="19">Célport (16)</text><text x="75" y="48">Hossz (16)</text><text x="225" y="48">Ellenőrző összeg (16)</text></g></svg>
+<p class="small">Utána a rakrész (tetszőleges felsőbb rétegbeli adat).</p>
+</div><div>
+<h4>TCP fejléc (5–15 × 32 bit)</h4>
+<svg viewBox="0 0 300 150" width="300" font-family="Segoe UI" font-size="9.5">
+ <g stroke="#7c4a12" fill="#fff7e6"><rect x="1" y="1" width="149" height="24"/><rect x="150" y="1" width="149" height="24"/>
+ <rect x="1" y="25" width="298" height="24"/><rect x="1" y="49" width="298" height="24"/>
+ <rect x="1" y="73" width="38" height="24"/><rect x="39" y="73" width="40" height="24"/><rect x="79" y="73" width="71" height="24"/><rect x="150" y="73" width="149" height="24"/>
+ <rect x="1" y="97" width="149" height="24"/><rect x="150" y="97" width="149" height="24"/><rect x="1" y="121" width="298" height="24" fill="#f4f7fa"/></g>
+ <g text-anchor="middle" fill="#1f2933"><text x="75" y="17">Forrásport (16)</text><text x="225" y="17">Célport (16)</text>
+ <text x="150" y="41">Sorszám – SEQ (32)</text><text x="150" y="65">Nyugtaszám – ACK (32)</text>
+ <text x="20" y="89">Offset</text><text x="59" y="89">Fennt.</text><text x="114" y="89">Jelzőbitek</text><text x="225" y="89">Ablakméret (16)</text>
+ <text x="75" y="113">Ellenőrző összeg (16)</text><text x="225" y="113">Sürgősségi mutató (16)</text><text x="150" y="137">Opciók (változó)</text></g></svg>
+</div></div>
+<ul class="small">
+<li><b>Sorszám (SEQ)</b>: a szegmens első bájtjának sorszáma (minden bájt számozott, mod 2³²) → összeállítás, hiányzók felismerése.</li>
+<li><b>Nyugtaszám (ACK)</b>: a <i>következőként várt</i> bájt sorszáma.</li>
+<li><b>Data offset</b> (4 bit): a fejléc hossza 32 bites szavakban. Fenntartott: 6 bit.</li>
+<li><b>Jelzőbitek</b>: URG (sürgős adat), <b>ACK</b> (érvényes a nyugtaszám), PSH (azonnal továbbítandó az alkalmazásnak), RST (kapcsolat hibás lezárása), <b>SYN</b> (kapcsolatfelvétel, szinkronizáció), <b>FIN</b> (nincs több adat, bontás).</li>
+<li><b>Ablakméret</b>: hány bájtot fogadhat még a fogadó nyugta nélkül → <b>áramlásszabályozás</b> (csúszóablak).</li>
+</ul>
+
+<div class="two"><div>
+<h4>Kapcsolatfelépítés – háromutas kézfogás</h4>
+<svg viewBox="0 0 300 170" width="300" font-family="Segoe UI" font-size="10">
+ <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7c4a12"/></marker></defs>
+ <text x="35" y="14" text-anchor="middle" font-weight="700">Kliens</text><text x="265" y="14" text-anchor="middle" font-weight="700">Szerver</text>
+ <line x1="35" y1="20" x2="35" y2="165" stroke="#5b6b7b"/><line x1="265" y1="20" x2="265" y2="165" stroke="#5b6b7b"/>
+ <line x1="35" y1="35" x2="263" y2="65" stroke="#7c4a12" stroke-width="2" marker-end="url(#ar2)"/><text x="150" y="40" text-anchor="middle">SYN, SEQ=450</text>
+ <line x1="265" y1="80" x2="37" y2="110" stroke="#7c4a12" stroke-width="2" marker-end="url(#ar2)"/><text x="150" y="85" text-anchor="middle">SYN+ACK, SEQ=870, ACK=451</text>
+ <line x1="35" y1="125" x2="263" y2="155" stroke="#7c4a12" stroke-width="2" marker-end="url(#ar2)"/><text x="150" y="130" text-anchor="middle">ACK, SEQ=451, ACK=871</text></svg>
+</div><div>
+<h4>Bontás – négyutas kézfogás</h4>
+<ol class="small"><li>aktív fél: <b>FIN</b></li><li>passzív fél: <b>ACK</b> (még küldhet adatot – fél-zárt állapot)</li><li>passzív fél: <b>FIN</b></li><li>aktív fél: <b>ACK</b></li></ol>
+<p class="small">A 2–3. lépés összevonható (FIN+ACK) → háromlépéses bontás. A kezdő sorszám véletlenszerű (biztonság).</p>
+<h4>Megbízhatóság</h4>
+<p class="small">Küldéskor időzítő indul; ha lejár nyugta nélkül, a <i>nem nyugtázott részt</i> (nem az egész üzenetet) újraküldi. A vevő pufferel, sorszám szerint rendez.</p>
+</div></div>
+
+<h4>Portszámok</h4>
+<p class="small"><b>Jól ismert portok</b>: 0–1023 (szerverek, statikus); <b>dinamikus/kliens portok</b>: 1024–65535 (a kliens forrásportja).</p>
+<table class="tc small"><tr><th>FTP</th><th>SSH</th><th>Telnet</th><th>SMTP</th><th>DNS</th><th>DHCP</th><th>HTTP</th><th>SNMP</th><th>HTTPS</th></tr>
+<tr><td>20 (adat), 21 (vezérlés)</td><td style="font-weight:400">22</td><td style="font-weight:400">23</td><td style="font-weight:400">25</td><td style="font-weight:400">53 (UDP)</td><td style="font-weight:400">67/68 (UDP)</td><td style="font-weight:400">80</td><td style="font-weight:400">161/162 (UDP)</td><td style="font-weight:400">443</td></tr></table>
+<p class="small">Valós idejű forgalomhoz (pl. videó) UDP felett <b>RTP/RTCP</b> <span class="x">(Real-time Transport (Control) Protocol)</span> és QoS <span class="x">(Quality of Service – szolgáltatásminőség-kezelés, prioritásos sorban állás)</span> használható.</p>

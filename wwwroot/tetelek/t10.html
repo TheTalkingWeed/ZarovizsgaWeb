@@ -1,0 +1,139 @@
+<h3>SSL/TLS és HTTPS</h3>
+<div class="box def"><div class="bt">Definíció</div><p class="small"><b>SSL</b> <span class="x">(Secure Sockets Layer)</span> / utódja a <b>TLS</b> <span class="x">(Transport Layer Security; ma TLS 1.2/1.3)</span>: a szállítási réteg (TCP) fölött működő protokoll, amely <b>titkosítást</b> (bizalmasság), <b>hitelesítést</b> (a szerver – és opcionálisan a kliens – azonossága tanúsítvánnyal) és <b>sértetlenséget</b> (MAC <span class="x">(Message Authentication Code – üzenethitelesítő kód)</span>) biztosít. <b>HTTPS</b> = HTTP TLS fölött, port <b>443</b>.</p></div>
+<div class="two"><div>
+<table class="small plain"><tr><th>Szimmetrikus</th><th>Aszimmetrikus</th></tr>
+<tr><td>egy közös titkos kulcs</td><td>kulcspár: nyilvános + titkos</td></tr>
+<tr><td>gyors (AES, 3DES)</td><td>lassú (RSA, ECC)</td></tr>
+<tr><td>gond: kulcscsere</td><td>kulcscserére, aláírásra</td></tr></table>
+<p class="small">A TLS a kettőt <b>kombinálja</b>: aszimmetrikus módszerrel (vagy Diffie–Hellman-nel) egyeztet egy munkamenet-kulcsot, az adatot pedig szimmetrikusan titkosítja.</p>
+</div><div>
+<h4>TLS kézfogás (egyszerűsítve)</h4>
+<ol class="small"><li>ClientHello: támogatott verziók, titkosító készletek, véletlenszám.</li><li>ServerHello + a szerver <b>tanúsítványa</b>.</li><li>A kliens ellenőrzi a tanúsítványt (CA-lánc, név, érvényesség).</li><li>Kulcscsere → közös munkamenet-kulcs.</li><li>Finished üzenetek, majd titkosított adatforgalom.</li></ol>
+</div></div>
+
+<h3>Tanúsítványok, digitális aláírás</h3>
+<ul class="small">
+<li><b>Tanúsítvány</b> (X.509): a nyilvános kulcsot egy azonossághoz (domain, szervezet) köti; egy <b>CA</b> <span class="x">(Certificate Authority – megbízható hitelesítésszolgáltató)</span> írja alá. A böngésző a beépített gyökér-CA-k alapján ellenőrzi a <b>láncot</b>.</li>
+<li>Típusok: <b>DV</b> <span class="x">(Domain Validated – csak a domain birtoklása ellenőrzött, pl. Let's Encrypt)</span>, <b>OV</b> <span class="x">(Organization Validated – a szervezet is)</span>, <b>EV</b> <span class="x">(Extended Validation – legszigorúbb ellenőrzés)</span>; <b>önaláírt</b> tanúsítvány: saját maga írja alá → teszteléshez, a böngésző figyelmeztet.</li>
+<li><b>CSR</b> <span class="x">(Certificate Signing Request – tanúsítványkérelem, a nyilvános kulccsal és az adatokkal)</span>: ezt küldjük a CA-nak.</li>
+</ul>
+<div class="box key"><div class="bt">Digitális aláírás lépései</div><p class="small"><b>Aláírás</b>: az üzenet <b>hash</b>-ét (lenyomatát, pl. SHA-256) a feladó a <b>titkos kulcsával</b> titkosítja → aláírás. <b>Ellenőrzés</b>: a címzett a feladó <b>nyilvános kulcsával</b> visszafejti az aláírást, és összeveti az üzenetből saját maga számolt hash-sel; egyezés → hiteles és sértetlen. (Titkosításnál fordítva: a címzett nyilvános kulcsával titkosítunk.)</p></div>
+
+<h3>Webkiszolgáló konfiguráció SSL-lel</h3>
+<div class="two"><div>
+<h4>Apache (mod_ssl)</h4>
+<pre><span class="c"># a2enmod ssl; a2ensite default-ssl</span>
+&lt;VirtualHost *:443&gt;
+  ServerName www.pelda.hu
+  DocumentRoot /var/www/html
+  SSLEngine on
+  SSLCertificateFile      /etc/ssl/szerver.crt
+  SSLCertificateKeyFile   /etc/ssl/szerver.key
+  SSLCertificateChainFile /etc/ssl/ca.crt
+&lt;/VirtualHost&gt;</pre>
+</div><div>
+<h4>nginx</h4>
+<pre>server {
+  listen 443 ssl;
+  server_name www.pelda.hu;
+  ssl_certificate     /etc/ssl/szerver.crt;
+  ssl_certificate_key /etc/ssl/szerver.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+}
+<span class="c"># HTTP → HTTPS átirányítás a 80-as porton</span></pre>
+</div></div>
+<p class="small">Lépések: (1) titkos kulcs generálása, (2) CSR készítése, (3) tanúsítvány beszerzése CA-tól (vagy önaláírt), (4) a kiszolgáló beállítása (kulcs, tanúsítvány, lánc), (5) <b>port 443</b> engedélyezése a tűzfalon, (6) újraindítás, ellenőrzés; ajánlott: HTTP→HTTPS átirányítás, HSTS, régi protokollok (SSLv3, TLS 1.0) tiltása. A titkos kulcs jogosultsága csak a rootnak (chmod 600).</p>
+
+<h3>Az OpenSSL alapfunkciói</h3>
+<p class="small">Nyílt forráskódú kriptográfiai könyvtár és parancssori eszköz: kulcsgenerálás, tanúsítványkezelés, titkosítás, aláírás, hash.</p>
+<table class="small"><tr><th>Parancs</th><th>Funkció</th></tr>
+<tr><td><code>openssl genrsa -out priv.pem 2048</code></td><td>RSA titkos kulcs generálása (újabban: <code>genpkey -algorithm RSA</code>)</td></tr>
+<tr><td><code>openssl rsa -in priv.pem -pubout -out pub.pem</code></td><td>nyilvános kulcs kinyerése</td></tr>
+<tr><td><code>openssl req -new -key priv.pem -out kerelem.csr</code></td><td>tanúsítványkérelem (CSR) készítése</td></tr>
+<tr><td><code>openssl req -x509 -new -key priv.pem -days 365 -out cert.crt</code></td><td>önaláírt tanúsítvány</td></tr>
+<tr><td><code>openssl x509 -req -in k.csr -CA ca.crt -CAkey ca.key -out cert.crt</code></td><td>CSR aláírása saját CA-val; <code>x509 -text -in cert.crt</code>: tanúsítvány megtekintése</td></tr>
+<tr><td><code>openssl dgst -sha256 -sign priv.pem -out sig.bin f.txt</code></td><td>digitális aláírás; ellenőrzés: <code>-verify pub.pem -signature sig.bin</code></td></tr>
+<tr><td><code>openssl rsautl -encrypt -pubin -inkey pub.pem</code></td><td>RSA titkosítás nyilvános kulccsal; <code>-decrypt -inkey priv.pem</code>: visszafejtés; <code>-sign</code>/<code>-verify</code> (újabban <code>pkeyutl</code>)</td></tr>
+<tr><td><code>openssl enc -aes-128-cbc -in f -out f.enc</code></td><td>szimmetrikus titkosítás (des-ecb, des-cbc, des-ede-cbc = 3DES, aes-…); <code>-d</code>: visszafejtés</td></tr>
+<tr><td><code>openssl pkcs8 -topk8 -in priv.pem</code></td><td>kulcs átalakítása PKCS#8 formátumba (opcionálisan jelszóval)</td></tr></table>
+<div class="two"><div>
+<table class="small plain"><tr><th><code>enc</code> kapcsoló</th><th>Jelentés</th></tr>
+<tr><td><code>-k jelszó</code></td><td>jelszóból származtatott kulcs</td></tr>
+<tr><td><code>-K hex</code> / <code>-iv hex</code></td><td>kulcs / inicializáló vektor közvetlenül</td></tr>
+<tr><td><code>-S hex</code></td><td>só (salt) megadása</td></tr>
+<tr><td><code>-p</code></td><td>kiírja a kulcsot, IV-t, sót</td></tr>
+<tr><td><code>-d</code></td><td>visszafejtés</td></tr></table>
+<p class="small">ECB <span class="x">(blokkonként függetlenül – azonos blokk → azonos titkos blokk)</span>, CBC <span class="x">(minden blokkot az előző titkosított blokkal XOR-ol, IV kell)</span>.</p>
+</div><div>
+<table class="small plain"><tr><th>Formátum</th><th>Jelentés</th></tr>
+<tr><td>PEM</td><td>Base64 szöveg „-----BEGIN …-----” fejléccel</td></tr>
+<tr><td>DER</td><td>bináris kódolás</td></tr>
+<tr><td>PKCS#1</td><td>RSA kulcs- és padding-szabvány</td></tr>
+<tr><td>PKCS#8</td><td>általános titkoskulcs-formátum</td></tr>
+<tr><td>PKCS#12 (.pfx)</td><td>kulcs + tanúsítvány egy jelszavas fájlban</td></tr></table>
+<p class="small"><b>Padding</b>: 1024 bites (128 bájtos) RSA-kulccsal PKCS#1 paddinggel legfeljebb <b>117 bájt</b> titkosítható egyszerre (11 bájt kitöltés), padding nélkül (raw) pontosan 128 bájt → hosszú adatot szimmetrikusan titkosítunk.</p>
+</div></div>
+<!--B-->
+<h3>Történet, alapok</h3>
+<p class="small"><b>ISA</b> <span class="x">(Instruction Set Architecture – a programozó által látható utasításkészlet, regiszterek, címzés)</span>. x86: Intel <b>8086</b> (1978, 16 bit) → 80286 (védett mód) → <b>80386</b> (32 bit, <b>IA-32</b>, lapozás) → 486 (beépített FPU, cache) → Pentium (szuperskalár) → … → x86-64 (AMD64, 64 bit) → Core i, AMD Ryzen. <b>CISC</b> <span class="x">(Complex Instruction Set Computer)</span> jellegű, <b>visszafelé kompatibilis</b>, változó hosszúságú (1–15 bájt) utasítások; little-endian.</p>
+
+<h3>Regiszterek</h3>
+<div class="two"><div>
+<table class="small"><tr><th>Regiszter</th><th>Szokásos szerep</th></tr>
+<tr><td>EAX</td><td>akkumulátor, visszatérési érték, mul/div</td></tr>
+<tr><td>EBX</td><td>bázis (címzés)</td></tr>
+<tr><td>ECX</td><td>számláló (loop, rep, léptetés)</td></tr>
+<tr><td>EDX</td><td>adat, mul/div felső része, I/O port</td></tr>
+<tr><td>ESI / EDI</td><td>forrás- / célindex (sztringműveletek)</td></tr>
+<tr><td>ESP / EBP</td><td>veremmutató / bázismutató (veremkeret)</td></tr>
+<tr><td>EIP</td><td>utasításszámláló (közvetlenül nem írható)</td></tr></table>
+<p class="small">32 bites (E-) regiszterek; alsó 16 bit: AX, alsó/felső bájt: AL/AH. 64 biten: RAX…, plusz <b>R8–R15</b>.</p>
+</div><div>
+<table class="small"><tr><th>EFLAGS bit</th><th>Jelentés</th></tr>
+<tr><td>CF</td><td>átvitel (előjel nélküli túlcsordulás)</td></tr>
+<tr><td>ZF</td><td>az eredmény nulla</td></tr>
+<tr><td>SF</td><td>az eredmény negatív</td></tr>
+<tr><td>OF</td><td>előjeles túlcsordulás</td></tr>
+<tr><td>IF</td><td>megszakítás engedélyezve</td></tr>
+<tr><td>DF</td><td>sztringműveletek iránya</td></tr></table>
+<p class="small"><b>Szegmensregiszterek</b>: CS (kód), DS (adat), SS (verem), ES/FS/GS (extra). <b>Egyéb</b>: x87 FPU (ST0–ST7, 80 bit), MMX (MM0–7), SSE (XMM, 128 bit), AVX (YMM 256, ZMM 512 bit); vezérlőregiszterek (CR0, CR3).</p>
+</div></div>
+
+<h3>Utasítások</h3>
+<table class="small"><tr><th>Csoport</th><th>Példák</th></tr>
+<tr><td>Adatmozgatás</td><td><code>mov, push, pop, xchg, lea</code> (cím betöltése), <code>movzx/movsx</code></td></tr>
+<tr><td>Aritmetika</td><td><code>add, adc, sub, sbb, inc, dec, neg, mul/imul, div/idiv, cmp</code></td></tr>
+<tr><td>Logikai, bit</td><td><code>and, or, xor, not, test</code>; léptetés/forgatás <code>shl, shr, sar, rol, ror</code></td></tr>
+<tr><td>Vezérlésátadás</td><td><code>jmp, jcc</code> (feltételes ugrások), <code>call, ret, loop, int, iret</code></td></tr>
+<tr><td>Sztring</td><td><code>movs, cmps, scas, lods, stos</code> + <code>rep</code> előtag</td></tr>
+<tr><td>Rendszer, egyéb</td><td><code>cli/sti</code> (megszakítás tiltás/engedély), <code>hlt, nop, in/out</code>; FPU, SIMD (SSE/AVX) utasítások</td></tr></table>
+
+<h3>Címzési módok</h3>
+<div class="formula">cím = [szegmens:] [bázis] + [index × skála] + [eltolás]   <span style="font-size:9pt">(skála: 1, 2, 4, 8)</span></div>
+<table class="small"><tr><th>Mód</th><th>Példa</th><th>Operandus</th></tr>
+<tr><td>Közvetlen (immediate)</td><td><code>mov eax, 5</code></td><td>az utasításban lévő konstans</td></tr>
+<tr><td>Regiszter</td><td><code>mov eax, ebx</code></td><td>regiszter tartalma</td></tr>
+<tr><td>Direkt (abszolút)</td><td><code>mov eax, [1000h]</code></td><td>adott memóriacímen</td></tr>
+<tr><td>Regiszter-indirekt</td><td><code>mov eax, [ebx]</code></td><td>a regiszterben lévő címen</td></tr>
+<tr><td>Bázis + eltolás</td><td><code>mov eax, [ebp+8]</code></td><td>veremkeret, rekordmező</td></tr>
+<tr><td>Bázis + index × skála + eltolás</td><td><code>mov eax, [ebx+esi*4+16]</code></td><td>tömbelem</td></tr></table>
+<p class="small">Egy utasításnak legfeljebb <b>egy memóriaoperandusa</b> lehet (memória → memória mozgatás nincs, kivéve a sztringutasításokat).</p>
+
+<h3>Memória-architektúra</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Valós mód</b> (8086): <b>fizikai cím = szegmens × 16 + offset</b> → 20 bites cím, <b>1 MB</b> címtér, 64 KB-os szegmensek, nincs védelem.</li>
+<li><b>Védett mód</b> (80286/386-tól): a szegmensregiszter <b>szelektor</b>, amely a leíró táblában (GDT/LDT) lévő szegmensleíróra mutat (bázis, határ, jogosultság: 4 védelmi gyűrű); <b>lapozás</b> (4 KB-os lapok, virtuális memória); 32 biten 4 GB.</li>
+<li><b>Virtuális 8086 mód</b>: valós módú program futtatása védett módban.</li>
+<li><b>Hosszú mód</b> (x86-64): 64 bites, lapozás, a szegmentálás gyakorlatilag kikapcsolva (lapos memória).</li>
+</ul></div><div>
+<div class="formula" style="font-size:10pt">1234h : 0010h → 12340h + 0010h = 12350h</div>
+<p class="small">Memóriahierarchia: regiszterek → L1/L2/L3 cache → RAM → háttértár. A verem lefelé nő (push: ESP −= 4).</p>
+</div></div>
+
+<h3>Megszakítási rendszer</h3>
+<ul class="small">
+<li><b>Megszakítás</b>: a normál programfutás felfüggesztése egy esemény kiszolgálására, majd visszatérés. Típusai: <b>hardveres</b> (IRQ – külső eszköz, pl. billentyűzet, időzítő), <b>szoftveres</b> (<code>int n</code> utasítás, pl. rendszerhívás), <b>kivételek</b> (CPU által: nullával osztás, laphiba, érvénytelen utasítás).</li>
+<li>Hardveres megszakítások: <b>PIC 8259A</b> <span class="x">(Programmable Interrupt Controller – 8 vonal, kaszkádolva 15; ma APIC)</span> priorizálja és továbbítja a CPU-nak; <b>maszkolható</b> (IF flag: <code>cli</code>/<code>sti</code>) és nem maszkolható (NMI).</li>
+<li><b>Kiszolgálás</b>: a CPU befejezi az aktuális utasítást → verembe menti az EFLAGS-et, CS-t, EIP-t → a megszakítás számával az <b>IDT</b> <span class="x">(Interrupt Descriptor Table; valós módban a megszakítási vektortábla a 0. címen, 256 × 4 bájt)</span> alapján meghívja a <b>kiszolgáló rutint (ISR)</b> → az ISR menti a használt regisztereket (kontextus), elvégzi a feladatot → <code>iret</code>: visszaállítja az állapotot.</li>
+</ul>

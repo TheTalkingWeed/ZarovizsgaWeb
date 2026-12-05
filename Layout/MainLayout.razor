@@ -1,0 +1,53 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Nav
+
+<div class="shell @(menuOpen ? "menu-open" : "")">
+    <aside class="sidebar">
+        <a class="brand" href="" @onclick="Close">
+            <span class="brand-mark">ZV</span>
+            <span class="brand-text"><b>Záróvizsga</b><small>tételek · kvíz · haladás</small></span>
+        </a>
+        <nav class="nav">
+            <NavLink class="nav-item" href="" Match="NavLinkMatch.All" @onclick="Close"><span class="ico">⌂</span>Kezdőlap</NavLink>
+            <NavLink class="nav-item" href="tetelek" @onclick="Close"><span class="ico">☰</span>Tételek</NavLink>
+            <NavLink class="nav-item" href="kviz" @onclick="Close"><span class="ico">?</span>Kvíz</NavLink>
+            <NavLink class="nav-item" href="haladas" @onclick="Close"><span class="ico">↗</span>Haladás</NavLink>
+        </nav>
+        <div class="side-list">
+            <div class="side-title">Ugrás tételre</div>
+            <div class="side-grid">
+                @foreach (var t in TetelService.All)
+                {
+                    <NavLink class="side-num" href="@($"tetel/{t.Num}")" @onclick="Close" title="@t.ShortA">@t.Num</NavLink>
+                }
+            </div>
+        </div>
+        <div class="side-foot">Az eredményeid ebben a böngészőben tárolódnak.</div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="burger" @onclick="Toggle" aria-label="Menü">☰</button>
+            <span class="topbar-title">Záróvizsga</span>
+        </header>
+        <main class="content">
+            @Body
+        </main>
+    </div>
+    <div class="scrim" @onclick="Close"></div>
+</div>
+
+@code {
+    private bool menuOpen;
+    private void Toggle() => menuOpen = !menuOpen;
+    private void Close() => menuOpen = false;
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+    private void OnLocationChanged(object? s, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        menuOpen = false;
+        StateHasChanged();
+    }
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

@@ -1,0 +1,149 @@
+<h3>Szekvenciális (sorrendi) hálózatok</h3>
+<div class="box def"><div class="bt">Definíció</div>
+<p>Időfüggő logikai függvényeket valósítanak meg: a kimenet nemcsak a bemenetek pillanatnyi értékétől, hanem a <b>korábbi állapottól (belső állapot, „memória”)</b> is függ. Részei: kombinációs hálózat (a tárolók vezérlő függvényeit állítja elő) + tárolók/visszacsatolás.</p></div>
+<table><tr><th></th><th>Aszinkron hálózat</th><th>Szinkron hálózat</th></tr>
+<tr><td>Állapotváltás</td><td>a bemenet változására <b>azonnal</b></td><td>az <b>órajel (ütemjel)</b> aktív élére / szintjére, azzal fázisban</td></tr>
+<tr><td>Memória</td><td>visszacsatolás vagy tárolók</td><td>órajeles tárolók</td></tr>
+<tr><td>Jellemző</td><td>gyors, de versenyhelyzet (hazárd) veszélye</td><td>könnyebb tervezés, több hálózat azonos ütemben</td></tr></table>
+<p class="small">Az órajel egy periódusa alatt a hálózat S belső állapotát a tárolók tartják; ezt az előző periódus állapota és a bemenetek határozzák meg. A számítógépek alapvetően szinkron sorrendi hálózatok.</p>
+
+<h3>Tárolók (flip-flopok)</h3>
+<p class="small">Egy bit tárolására képes, kétállapotú (<b>bistabil</b>) billenő áramkör. Műveletek: <b>beírás (SET)</b> – 1, <b>törlés (RESET)</b> – 0, <b>tárolás</b> – az előző állapot megtartása. Vezérlés szerint: statikus (latch), kapuzott (engedélyező szintre), élvezérelt (órajel élére), vegyes (szinkron + aszinkron bemenetek). Jelölés: Q<sub>n</sub> – jelenlegi, Q<sub>n+1</sub> – következő állapot.</p>
+<table class="tc"><tr><th>Bemenet</th><th>SR</th><th>JK</th><th>D</th><th>T</th></tr>
+<tr><td>„00”</td><td style="font-weight:400">Q<sub>n</sub> (tárol)</td><td style="font-weight:400">Q<sub>n</sub> (tárol)</td><td rowspan="2" style="font-weight:400">D = 0 → 0</td><td rowspan="2" style="font-weight:400">T = 0 → Q<sub>n</sub></td></tr>
+<tr><td>„01” (R / K = 1)</td><td style="font-weight:400">0 (törlés)</td><td style="font-weight:400">0</td></tr>
+<tr><td>„10” (S / J = 1)</td><td style="font-weight:400">1 (beírás)</td><td style="font-weight:400">1</td><td rowspan="2" style="font-weight:400">D = 1 → 1</td><td rowspan="2" style="font-weight:400">T = 1 → Q̄<sub>n</sub> (billen)</td></tr>
+<tr><td>„11”</td><td style="font-weight:400;color:#9f1239">tiltott (NOR-os SR); NAND-osnál a 00 tiltott</td><td style="font-weight:400">Q̄<sub>n</sub> (negál)</td></tr>
+<tr><td>Egyenlet</td><td style="font-weight:400">Q<sub>n+1</sub> = S + R̄Q<sub>n</sub></td><td style="font-weight:400">Q<sub>n+1</sub> = JQ̄<sub>n</sub> + K̄Q<sub>n</sub></td><td style="font-weight:400">Q<sub>n+1</sub> = D</td><td style="font-weight:400">Q<sub>n+1</sub> = T ⊕ Q<sub>n</sub></td></tr></table>
+<ul class="small">
+<li><b>SR tároló (latch)</b>: két keresztbe csatolt NOR (vagy NAND) kapu; S = R = 1 kerülendő. Órajeles változata 3 bemenetű (S, R, Clk).</li>
+<li><b>JK tároló</b>: csak órajeles; az SR-rel szemben J = K = 1 esetén is definiált (negál). Hosszú órajelnél a visszacsatolás miatt oszcillálhat → <b>master-slave</b> megoldás.</li>
+<li><b>D tároló</b>: a kimenet felveszi a bemenet értékét az órajel élénél – a legfontosabb tároló (1 bites memória, regiszterek alapja).</li>
+<li><b>T tároló</b>: JK, ahol J = K = T; T = 1 esetén minden órajelre billen → számlálók alapja (frekvenciafelezés).</li>
+<li><b>Master-slave</b> (mester-szolga): a mester a felfutó élen veszi át a bemenetet, a szolga a lefutó élen adja ki → a kimenet csak akkor változik, amikor a bemenet már hatástalan.</li>
+<li><b>Vegyes vezérlés</b>: szinkron bemenetek (S-R, J-K, D, T) + <b>aszinkron</b> Pr <span class="x">(Preset – beíró)</span> és Cl <span class="x">(Clear – törlő)</span>, aktív szintjük általában 0.</li>
+</ul>
+
+<h3>Számlálók</h3>
+<p class="small">A bemenetükre érkező impulzusokat számolják, az eredmény a Q kimeneteken jelenik meg. Osztályozás: irány (fel, le, reverzibilis), kód (bináris, BCD), vezérlés (<b>aszinkron</b>, <b>szinkron</b>), egyéb (törlés, kezdőérték-beállítás). <b>Modulus</b>: a megkülönböztetett állapotok száma (n T-tároló → 2ⁿ, pl. 4 bit: 0–15, m = 16).</p>
+<div class="two"><div>
+<h4>Aszinkron (ripple) számláló</h4>
+<ul class="small"><li>T-tárolók (T = 1) sorba: az egyik Q kimenete a következő órajel-bemenete; mindegyik felezi a frekvenciát → n tároló 2ⁿ-nel oszt.</li>
+<li>Lefutó élre vezérelt tárolóknál Q-t kötve <b>felfelé</b>, Q̄-t kötve <b>lefelé</b> számol; reverzibilis: X vezérlőjel választ Q és Q̄ között.</li>
+<li>Hátrány: a tárolók egymást billentik → átmenetileg <b>hibás kombinációk</b>; kisebb határfrekvencia: 4 bit × 10 ns = 40 ns → f<sub>max</sub> = 25 MHz.</li>
+<li><b>Decimális</b> számláló: 4 bites számláló + aszinkron törlés az 1010 (10) állapot megjelenésekor. IC-k: 7490 (BCD), 7493 (4 bites bináris).</li></ul>
+</div><div>
+<h4>Szinkron számláló</h4>
+<ul class="small"><li>A közös órajel <b>minden tárolót egyszerre</b> vezérel → nincs halmozódó késleltetés, nincsenek hibás átmeneti állapotok.</li>
+<li>Egy tároló akkor billen, ha az összes alacsonyabb helyiértékű kimenet 1:</li></ul>
+<div class="formula" style="font-size:10pt">T₀ = 1, T₁ = Q₀, T₂ = Q₀Q₁, T₃ = Q₀Q₁Q₂, …</div>
+</div></div>
+
+<h3>Regiszterek, léptető regiszterek</h3>
+<figure><svg viewBox="0 0 620 95" width="580" font-family="Segoe UI" font-size="11">
+ <defs><marker id="ar6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#16324f"/></marker></defs>
+ <g fill="#e6f4f2" stroke="#0f766e" stroke-width="1.8"><rect x="70" y="20" width="80" height="45" rx="5"/><rect x="200" y="20" width="80" height="45" rx="5"/><rect x="330" y="20" width="80" height="45" rx="5"/><rect x="460" y="20" width="80" height="45" rx="5"/></g>
+ <g text-anchor="middle" font-weight="700"><text x="110" y="47">D  FF0</text><text x="240" y="47">D  FF1</text><text x="370" y="47">D  FF2</text><text x="500" y="47">D  FF3</text></g>
+ <g stroke="#16324f" stroke-width="1.8" marker-end="url(#ar6)"><line x1="10" y1="42" x2="68" y2="42"/><line x1="150" y1="42" x2="198" y2="42"/><line x1="280" y1="42" x2="328" y2="42"/><line x1="410" y1="42" x2="458" y2="42"/><line x1="540" y1="42" x2="608" y2="42"/></g>
+ <text x="5" y="34">soros be</text><text x="550" y="34">soros ki</text>
+ <polyline points="20,85 500,85" stroke="#b45309" fill="none"/><g stroke="#b45309"><line x1="110" y1="85" x2="110" y2="65"/><line x1="240" y1="85" x2="240" y2="65"/><line x1="370" y1="85" x2="370" y2="65"/><line x1="500" y1="85" x2="500" y2="65"/></g><text x="22" y="80" fill="#b45309">Clk</text>
+</svg><figcaption>4 bites léptető regiszter: minden órajelre a bitek egy tárolóval tovább lépnek</figcaption></figure>
+<ul class="small">
+<li><b>Regiszter</b>: több bites tároló (D, kapuzott D, JK tárolókból); feladata adat tárolása és mozgatása; be- és kiírás soros vagy párhuzamos.</li>
+<li><b>Pufferregiszter (latch)</b>: átmeneti tároló, párhuzamos be- és kiírás.</li>
+<li><b>Léptető (shift) regiszter</b>: soros be- és/vagy kimenet; változatok: SISO, SIPO <span class="x">(soros be – párhuzamos ki: soros→párhuzamos átalakítás)</span>, PISO, PIPO; <b>univerzális</b>: irány és mód választható.</li>
+<li><b>Gyűrűs számláló</b>: visszacsatolt léptető regiszter, egyetlen 1-es kering (n tároló → n állapot, „n-ből 1”). <b>Johnson-számláló</b>: a negált kimenet csatolódik vissza → 2n állapot.</li>
+</ul>
+
+<h3>Memóriák</h3>
+<div class="two"><div>
+<p class="small">Sok szó tárolása; egy adategység helye a <b>cím</b>. Címzés címbuszon, belső dekóderrel; adatmozgatás adatbuszon. Szóméretek: bájt (8 bit), word (16), double word (32), quad word (64).</p>
+<ul class="small"><li><b>Méret</b>: N rekesz → log₂N címvonal (n címvonal → 2ⁿ rekesz)</li><li><b>Adatszélesség</b>: w bit/rekesz; kapacitás = rekeszszám × w (pl. 64 bit = 8×8, 16×4 vagy 64×1)</li><li><b>Elérési idő</b> (T<sub>a</sub>): cím kiadásától az adat megjelenéséig</li><li><b>Ciklusidő</b> (T<sub>c</sub>): minimális idő két elérés között</li></ul>
+</div><div>
+<table class="small"><tr><th></th><th>SRAM</th><th>DRAM</th></tr>
+<tr><td>Cella</td><td style="font-weight:400">flip-flop (6 tranzisztor)</td><td style="font-weight:400">1 tranzisztor + kondenzátor</td></tr>
+<tr><td>Frissítés</td><td style="font-weight:400">nem kell</td><td style="font-weight:400">kell (2–10 ms-onként)</td></tr>
+<tr><td>Sebesség</td><td style="font-weight:400">gyorsabb</td><td style="font-weight:400">lassabb</td></tr>
+<tr><td>Sűrűség, ár</td><td style="font-weight:400">kisebb sűrűség, drága</td><td style="font-weight:400">~4× sűrűbb, olcsó</td></tr>
+<tr><td>Fogyasztás</td><td style="font-weight:400">nagyobb</td><td style="font-weight:400">kisebb</td></tr>
+<tr><td>Felhasználás</td><td style="font-weight:400">cache</td><td style="font-weight:400">operatív memória (DDR SDRAM); RAS/CAS sor-/oszlopcímzés</td></tr></table>
+</div></div>
+<p class="small"><b>RAM</b> <span class="x">(Random Access Memory)</span>: írható-olvasható, <b>illékony</b> (kikapcsoláskor elveszti tartalmát), adatvonalai kétirányúak. <b>ROM</b> <span class="x">(Read Only Memory)</span>: csak olvasható, <b>nem illékony</b>; kimenetei háromállapotúak (tri-state).</p>
+<table><tr><th>ROM-típus</th><th>Programozás / törlés</th></tr>
+<tr><td>Maszk-ROM</td><td>gyártáskor (maszkolással) beírt tartalom</td></tr>
+<tr><td>PROM / OTP</td><td>a felhasználó egyszer programozhatja (biztosítékok kiégetése) <span class="x">(One Time Programmable)</span></td></tr>
+<tr><td>EPROM</td><td>többször írható; törlés UV-fénnyel a tok kvarcablakán át</td></tr>
+<tr><td>EEPROM</td><td>elektromosan írható és törölhető, a készülékből való kivétel nélkül</td></tr>
+<tr><td>Flash</td><td>EEPROM-fajta, blokkonként törölhető; <b>lebegő kapus MOS tranzisztor</b> tárolja a töltést évekig; használatban a RAM-hoz közelít (pendrive, SSD)</td></tr></table>
+<!--B-->
+<h3>A HTML5 új elemei</h3>
+<p class="small">HTML <span class="x">(HyperText Markup Language – weboldalak leíró nyelve)</span>. Az 5-ös verzió <b>szemantikus</b> elemeket hozott (a tartalom jelentését írják le, nem csak a kinézetét), valamint natív multimédiát és grafikát.</p>
+<table><tr><th>Elem / attribútum</th><th>Szerep</th></tr>
+<tr><td>&lt;header&gt;, &lt;footer&gt;</td><td>oldal/szakasz fej- és lábrésze (logó, navigáció, kereső; szerző, szerzői jog, elérhetőség)</td></tr>
+<tr><td>&lt;nav&gt;</td><td>navigációs hivatkozások csoportja</td></tr>
+<tr><td>&lt;main&gt;, &lt;section&gt;, &lt;article&gt;, &lt;aside&gt;</td><td>fő tartalom (nem lehet header/footer-ben); tematikus szakasz; önálló tartalom; mellékes tartalom</td></tr>
+<tr><td>&lt;figure&gt;, &lt;figcaption&gt;</td><td>kép és képaláírás</td></tr>
+<tr><td>&lt;canvas&gt;</td><td>vászon, amelyre JavaScripttel rajzolunk (grafikonok, játékok)</td></tr>
+<tr><td>&lt;audio&gt;, &lt;video&gt;</td><td>hang/videó beágyazása bővítmény (pl. Flash) nélkül</td></tr>
+<tr><td>&lt;progress&gt;, &lt;meter&gt;</td><td>folyamatjelző, mérőskála (JS-sel frissíthető)</td></tr>
+<tr><td>Új input típusok</td><td><code>email</code>, <code>number</code>, <code>tel</code>, <code>url</code>, <code>date</code>, <code>range</code>, <code>color</code> – beépített ellenőrzés és mobilbarát billentyűzet</td></tr>
+<tr><td>placeholder, required</td><td>példa-szöveg a beviteli mezőben; kötelező kitöltés ellenőrzése</td></tr>
+<tr><td>contenteditable</td><td>a felhasználó közvetlenül szerkesztheti az elem szövegét</td></tr></table>
+<p class="small">További HTML5 API-k: localStorage (böngészőbeli tárolás), Geolocation, WebSocket, drag &amp; drop.</p>
+
+<h3>A CSS3 új lehetőségei</h3>
+<p class="small">CSS <span class="x">(Cascading Style Sheets – stíluslapok a megjelenés leírására)</span>.</p>
+<div class="two"><div>
+<ul class="small">
+<li><b>border-radius</b>: lekerekített sarkok</li>
+<li><b>box-shadow</b>, <b>text-shadow</b>: árnyék</li>
+<li><b>opacity</b>: átlátszóság</li>
+<li>új színmegadás: <b>rgba()</b>, <b>hsl()</b>, <b>hsla()</b> (a = átlátszósági csatorna)</li>
+<li><b>gradiensek</b>: linear-gradient, radial-gradient</li>
+<li><b>attribútum-szelektorok</b> (pl. <code>input[type="email"]</code>), új pszeudo-osztályok (<code>:nth-child</code>)</li>
+</ul></div><div>
+<ul class="small">
+<li><b>transition</b>, <b>animation</b> (@keyframes), <b>transform</b> (forgatás, skálázás)</li>
+<li><b>Flexbox</b> és <b>Grid</b>: rugalmas elrendezés</li>
+<li><b>Media query</b>: reszponzív design (kijelzőmérettől függő stílus)</li>
+<li><b>@font-face</b>: webes betűtípusok</li>
+<li>több háttérkép, background-size</li>
+</ul></div></div>
+
+<h3>Vezérlési szerkezetek web scriptben (JavaScript)</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Elágazás</b>: <code>if – else if – else</code>, <code>switch – case – default</code> (C-szerű), feltételes operátor <code>c ? a : b</code></li>
+<li><b>Ciklusok</b>: <code>for</code>, <code>while</code>, <code>do … while</code> (C-szerű); <code>for … in</code> (objektum kulcsai), <code>for … of</code> (iterálható elemei), <code>tömb.forEach()</code></li>
+<li><b>Ugrások</b>: <code>break</code>, <code>continue</code>, <code>return</code></li>
+<li><b>Kivételkezelés</b>: <code>try – catch – finally</code>, <code>throw</code></li>
+<li><b>Iterátorok, generátorok</b>: értékek sorozatát adják vissza (<code>next()</code>); generátor: <code>function*</code> + <code>yield</code></li>
+<li><b>Aszinkron vezérlés</b>: callback, Promise, <code>async/await</code>, <code>setInterval</code></li>
+</ul></div><div>
+<pre><span class="k">const</span> temps = [21.5, 23.1, 27.8];
+<span class="k">for</span> (<span class="k">const</span> t <span class="k">of</span> temps) {
+  <span class="k">if</span> (t &gt; 25) console.log(<span class="c">"Riasztás"</span>, t);
+  <span class="k">else</span> console.log(<span class="c">"OK"</span>, t);
+}
+<span class="k">function*</span> szamlalo(n) {
+  <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; n; i++) <span class="k">yield</span> i;
+}</pre>
+</div></div>
+
+<h3>Szenzorleolvasás és távoli felügyelet webfelületen</h3>
+<figure><svg viewBox="0 0 660 120" width="630" font-family="Segoe UI" font-size="10.5">
+ <defs><marker id="ar7" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7c4a12"/></marker></defs>
+ <g stroke-width="1.6"><rect x="5" y="35" width="95" height="50" rx="7" fill="#f3effc" stroke="#5b21b6"/><rect x="150" y="35" width="120" height="50" rx="7" fill="#e6f4f2" stroke="#0f766e"/>
+ <rect x="320" y="35" width="130" height="50" rx="7" fill="#fff7e6" stroke="#b45309"/><rect x="500" y="35" width="150" height="50" rx="7" fill="#e6edf3" stroke="#16324f"/></g>
+ <g text-anchor="middle"><text x="52" y="57" font-weight="700">Szenzor</text><text x="52" y="72" font-size="9">hőm., páratart.</text>
+ <text x="210" y="57" font-weight="700">Mikrokontroller</text><text x="210" y="72" font-size="9">ESP32 / Arduino / RPi</text>
+ <text x="385" y="57" font-weight="700">Webszerver + DB</text><text x="385" y="72" font-size="9">REST API, MQTT broker</text>
+ <text x="575" y="57" font-weight="700">Böngésző (kliens)</text><text x="575" y="72" font-size="9">HTML/CSS/JS dashboard</text></g>
+ <g stroke="#7c4a12" stroke-width="1.8" marker-end="url(#ar7)"><line x1="100" y1="60" x2="148" y2="60"/><line x1="270" y1="52" x2="318" y2="52"/><line x1="450" y1="52" x2="498" y2="52"/><line x1="498" y1="70" x2="452" y2="70"/><line x1="318" y1="70" x2="272" y2="70"/></g>
+ <g font-size="9" text-anchor="middle"><text x="124" y="28">ADC, I²C, SPI</text><text x="294" y="28">HTTP / MQTT, JSON</text><text x="474" y="28">fetch / WebSocket</text><text x="474" y="100">parancs (POST)</text><text x="294" y="100">beavatkozás</text></g>
+</svg><figcaption>Tipikus webes szenzorleolvasó és távfelügyeleti architektúra</figcaption></figure>
+<ul class="small">
+<li><b>Szenzorleolvasás</b>: a mikrokontroller (ADC-vel, I²C/SPI buszon) beolvassa az érzékelőt, és vagy <b>maga futtat webszervert</b> (pl. ESP32), vagy HTTP-n / MQTT-n <span class="x">(Message Queuing Telemetry Transport – könnyű publish/subscribe IoT-protokoll)</span> elküldi egy szervernek. Az adatot általában <b>JSON</b> <span class="x">(JavaScript Object Notation – szöveges adatformátum)</span> formában adja egy REST <span class="x">(HTTP-alapú, erőforrás-orientált API-stílus)</span> végponton.</li>
+<li><b>Megjelenítés a böngészőben</b>: JavaScript <code>fetch()</code>/AJAX <span class="x">(háttérben futó HTTP-kérés oldalfrissítés nélkül)</span> periodikus lekérdezéssel (<code>setInterval</code>), vagy <b>WebSocket</b>-tel (a szerver valós időben „tolja” az adatot); grafikon <code>&lt;canvas&gt;</code>-on vagy diagramkönyvtárral; állapotjelzés <code>&lt;meter&gt;</code>/<code>&lt;progress&gt;</code> elemmel.</li>
+<li><b>Távoli felügyeleti rendszer</b>: dashboard az aktuális és múltbeli adatokkal (adatbázis), <b>küszöbérték-riasztások</b> (e-mail, push), távoli beavatkozás (pl. relé kapcsolása POST kéréssel), naplózás. Biztonság: HTTPS, hitelesítés, jogosultságok. Kész eszközök: Node-RED, Grafana, Home Assistant.</li>
+</ul>

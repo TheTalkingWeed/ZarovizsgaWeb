@@ -1,0 +1,132 @@
+<h3>Kombinációs logikai hálózatok</h3>
+<div class="box def"><div class="bt">Definíció</div>
+<p><b>Logikai hálózat</b>: bemenetei és kimenetei logikai állapotokkal (0/1) jellemezhetők. <b>Kombinációs hálózat</b>: a kimenetek <b>csak a bemenetek pillanatnyi értékétől</b> függenek (nincs memória, nincs visszacsatolás). Minden kimenet egy logikai függvény: y<sub>k</sub> = f<sub>k</sub>(x₀, x₁, …, x<sub>n−1</sub>).</p></div>
+<p>Logikai kapukból (ÉS, VAGY, NEM, NAND, NOR, XOR) épül; a tervezés célja a kapuk és a kapubemenetek számának csökkentése (egyszerűsítés: Boole-algebra, Karnaugh-tábla). Az ellentéte a <b>szekvenciális</b> hálózat (6/A tétel), ahol a kimenet a korábbi állapottól is függ.</p>
+
+<h3>Multiplexer és demultiplexer</h3>
+<div class="two"><div>
+<figure style="margin:0"><svg viewBox="0 0 300 150" width="290" font-family="Segoe UI" font-size="11">
+ <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#16324f"/></marker></defs>
+ <path d="M110,15 L170,40 L170,110 L110,135 Z" fill="#e6f4f2" stroke="#0f766e" stroke-width="2"/>
+ <text x="140" y="80" text-anchor="middle" font-weight="700">MUX</text><text x="140" y="95" text-anchor="middle" font-size="9">4 : 1</text>
+ <g stroke="#16324f"><line x1="60" y1="35" x2="110" y2="35"/><line x1="60" y1="60" x2="110" y2="60"/><line x1="60" y1="90" x2="110" y2="90"/><line x1="60" y1="115" x2="110" y2="115"/></g>
+ <g text-anchor="end"><text x="55" y="39">D0</text><text x="55" y="64">D1</text><text x="55" y="94">D2</text><text x="55" y="119">D3</text></g>
+ <line x1="170" y1="75" x2="240" y2="75" stroke="#16324f" stroke-width="2" marker-end="url(#ar3)"/><text x="250" y="79">Y</text>
+ <line x1="130" y1="148" x2="130" y2="124" stroke="#b45309"/><line x1="150" y1="148" x2="150" y2="117" stroke="#b45309"/>
+ <text x="175" y="147" fill="#b45309">S1 S0 (cím)</text></svg>
+<figcaption>4:1 multiplexer: Y = D<sub>S</sub>, ahol S = (S1 S0)₂</figcaption></figure>
+</div><div>
+<ul class="small">
+<li><b>Multiplexer (MUX)</b>: digitális kapcsoló, amely <b>2ⁿ adatbemenet</b> közül egyet kapcsol a kimenetre; a választást <b>n bites kiválasztó (cím) bemenet</b> határozza meg (2ⁿ címhez n bit kell). Felhasználás: adatválasztás, párhuzamos→soros átalakítás, tetszőleges n változós függvény megvalósítása.</li>
+<li><b>Demultiplexer (DEMUX)</b>: egy bemenetet kapcsol a 2ⁿ kimenet egyikére a cím szerint. Általában n→2ⁿ dekóderből készül: a dekóder <b>engedélyező</b> jele lesz a DEMUX adatbemenete.</li>
+</ul></div></div>
+
+<h3>Kódolók és dekódolók</h3>
+<div class="two"><div>
+<p class="small"><b>Kódoló (encoder)</b>: az m bemenet közül az egyetlen aktívnak megfelelő k bites kódot adja (pl. decimális → BCD <span class="x">(Binary Coded Decimal – binárisan kódolt decimális)</span>, 10 bemenet → 4 bit).<br>
+<b>Prioritásos kódoló</b>: ha több bemenet aktív, a <b>legmagasabb prioritású</b> kódját adja (különben az eredmény meghatározatlan lenne).</p>
+<p class="small"><b>Dekódoló (decoder)</b>: a bemeneti kód alapján <b>pontosan egy kimenetet</b> tesz aktívvá; bináris dekódolónak n bemenete és 2ⁿ kimenete van. Felhasználás: memória-címdekódolás, 7-szegmenses kijelzők meghajtása.</p>
+</div><div>
+<table class="tc"><tr><th>A1</th><th>A0</th><th>Y0</th><th>Y1</th><th>Y2</th><th>Y3</th></tr>
+<tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></table>
+<p class="small" style="text-align:center">2→4 dekóder igazságtáblája (Y<sub>i</sub> egy-egy minterm)</p>
+</div></div>
+
+<h3>Komparátorok</h3>
+<p>Két szám viszonyát jelzik: <b>A &gt; B</b>, <b>A = B</b>, <b>A &lt; B</b> – egyszerre pontosan egy igaz. Egy bitre:</p>
+<div class="formula">(A&gt;B) = A·B̄ &nbsp;&nbsp;&nbsp; (A=B) = ¬(A⊕B) &nbsp;&nbsp;&nbsp; (A&lt;B) = Ā·B</div>
+<p class="small">Több bitnél a legnagyobb helyiértéktől haladva hasonlítunk (kaszkádosítható). Alkalmazás: aritmetikai értékhez logikai érték rendelése – határérték-túllépés jelzése (hőmérséklet, alkonykapcsoló), nullátmenet-érzékelés, A/D átalakító.</p>
+
+<h3>Paritásvizsgáló áramkörök</h3>
+<div class="two"><div>
+<p class="small">A legegyszerűbb hibafelismerés: a kódszót egy <b>paritásbittel</b> egészítjük ki úgy, hogy az 1-esek száma <b>páros</b> (páros paritás) vagy <b>páratlan</b> (páratlan paritás) legyen. A vevő újraszámolja és összeveti.</p>
+<p class="small"><b>Paritásképző</b>: XOR kapuk láncolata (P = x₀ ⊕ x₁ ⊕ … ⊕ x<sub>n−1</sub>).</p>
+</div><div>
+<div class="box warn"><div class="bt">Korlátok</div><ul class="small"><li>csak jelez, nem javít</li><li>páros számú bithiba esetén nem veszi észre</li></ul></div>
+</div></div>
+
+<h3>Aritmetikai-logikai egység (ALU)</h3>
+<div class="two"><div>
+<figure style="margin:0"><svg viewBox="0 0 300 150" width="290" font-family="Segoe UI" font-size="11">
+ <path d="M70,15 L150,15 L165,45 L180,15 L260,15 L215,120 L115,120 Z" fill="#fff7e6" stroke="#b45309" stroke-width="2"/>
+ <text x="165" y="90" text-anchor="middle" font-weight="700" font-size="14">ALU</text>
+ <g stroke="#16324f" stroke-width="2"><line x1="110" y1="0" x2="110" y2="15"/><line x1="220" y1="0" x2="220" y2="15"/><line x1="165" y1="120" x2="165" y2="145"/></g>
+ <text x="96" y="10">A</text><text x="226" y="10">B</text><text x="172" y="142">F (eredmény)</text>
+ <line x1="40" y1="70" x2="92" y2="70" stroke="#0f766e" stroke-width="2"/><text x="5" y="66" fill="#0f766e">S</text><text x="2" y="80" fill="#0f766e" font-size="9">(művelet)</text>
+ <line x1="238" y1="70" x2="290" y2="70" stroke="#16324f"/><text x="250" y="64" font-size="9">C<tspan font-size="7">n</tspan> be</text>
+ <line x1="125" y1="132" x2="70" y2="132" stroke="#16324f"/><text x="20" y="136" font-size="9">C ki, flagek</text>
+</svg><figcaption>ALU: A, B operandusok, S műveletkód, F eredmény</figcaption></figure>
+</div><div>
+<p class="small">Minden processzorban megtalálható, de önálló IC-ként is gyártják. <b>Kombinációs hálózat</b>: a két bemeneti számon (A, B) elvégzi az S bemeneteken kiválasztott műveletet, az eredmény az F kimeneten jelenik meg. Összeadásnál/kivonásnál figyelembe veszi a bejövő átvitelt (C<sub>n</sub>), és továbbítja a keletkezőt (C). Állapotjelzők (flagek): zéró, átvitel, túlcsordulás, előjel.</p>
+<ul class="small"><li><b>aritmetikai</b>: összeadás, kivonás (kettes komplemens), inkrementálás, dekrementálás</li>
+<li><b>logikai</b>: AND, OR, XOR, NOT</li>
+<li><b>léptetés</b>: jobbra/balra shift</li></ul>
+<p class="small">Építőelem: <b>teljes összeadó</b>: S = A ⊕ B ⊕ C<sub>be</sub>, C<sub>ki</sub> = AB + C<sub>be</sub>(A ⊕ B).</p>
+</div></div>
+<!--B-->
+<h3>Problémamegoldás kereséssel – alapfogalmak</h3>
+<p>Jól definiált probléma elemei: <b>kezdőállapot</b>, <b>állapotátmenet-függvény</b> (rákövetkező függvény: a lehetséges cselekvések), <b>célteszt</b>, <b>útköltség</b>. A keresési fa csúcsai (csomópontok) adatszerkezetek: állapot + szülő + cselekvés + mélység + útköltség – egy állapot több csomópontban is szerepelhet. Ismétlődő állapotok esetén a <b>gráfkeresés</b> (a már kifejtett állapotokat megjegyzi) hatékonyabb a fakeresésnél. <b>Offline</b> keresés: előbb kiszámítja a teljes megoldást; <b>online</b>: cselekszik, megfigyel, majd újra tervez.</p>
+
+<h3>Nem informált (vak) keresések</h3>
+<p class="small">Csak a probléma definíciójában adott információt használják: állapotokat generálnak, és megkülönböztetik a célállapotot a többitől. Jelölések: b – elágazási tényező, d – a legsekélyebb cél mélysége, m – maximális mélység, ℓ – mélységkorlát.</p>
+<table><tr><th>Módszer</th><th>Működés</th><th>Teljes?</th><th>Optimális?</th><th>Idő</th><th>Tár</th></tr>
+<tr><td>Szélességi</td><td>szintenként fejt ki; FIFO sor</td><td>igen (véges b)</td><td>igen, ha az útköltség a mélységgel nem csökken</td><td>O(b<sup>d+1</sup>)</td><td>O(b<sup>d+1</sup>)</td></tr>
+<tr><td>Egyenletes költségű</td><td>a legkisebb g(n) útköltségűt fejti ki</td><td>igen</td><td>igen</td><td>exp.</td><td>exp.</td></tr>
+<tr><td>Mélységi</td><td>a legmélyebb csomópontot fejti ki; LIFO verem / rekurzió</td><td>nem (végtelen ág)</td><td>nem</td><td>O(b<sup>m</sup>)</td><td><b>O(b·m)</b></td></tr>
+<tr><td>Visszalépéses</td><td>mélységi, de egyszerre csak egy követőt generál</td><td>nem</td><td>nem</td><td>O(b<sup>m</sup>)</td><td>O(m)</td></tr>
+<tr><td>Mélységkorlátozott</td><td>mélységi ℓ korláttal</td><td>nem, ha ℓ &lt; d</td><td>nem</td><td>O(b<sup>ℓ</sup>)</td><td>O(b·ℓ)</td></tr>
+<tr><td>Iteratívan mélyülő</td><td>mélységkorlátozott ℓ = 0, 1, 2, … növelve</td><td>igen</td><td>igen (mint a szélességi)</td><td>O(b<sup>d</sup>)</td><td>O(b·d)</td></tr></table>
+<p class="small"><b>Iteratívan mélyülő keresés</b>: ötvözi a szélességi (teljes, optimális) és a mélységi (kis tárigény) előnyeit; a felső szintek ismételt kifejtése kevés többlet, mert a csomópontok nagy része a legmélyebb szinten van. Nagy keresési térnél, ismeretlen megoldásmélységnél ez a javasolt vak módszer.</p>
+
+<h3>Informált (heurisztikus) keresések</h3>
+<p><b>Legjobbat-először keresés</b>: az f(n) <b>kiértékelő függvény</b> szerint legkisebb értékű csomópontot fejti ki (prioritási sor). Kulcselem a <b>h(n) heurisztikus függvény</b>: az n-ből a célba vezető legolcsóbb út becsült költsége.</p>
+<div class="two"><div>
+<div class="box def"><div class="bt">Mohó legjobbat-először</div>
+<p class="small">f(n) = h(n): a célhoz legközelebbinek ítélt csomópontot fejti ki. Hasonlít a mélységire: <b>nem teljes, nem optimális</b>; legrosszabb esetben O(b<sup>m</sup>) idő és tár.</p></div>
+</div><div>
+<div class="box key"><div class="bt">A* keresés</div>
+<p class="small"><b>f(n) = g(n) + h(n)</b> – g: az eddigi útköltség, h: becsült hátralévő költség, f: az n-en át vezető megoldás becsült költsége. <b>Teljes</b>, és <b>optimális</b>, ha h elfogadható (fakeresés) / konzisztens (gráfkeresés). Hátrány: exponenciális tárigény (minden csúcsot tárol).</p></div>
+</div></div>
+<ul class="small">
+<li><b>Elfogadható heurisztika</b>: h(n) soha nem becsüli túl a valódi költséget (optimista).</li>
+<li><b>Konzisztens (monoton) heurisztika</b>: h(n) ≤ c(n, a, n′) + h(n′) – háromszög-egyenlőtlenség; konzisztens ⇒ elfogadható.</li>
+<li><b>Dominancia</b>: ha h₂(n) ≥ h₁(n) minden n-re (mindkettő elfogadható), h₂ jobb – kevesebb csomópontot fejt ki.</li>
+<li><b>Relaxált probléma</b>: kevesebb megkötés a cselekvésekre; optimális megoldásának költsége elfogadható és konzisztens heurisztika az eredetire.</li>
+</ul>
+
+<h3>Lokális keresések</h3>
+<p class="small">Nem tárolják az utat, csak az aktuális állapot(oka)t → kevés memória, nagy/végtelen térben is használhatók (az út nem érdekes, csak a célállapot).</p>
+<ul class="small">
+<li><b>Hegymászó keresés</b>: mindig a legjobb szomszédra lép. Elakad: <i>lokális maximumon</i>, <i>hegygerincen</i> (lokális maximumok sorozata), <i>fennsíkon</i> (egyforma szomszédok).</li>
+<li><b>Szimulált hűtés</b>: kis (idővel csökkenő) valószínűséggel rosszabb lépést is elfogad → kijut a lokális maximumból.</li>
+<li><b>Genetikus algoritmus</b>: sztochasztikus nyalábkeresés-változat; az állapotok sztringek, az utódot két szülő <i>keresztezésével</i> (+ mutáció) kapjuk, rátermettség szerint szelektálunk.</li>
+</ul>
+
+<h3>Kényszerkielégítési problémák (CSP)</h3>
+<div class="box def"><div class="bt">Definíció – CSP <span style="text-transform:none;font-weight:400">(Constraint Satisfaction Problem)</span></div>
+<p class="small">Változók X₁…X<sub>n</sub>, mindegyikhez nem üres értéktartomány D<sub>i</sub>; kényszerek C₁…C<sub>m</sub>, amelyek változók részhalmazaira adják meg a megengedett értékkombinációkat. <b>Konzisztens</b> hozzárendelés: egy kényszert sem sért; <b>teljes</b>: minden változó kapott értéket; <b>megoldás</b>: teljes és konzisztens. Szemléltetés: <b>kényszergráf</b> (csúcs = változó, él = kényszer). Példa: térképszínezés (WA, NT, … régiók, szomszédok különböző színűek), n-vezér.</p></div>
+<p class="small"><b>Kényszerfajták</b>: unáris (1 változó), bináris (2 változó), magasabb rendű; <b>abszolút (kemény)</b> – megsértése kizárja a megoldást; <b>preferencia (puha)</b> – mely megoldás preferált. Tartomány: véges diszkrét, végtelen diszkrét (pl. ütemezés – kényszernyelv kell), folytonos.</p>
+<p class="small"><b>Inkrementális megfogalmazás</b> (szabályos keresési problémaként): kezdőállapot az üres hozzárendelés {}, rákövetkező: egy hozzárendeletlen változó értéket kap (konfliktus nélkül), célteszt: a hozzárendelés teljes, lépésköltség konstans. A megoldás mindig n mélységben van → <b>mélységi keresés</b> a természetes.</p>
+<h4>Visszalépéses keresés és gyorsítása</h4>
+<p class="small">Mélységi keresés, amely egyszerre <b>egy változónak</b> ad értéket, és visszalép, ha nincs megengedett érték. A hozzárendelés kommutatív ([WA=piros, NT=zöld] = [NT=zöld, WA=piros]) → csak d<sup>n</sup> levél. Az alapvető nem informált CSP-módszer.</p>
+<table><tr><th>Heurisztika / technika</th><th>Lényeg</th></tr>
+<tr><td>MRV <span class="x" style="font-weight:400">(Minimum Remaining Values)</span></td><td>a legkevesebb megengedett értékű változót választjuk („legkorlátozottabb változó”, „meghiúsulást előre”) – a hiba hamar kiderül</td></tr>
+<tr><td>Fokszám-heurisztika</td><td>holtversenynél azt, amelyik a legtöbb kényszerben szerepel a hozzárendeletlen változókkal</td></tr>
+<tr><td>Legkevésbé korlátozó érték</td><td>azt az értéket próbáljuk előbb, amely a legkevesebb értéket zárja ki a szomszédoknál</td></tr>
+<tr><td>Előrenéző ellenőrzés</td><td>nyilvántartja a hozzárendeletlen változók még lehetséges értékeit; ha valamelyiké kiürül, visszalép</td></tr>
+<tr><td>Élkonzisztencia (kényszerterjesztés)</td><td>X → Y él konzisztens, ha X minden értékéhez van megengedett Y-érték; korábban felfedezi a hibát, mint az előrenéző ellenőrzés; O(n²d³)</td></tr>
+<tr><td>Problémaszerkezet</td><td>független részproblémák (pl. Tasmánia külön) → n/c · d<sup>c</sup>, lineáris n-ben; fa szerkezetű CSP lineáris időben</td></tr>
+<tr><td>Min-konfliktus (lokális)</td><td>teljes, véletlen kezdő hozzárendelésből indul, mindig a legkevesebb konfliktust okozó értékre vált – meglepően hatékony (pl. n-vezér)</td></tr></table>
+
+<h3>Összehasonlítás: általános keresés ↔ CSP</h3>
+<table><tr><th>Szempont</th><th>Általános keresési probléma</th><th>Kényszerkielégítési probléma</th></tr>
+<tr><td>Állapot</td><td>„fekete doboz”, tetszőleges adatszerkezet</td><td>standard: változók értékhozzárendelése</td></tr>
+<tr><td>Célteszt</td><td>problémaspecifikus függvény</td><td>kényszerek halmaza (mind teljesül-e)</td></tr>
+<tr><td>Heurisztika</td><td>tárgyterület-specifikus h(n) kell</td><td>általános, tárgyterület-független heurisztikák (MRV, fokszám, LCV)</td></tr>
+<tr><td>Fontos-e az út?</td><td>igen (cselekvéssorozat a megoldás)</td><td>nem, csak a végső hozzárendelés</td></tr>
+<tr><td>Mélység</td><td>ismeretlen d</td><td>pontosan n (a változók száma)</td></tr>
+<tr><td>Jellemző módszer</td><td>szélességi, iteratívan mélyülő, A*</td><td>visszalépéses keresés + kényszerterjesztés, min-konfliktus</td></tr>
+<tr><td>Szerkezet kihasználása</td><td>nem jellemző</td><td>a kényszergráf szerkezete exponenciálisan csökkentheti a komplexitást</td></tr></table>

@@ -1,0 +1,80 @@
+@page "/tetelek"
+@inject ProgressService Progress
+
+<PageTitle>Tételek – Záróvizsga</PageTitle>
+
+<div class="page-head">
+    <h1>Tételek</h1>
+    <p class="muted">Válaszd ki a tételt, amelyet át szeretnél nézni. Kereshetsz a címekben is.</p>
+</div>
+
+<div class="toolbar">
+    <input class="search" type="search" placeholder="Keresés a címekben (pl. TCP, FPGA, NAT)…" @bind="query" @bind:event="oninput" />
+    <div class="seg">
+        <button class="@(filter == 0 ? "on" : "")" @onclick="() => filter = 0">Mind</button>
+        <button class="@(filter == 1 ? "on" : "")" @onclick="() => filter = 1">Nincs átnézve</button>
+        <button class="@(filter == 2 ? "on" : "")" @onclick="() => filter = 2">Átnézve</button>
+    </div>
+</div>
+
+@if (data is null)
+{
+    <div class="loading">Betöltés…</div>
+}
+else
+{
+    var list = Filtered().ToList();
+    @if (list.Count == 0)
+    {
+        <div class="empty">Nincs a feltételeknek megfelelő tétel.</div>
+    }
+    <div class="tlist">
+        @foreach (var t in list)
+        {
+            var ra = data.Read.Contains($"{t.Code}A");
+            var rb = data.Read.Contains($"{t.Code}B");
+            <div class="trow">
+                <a class="trow-num" href="@($"tetel/{t.Num}")">@t.Num</a>
+                <div class="trow-body">
+                    <a class="trow-part" href="@($"tetel/{t.Num}?resz=A")">
+                        <span class="tag">A</span><span>@t.TitleA</span>
+                        @if (ra) { <span class="chk" title="Átnézve">✓</span> }
+                    </a>
+                    <a class="trow-part" href="@($"tetel/{t.Num}?resz=B")">
+                        <span class="tag b">B</span><span>@t.TitleB</span>
+                        @if (rb) { <span class="chk b" title="Átnézve">✓</span> }
+                    </a>
+                </div>
+                <div class="trow-actions">
+                    <a class="btn btn-sm btn-ghost" href="@($"tetel/{t.Num}")">Megnyitás</a>
+                    <a class="btn btn-sm" href="@($"kviz/{t.Num}")">Kvíz</a>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private ProgressData? data;
+    private string query = "";
+    private int filter;
+
+    protected override async Task OnInitializedAsync() => data = await Progress.GetAsync();
+
+    private IEnumerable<TetelInfo> Filtered()
+    {
+        var q = query.Trim();
+        foreach (var t in TetelService.All)
+        {
+            var both = data!.Read.Contains($"{t.Code}A") && data.Read.Contains($"{t.Code}B");
+            if (filter == 1 && both) continue;
+            if (filter == 2 && !both) continue;
+            if (q.Length > 0 &&
+                !(t.TitleA.Contains(q, StringComparison.CurrentCultureIgnoreCase) ||
+                  t.TitleB.Contains(q, StringComparison.CurrentCultureIgnoreCase) ||
+                  t.Num.ToString() == q))
+                continue;
+            yield return t;
+        }
+    }
+}

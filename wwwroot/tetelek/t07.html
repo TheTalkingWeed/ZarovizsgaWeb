@@ -1,0 +1,124 @@
+<h3>A szoftverfejlesztés lépései (életciklus)</h3>
+<figure><svg viewBox="0 0 660 70" width="640" font-family="Segoe UI" font-size="10">
+ <defs><marker id="ar71" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+ <g fill="#e6f4f2" stroke="#0f766e" stroke-width="1.5">
+ <rect x="2" y="15" width="74" height="40" rx="6"/><rect x="84" y="15" width="74" height="40" rx="6"/><rect x="166" y="15" width="74" height="40" rx="6"/><rect x="248" y="15" width="74" height="40" rx="6"/><rect x="330" y="15" width="74" height="40" rx="6"/><rect x="412" y="15" width="74" height="40" rx="6"/><rect x="494" y="15" width="74" height="40" rx="6"/><rect x="576" y="15" width="80" height="40" rx="6"/></g>
+ <g text-anchor="middle" font-weight="600"><text x="39" y="33">Igény-</text><text x="39" y="46">felmérés</text><text x="121" y="33">Követelmény</text><text x="121" y="46">specifikáció</text><text x="203" y="33">Logikai</text><text x="203" y="46">tervezés</text><text x="285" y="33">Fizikai</text><text x="285" y="46">tervezés</text><text x="367" y="38">Implementáció</text><text x="449" y="38">Tesztelés</text><text x="531" y="38">Átadás</text><text x="616" y="33">Karbantartás,</text><text x="616" y="46">továbbfejl.</text></g>
+</svg><figcaption>A szoftvertermék életciklusának fő lépései</figcaption></figure>
+<table><tr><th>Lépés</th><th>Tartalom, eredmény</th></tr>
+<tr><td>Igényfelmérés</td><td>a megrendelő problémájának megértése, interjúk, a meglévő folyamatok vizsgálata; megvalósíthatósági elemzés</td></tr>
+<tr><td>Követelmény-specifikáció</td><td><b>funkcionális</b> (mit tudjon) és <b>nem funkcionális</b> (teljesítmény, biztonság, használhatóság) követelmények; elfogadási feltételek</td></tr>
+<tr><td>Tervezés</td><td><b>logikai</b>: architektúra, modulok, adatmodell, UML diagramok (használati eset, osztály, szekvencia); <b>fizikai</b>: platform, nyelv, könyvtárak, adatbázis, felhasználói felület</td></tr>
+<tr><td>Implementáció</td><td>kódolás kódolási konvenciókkal, verziókezeléssel (Git), kódellenőrzéssel</td></tr>
+<tr><td>Tesztelés</td><td><b>fekete doboz</b> (specifikáció alapján, belső szerkezet ismerete nélkül) és <b>fehér doboz</b> (a kód ismeretében, lefedettség); szintek: egység-, integrációs, rendszer-, elfogadási teszt</td></tr>
+<tr><td>Átadás, dokumentáció</td><td>telepítés, felhasználói és fejlesztői dokumentáció, oktatás</td></tr>
+<tr><td>Karbantartás</td><td>hibajavítás, visszajelzések alapján továbbfejlesztés</td></tr></table>
+<div class="box note"><div class="bt">Verziókezelés</div><p class="small"><b>Központosított</b> (pl. SVN): egy szerveren a teljes történet. <b>Elosztott</b> (Git): minden fejlesztőnél teljes másolat; ágak (branch), összefésülés (merge), távoli tároló (GitHub/GitLab). Alapműveletek: <code>commit</code>, <code>push</code>, <code>pull</code>, <code>branch</code>, <code>merge</code>.</p></div>
+
+<h3>Példa: mikroszkópos képek elemzése Python + Matlab platformon</h3>
+<div class="two"><div>
+<ul class="small">
+<li><b>Igény</b>: CZI <span class="x">(Carl Zeiss Image – mikroszkópgyártó saját, többcsatornás képformátuma)</span> mikroszkópos felvételeken lévő objektumok (pl. sejtek) automatikus csoportosítása, a kézi kiértékelés gyorsítása.</li>
+<li><b>Technológiák</b>: Python (képbeolvasás, feldolgozás, scikit-learn, NumPy), <b>napari</b> <span class="x">(Pythonos többdimenziós képmegjelenítő, annotáló eszköz)</span>, Matlab (prototípus, algoritmus-tesztelés, mátrixműveletek).</li>
+<li><b>Algoritmus</b>: <b>K-Means</b> klaszterezés <span class="x">(felügyelet nélküli tanulás: k középpont, minden pont a legközelebbihez tartozik, a középpontok iteratív frissítése)</span> → <b>3 klaszter</b>; kézi annotáció a helyesség ellenőrzésére.</li>
+</ul></div><div>
+<ul class="small">
+<li><b>Elvetett megoldás</b>: neurális hálózat – <b>nem volt elég címkézett tanítóadat</b>, ezért a felügyelet nélküli módszer lett a választott.</li>
+<li><b>Tesztelés</b>: eredmények összevetése kézi annotációval, vizuális ellenőrzés napariban.</li>
+<li><b>Dokumentáció</b> és felhasználói visszajelzések alapján továbbfejlesztés: <b>automatikus mentés</b>, <b>hibakezelés</b> (hibás/hiányzó fájl, rossz formátum).</li>
+</ul></div></div>
+<table><tr><th>Platform</th><th>Előnyök</th><th>Nehézségek</th></tr>
+<tr><td>Python</td><td>ingyenes, hatalmas könyvtárkészlet (NumPy, scikit-learn, PyTorch), gyors prototípus, nagy közösség</td><td>interpretált → lassabb ciklusok, csomagverzió-függőségek (virtuális környezet kell), GUI nehézkesebb</td></tr>
+<tr><td>Matlab</td><td>kiváló mátrix- és jelfeldolgozás, toolboxok, jó dokumentáció, beépített ábrázolás</td><td>fizetős licenc, nehezebb terjesztés, kevésbé általános célú</td></tr></table>
+<p class="small"><b>Aktuális technológiák</b>: mesterséges intelligencia / gépi tanulás (PyTorch, TensorFlow), Jupyter notebookok, konténerizáció (Docker), CI/CD <span class="x">(folyamatos integráció és telepítés – automatikus build és teszt minden változtatásra)</span>, felhő (GPU-s számítás).</p>
+<!--B-->
+<h3>Alapok</h3>
+<p class="small">A processzor az utasításokat a <b>programszámláló</b> (PC, x86-on <b>EIP</b> <span class="x">(Extended Instruction Pointer)</span>) által mutatott címről hívja le (<b>fetch</b>), majd végrehajtja (<b>execute</b>), és PC a következő utasításra lép. <b>Vezérlésátadás</b>: PC tartalmának módosítása – így valósul meg minden elágazás, ciklus és alprogramhívás. A feltételek a <b>flag</b>-ekben (állapotjelző bitek: ZF – zéró, CF – átvitel, SF – előjel, OF – túlcsordulás) jelennek meg, amelyeket a <code>cmp</code> (kivonás eredmény nélkül) és <code>test</code> (ÉS eredmény nélkül) állít be.</p>
+
+<h3>Feltétel nélküli és feltételes vezérlésátadás</h3>
+<div class="two"><div>
+<table class="small plain"><tr><th>Utasítás</th><th>Hatás</th></tr>
+<tr><td><code>jmp cím</code></td><td>ugrás (PC ← cím)</td></tr>
+<tr><td><code>call cím</code></td><td>visszatérési cím a verembe, majd ugrás</td></tr>
+<tr><td><code>ret</code></td><td>visszatérési cím kivétele a veremből</td></tr>
+<tr><td><code>leave</code></td><td>veremkeret lebontása (esp ← ebp, pop ebp)</td></tr>
+<tr><td><code>int n</code> / <code>iret</code></td><td>szoftveres megszakítás / visszatérés belőle</td></tr></table>
+</div><div>
+<table class="small plain"><tr><th>Feltétel</th><th>Ugrás</th></tr>
+<tr><td>flag alapján</td><td><code>jz/jnz, jc/jnc, jo/jno, js/jns</code></td></tr>
+<tr><td>egyenlőség</td><td><code>je</code> (=), <code>jne</code> (≠)</td></tr>
+<tr><td><b>előjeles</b></td><td><code>jl, jle, jg, jge</code> (less/greater)</td></tr>
+<tr><td><b>előjel nélküli</b></td><td><code>jb, jbe, ja, jae</code> (below/above)</td></tr>
+<tr><td>ciklus (ECX)</td><td><code>loop</code>: ECX−−, ugrik ha ECX ≠ 0; <code>loope/loopne</code>: + ZF feltétel</td></tr></table>
+</div></div>
+
+<h3>Elágazás</h3>
+<p class="small">Egyirányú (<b>if</b>): a feltétel <b>negáltjára</b> ugrunk át a törzsön. Kétirányú (<b>if-else</b>): egy feltételes + egy feltétel nélküli ugrás, két címke.</p>
+<div class="two"><div>
+<pre><span class="c">; if (eax == 5) ebx = 1; else ebx = 2;</span>
+    cmp  eax, 5
+    <span class="k">jne</span>  else_ag      <span class="c">; negált feltétel</span>
+    mov  ebx, 1
+    <span class="k">jmp</span>  vege
+else_ag:
+    mov  ebx, 2
+vege:</pre>
+</div><div>
+<pre><span class="c">; switch: ugrótábla</span>
+    cmp  eax, 3
+    <span class="k">ja</span>   default
+    <span class="k">jmp</span>  [tabla + eax*4]
+tabla: dd eset0, eset1, eset2, eset3</pre>
+</div></div>
+
+<h3>Ciklusszervezés</h3>
+<div class="three"><div>
+<h4>Elöltesztelő (while)</h4>
+<pre>    <span class="k">jmp</span> felt
+mag:
+    <span class="c">; ciklusmag</span>
+felt:
+    cmp ecx, 10
+    <span class="k">jl</span>  mag</pre>
+<p class="small">Először a feltételre ugrik → a mag 0-szor is lefuthat.</p>
+</div><div>
+<h4>Hátultesztelő (do-while)</h4>
+<pre>mag:
+    <span class="c">; ciklusmag</span>
+    inc ecx
+    cmp ecx, 10
+    <span class="k">jl</span>  mag</pre>
+<p class="small">A mag legalább egyszer lefut.</p>
+</div><div>
+<h4>Számlálós (for)</h4>
+<pre>    mov ecx, 10
+mag:
+    <span class="c">; ciklusmag</span>
+    <span class="k">loop</span> mag</pre>
+<p class="small"><code>loop</code>: ECX csökkentése, ugrás, amíg ECX ≠ 0.</p>
+</div></div>
+
+<h3>Alprogramhívás</h3>
+<div class="two"><div>
+<pre>    push  dword 7      <span class="c">; 2. paraméter</span>
+    push  dword 3      <span class="c">; 1. paraméter</span>
+    <span class="k">call</span>  osszead
+    add   esp, 8       <span class="c">; paraméterek eltávolítása</span>
+    <span class="c">; eredmény: eax</span>
+
+osszead:
+    push  ebp          <span class="c">; veremkeret</span>
+    mov   ebp, esp
+    mov   eax, [ebp+8]
+    add   eax, [ebp+12]
+    pop   ebp          <span class="c">; (vagy leave)</span>
+    <span class="k">ret</span></pre>
+</div><div>
+<ul class="small">
+<li><code>call</code>: a visszatérési címet (a következő utasítás címét) a <b>verembe</b> menti, majd ugrik.</li>
+<li><code>ret</code>: kiveszi a címet a veremből és oda ugrik (<code>ret n</code>: még n bájt paramétert is eltávolít).</li>
+<li><b>Paraméterátadás</b>: regiszterekben (gyors, kevés hely) vagy a <b>veremben</b> (tetszőleges számú).</li>
+<li><b>Visszatérési érték</b>: konvenció szerint <b>EAX</b>-ben.</li>
+<li><b>Veremkeret</b> (EBP): a paraméterek [ebp+8]-tól, a lokális változók [ebp−4]-től érhetők el.</li>
+<li><b>Hívási konvenciók</b>: cdecl (a hívó takarít, C), stdcall (a hívott takarít, WinAPI); a használt regiszterek mentése (push/pop).</li>
+</ul></div></div>
