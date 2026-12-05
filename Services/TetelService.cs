@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.WebAssembly.Http;
 using ZarovizsgaWeb.Models;
 
 namespace ZarovizsgaWeb.Services;
@@ -77,7 +78,11 @@ public class TetelService(HttpClient http)
     public async Task<(string A, string B)> GetContentAsync(int num)
     {
         if (_cache.TryGetValue(num, out var c)) return c;
-        var html = await http.GetStringAsync($"tetelek/t{num:00}.html");
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"tetelek/t{num:00}.html");
+        req.SetBrowserRequestCache(BrowserRequestCache.NoCache);
+        using var resp = await http.SendAsync(req);
+        resp.EnsureSuccessStatusCode();
+        var html = await resp.Content.ReadAsStringAsync();
         var parts = html.Split("<!--B-->", 2);
         var res = (parts[0], parts.Length > 1 ? parts[1] : "");
         _cache[num] = res;

@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Components.WebAssembly.Http;
 using ZarovizsgaWeb.Models;
 
 namespace ZarovizsgaWeb.Services;
@@ -12,7 +13,12 @@ public class QuizService(HttpClient http)
     public async Task<List<Question>> GetQuestionsAsync(int tetel)
     {
         if (_cache.TryGetValue(tetel, out var cached)) return cached;
-        var list = await http.GetFromJsonAsync($"data/quiz/t{tetel:00}.json", AppJsonContext.Default.ListQuestion) ?? new();
+        // no-cache: a böngésző mindig ellenőrzi a szervernél (ETag → 304), így frissítés után azonnal az új kérdések jönnek
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"data/quiz/t{tetel:00}.json");
+        req.SetBrowserRequestCache(BrowserRequestCache.NoCache);
+        using var resp = await http.SendAsync(req);
+        resp.EnsureSuccessStatusCode();
+        var list = await resp.Content.ReadFromJsonAsync(AppJsonContext.Default.ListQuestion) ?? new();
         var counters = new Dictionary<string, int>();
         foreach (var q in list)
         {
