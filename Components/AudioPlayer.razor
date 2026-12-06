@@ -1,0 +1,85 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* Hanglejátszó párbeszédablak. A vezérlést a wwwroot/js/audio.js (zvAudio) végzi. *@
+<div class="ap-scrim" @onclick="Close">
+    <div class="ap-dialog @(Part == "B" ? "b" : "")" role="dialog" aria-modal="true" aria-label="@($"{Num}. tétel – {Part} rész – hanganyag")"
+         @ref="root" @onclick:stopPropagation="true">
+        <div class="ap-head">
+            <div class="ap-badge">@Num<small>/@Part</small></div>
+            <div class="ap-titles">
+                <div class="ap-lbl">@Num. tétel – @Part rész · hanganyag</div>
+                <div class="ap-title">@Title</div>
+            </div>
+            <button type="button" class="ap-close" @onclick="Close" aria-label="Bezárás" title="Bezárás (Esc)">✕</button>
+        </div>
+
+        <div class="ap-body">
+            <audio preload="metadata" src="@Src"></audio>
+
+            <input class="ap-range" type="range" min="0" max="1000" step="1" value="0" aria-label="Pozíció" />
+            <div class="ap-times"><span data-cur>0:00</span><span data-dur>--:--</span></div>
+
+            <div class="ap-ctrls">
+                <button type="button" class="ap-skip sm" data-act="seek" data-d="-30" title="Vissza 30 mp (Shift+←)" aria-label="Vissza 30 másodpercet">
+                    <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><path d="M3 3.5v4.5h4.5" /></svg><b>30</b>
+                </button>
+                <button type="button" class="ap-skip" data-act="seek" data-d="-10" title="Vissza 10 mp (←)" aria-label="Vissza 10 másodpercet">
+                    <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><path d="M3 3.5v4.5h4.5" /></svg><b>10</b>
+                </button>
+                <button type="button" class="ap-play" data-act="toggle" aria-label="Lejátszás" title="Lejátszás / szünet (Szóköz)">
+                    <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+                    <svg class="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1" /><rect x="13.5" y="5" width="4" height="14" rx="1" /></svg>
+                </button>
+                <button type="button" class="ap-skip" data-act="seek" data-d="10" title="Előre 10 mp (→)" aria-label="Előre 10 másodpercet">
+                    <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1" /><path d="M21 3.5v4.5h-4.5" /></svg><b>10</b>
+                </button>
+                <button type="button" class="ap-skip sm" data-act="seek" data-d="30" title="Előre 30 mp (Shift+→)" aria-label="Előre 30 másodpercet">
+                    <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1" /><path d="M21 3.5v4.5h-4.5" /></svg><b>30</b>
+                </button>
+            </div>
+
+            <div class="ap-note"></div>
+            <div class="ap-err">A hangfájl nem tölthető be (@Src).</div>
+
+            <div class="ap-foot">
+                <div class="ap-speed" role="group" aria-label="Lejátszási sebesség">
+                    @foreach (var r in Rates)
+                    {
+                        <button type="button" data-rate="@r.ToString(System.Globalization.CultureInfo.InvariantCulture)">@r.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)×</button>
+                    }
+                </div>
+                <div class="ap-keys"><kbd>Szóköz</kbd> lejátszás · <kbd>←</kbd><kbd>→</kbd> 10 mp · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 30 mp</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int Num { get; set; }
+    [Parameter, EditorRequired] public string Part { get; set; } = "A";
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private static readonly double[] Rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
+    private string Src => $"audio/{Num}{Part}.mp3";
+    private ElementReference root;
+    private DotNetObjectReference<AudioPlayer>? selfRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        selfRef = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("zvAudio.mount", root, $"{Num}{Part}", selfRef);
+    }
+
+    [JSInvokable]
+    public Task Close() => OnClose.InvokeAsync();
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await JS.InvokeVoidAsync("zvAudio.unmount"); }
+        catch (JSDisconnectedException) { }
+        selfRef?.Dispose();
+    }
+}

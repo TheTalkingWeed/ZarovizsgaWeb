@@ -33,6 +33,25 @@
 .doc .thead .lbl { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
 .doc .thead.b .lbl { color: var(--amber); }
 .doc .thead h2 { margin: 2px 0 0; font-size: 1.12rem; line-height: 1.35; color: var(--navy); }
+.doc .thead .ttl { display: flex; align-items: center; gap: 14px; }
+.doc .thead .ttl-txt { flex: 1; min-width: 0; }
+.doc .listen-btn {
+    flex: none; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    font: inherit; font-size: .84rem; font-weight: 700; color: #fff; background: var(--teal);
+    border: none; border-radius: 999px; padding: 8px 15px 8px 12px; box-shadow: 0 2px 6px rgba(15,118,110,.25);
+    transition: transform .12s, background .12s;
+}
+.doc .listen-btn:hover { background: var(--navy-2); transform: translateY(-1px); }
+.doc .listen-btn .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.doc .listen-btn .i rect { fill: currentColor; stroke: none; }
+.doc .thead.b .listen-btn { background: var(--amber); box-shadow: 0 2px 6px rgba(180,83,9,.25); }
+.doc .thead.b .listen-btn:hover { background: var(--amber-d); }
+@media (max-width: 700px) {
+    .doc .thead .ttl { flex-wrap: wrap; gap: 8px; }
+    .doc .thead .ttl-txt { flex-basis: 100%; }
+    .doc .listen-btn { padding: 6px 12px 6px 10px; }
+}
+@media print { .doc .listen-btn { display: none; } }
 
 .doc h3 { font-size: 1.18rem; color: var(--navy); margin: 1.2em 0 .4em; padding-bottom: 3px; border-bottom: 2px solid var(--line); }
 .doc h3::before { content: ""; display: inline-block; width: 8px; height: 15px; background: var(--teal); border-radius: 2px; margin-right: 9px; vertical-align: -1px; }

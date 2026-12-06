@@ -7,6 +7,14 @@ Blazor WebAssembly alkalmazás a mérnökinformatikus BSc záróvizsga 15 tétel
 ## Funkciók
 
 - **Tételek:** a 15 tétel listája kereséssel és szűréssel. Minden tételnek külön oldala van, ahol váltani lehet az A rész, a B rész és a kettő együtt között. Egy részt „átnézettnek” is jelölhetsz.
+- **Hanganyag:** minden tételrész fejlécében van egy **Meghallgatás** gomb. Ez egy lejátszó ablakot nyit, amely a következőket tudja:
+  - lejátszás és szünet;
+  - 10 vagy 30 másodperces tekerés előre és hátra;
+  - idősáv, amellyel bárhová ugorhatsz;
+  - lejátszási sebesség 0,75× és 2× között;
+  - folytatás onnan, ahol legutóbb abbahagytad.
+
+  Billentyűk a lejátszóban: `Szóköz` lejátszás/szünet, `←` / `→` 10 mp, `Shift` + `←` / `→` 30 mp, `Esc` bezárás.
 - **Kvíz:**
   - Tételenkénti vagy vegyes kvíz (mind a 15 tételből).
   - Kérheted csak az A vagy csak a B részt.
@@ -79,7 +87,7 @@ ZarovizsgaWeb/
 │   ├── Kviz.razor          # kvízválasztó (/kviz)
 │   ├── KvizFuttatas.razor  # kvíz kitöltése (/kviz/{n})
 │   └── Haladas.razor       # statisztikák (/haladas)
-├── Components/             # ProgressBar, ScoreRing, ReadToggle
+├── Components/             # ProgressBar, ScoreRing, ReadToggle, AudioPlayer
 ├── Models/Models.cs        # adatmodellek + JSON source generator
 ├── Services/
 │   ├── TetelService.cs     # tételcímek, tételtartalom betöltése
@@ -90,6 +98,8 @@ ZarovizsgaWeb/
     ├── css/app.css         # az alkalmazás stílusa
     ├── css/doc.css         # a tételtartalom stílusa
     ├── js/app.js           # billentyűkezelés a kvízhez
+    ├── js/audio.js         # a hanglejátszó vezérlése
+    ├── audio/1A–15B.mp3    # hanganyag tételrészenként
     ├── tetelek/t01–t15.html  # a tételek tartalma
     └── data/quiz/t01–t15.json # kvízkérdések
 ```
@@ -121,6 +131,12 @@ A válaszok sorrendjét az alkalmazás keveri, ezért a helyes válasz mindig a 
 Új kérdést a fájl végére érdemes tenni. A kérdések azonosítója (például `07-B-12`) a fájlbeli sorrendből jön, így a meglévő kérdések átrendezésekor vagy törlésekor a mentett statisztika rossz kérdésekhez kerülhet.
 
 Tipp: a helyes válasz ne legyen feltűnően hosszabb vagy részletesebb a rossz válaszoknál, különben a hossza alapján kitalálható.
+
+## Hanganyag
+
+A `wwwroot/audio` mappában minden tételrészhez van egy hangfájl. A fájl neve a tétel számából és a rész betűjéből áll, például `1B.mp3` az 1. tétel B része. A lejátszó ezt a nevet keresi, ezért új vagy cserélt hangfájlnak is ilyen nevet kell adni.
+
+A lejátszó megjegyzi, hol tartottál, és legközelebb onnan folytatja. A választott lejátszási sebességet is megjegyzi.
 
 ## A tételek tartalma
 
