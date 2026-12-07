@@ -1,6 +1,7 @@
 ﻿@inherits LayoutComponentBase
 @implements IDisposable
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <div class="shell @(menuOpen ? "menu-open" : "")">
     <aside class="sidebar">
@@ -23,6 +24,9 @@
                 }
             </div>
         </div>
+        <button type="button" class="theme-toggle" @onclick="ToggleTheme" aria-pressed="@(dark ? "true" : "false")">
+            <span class="ico">@(dark ? "☀" : "☾")</span>@(dark ? "Világos mód" : "Sötét mód")
+        </button>
         <div class="side-foot">Az eredményeid ebben a böngészőben tárolódnak.</div>
     </aside>
 
@@ -42,6 +46,16 @@
     private bool menuOpen;
     private void Toggle() => menuOpen = !menuOpen;
     private void Close() => menuOpen = false;
+
+    // Téma: a wwwroot/index.html zvTheme objektuma állítja és menti.
+    private bool dark;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        dark = await JS.InvokeAsync<string>("zvTheme.get") == "dark";
+        if (dark) StateHasChanged();
+    }
+    private async Task ToggleTheme() => dark = await JS.InvokeAsync<string>("zvTheme.toggle") == "dark";
 
     protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
     private void OnLocationChanged(object? s, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)

@@ -11,6 +11,25 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta name="theme-color" content="#16324f" />
+    <script>
+        // Téma (világos/sötét) a CSS betöltése előtt, hogy ne villanjon fel a rossz téma.
+        // Mentett választás híján a rendszer beállítását követi.
+        window.zvTheme = {
+            key: "zv.theme",
+            media: window.matchMedia("(prefers-color-scheme: dark)"),
+            saved() { try { return localStorage.getItem(this.key); } catch { return null; } },
+            get() { return document.documentElement.dataset.theme; },
+            apply(t) {
+                document.documentElement.dataset.theme = t;
+                const m = document.querySelector('meta[name="theme-color"]');
+                if (m) m.content = t === "dark" ? "#0f2236" : "#16324f";
+            },
+            set(t) { try { localStorage.setItem(this.key, t); } catch { } this.apply(t); return t; },
+            toggle() { return this.set(this.get() === "dark" ? "light" : "dark"); }
+        };
+        zvTheme.apply(zvTheme.saved() || (zvTheme.media.matches ? "dark" : "light"));
+        zvTheme.media.addEventListener("change", (e) => { if (!zvTheme.saved()) zvTheme.apply(e.matches ? "dark" : "light"); });
+    </script>
     <link rel="stylesheet" href="css/app.css" />
     <link rel="stylesheet" href="css/doc.css" />
     <script type="importmap"></script>

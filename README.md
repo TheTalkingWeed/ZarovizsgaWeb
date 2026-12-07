@@ -28,6 +28,7 @@ Blazor WebAssembly alkalmazás a mérnökinformatikus BSc záróvizsga 15 tétel
   - A kitöltések teljes előzménye.
 - **Billentyűzet a kvízben:** az `a`–`d` billentyű választ, az `Enter` / `→` / `Szóköz` a következő kérdésre lép.
 - **Reszponzív felület:** mobilon is használható.
+- **Sötét mód:** az oldalsávból kapcsolható; alapból a rendszer beállítását követi.
 
 Jelenleg **700 kvízkérdés** van, tételenként 46–48 (részenként kb. 23). Minden kvíz ebből a kérdésbankból választ 15-öt véletlenszerűen, így két kitöltés ritkán egyezik.
 
@@ -156,3 +157,9 @@ Az oldal a nyomtatott PDF-összefoglaló színeit használja:
 | Sötétkék | `#16324f` | fejlécek, oldalsáv |
 | Türkiz | `#0f766e` | A rész, kiemelések |
 | Borostyán | `#b45309` | B rész, gombok |
+
+### Sötét mód
+
+Az oldalsáv alján lévő **Sötét mód / Világos mód** gombbal lehet váltani. Amíg nem választasz, az oldal a rendszer (operációs rendszer, böngésző) beállítását követi; a választást a böngésző megjegyzi (`zv.theme` kulcs).
+
+A színek CSS-változókban vannak (`wwwroot/css/app.css` eleje); a sötét téma a `html[data-theme="dark"]` szabályban írja felül őket. Új stílusnál ezért `#fff` helyett `var(--surface)`, címszínként `var(--navy)` helyett `var(--heading)` kell, különben sötét módban világos folt vagy olvashatatlan szöveg marad. A tételek SVG-ábrái fix világos színekkel készültek, ezért sötét módban fehér kártyán jelennek meg.
