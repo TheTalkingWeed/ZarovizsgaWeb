@@ -29,6 +29,18 @@
         };
         zvTheme.apply(zvTheme.saved() || (zvTheme.media.matches ? "dark" : "light"));
         zvTheme.media.addEventListener("change", (e) => { if (!zvTheme.saved()) zvTheme.apply(e.matches ? "dark" : "light"); });
+
+        // Oldalsáv asztali nézetben: nyitva/zárva (html.side-closed), a választást megjegyzi.
+        // Mobilon (≤ 900px) az oldalsáv felugró menü, azt a Blazor MainLayout kezeli.
+        window.zvLayout = {
+            key: "zv.side",
+            isMobile() { return window.matchMedia("(max-width: 900px)").matches; },
+            setSide(open) {
+                document.documentElement.classList.toggle("side-closed", !open);
+                try { localStorage.setItem(this.key, open ? "open" : "closed"); } catch { }
+            }
+        };
+        try { if (localStorage.getItem(zvLayout.key) === "closed") document.documentElement.classList.add("side-closed"); } catch { }
     </script>
     <link rel="stylesheet" href="css/app.css" />
     <link rel="stylesheet" href="css/doc.css" />

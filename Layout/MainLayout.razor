@@ -5,10 +5,13 @@
 
 <div class="shell @(menuOpen ? "menu-open" : "")">
     <aside class="sidebar">
-        <a class="brand" href="" @onclick="Close">
-            <span class="brand-mark">ZV</span>
-            <span class="brand-text"><b>Záróvizsga</b><small>tételek · kvíz · haladás</small></span>
-        </a>
+        <div class="side-head">
+            <a class="brand" href="" @onclick="Close">
+                <span class="brand-mark">ZV</span>
+                <span class="brand-text"><b>Záróvizsga</b><small>tételek · kvíz · haladás</small></span>
+            </a>
+            <button type="button" class="side-close" @onclick="HideSidebar" aria-label="Oldalsáv bezárása" title="Oldalsáv bezárása">«</button>
+        </div>
         <nav class="nav">
             <NavLink class="nav-item" href="" Match="NavLinkMatch.All" @onclick="Close"><span class="ico">⌂</span>Kezdőlap</NavLink>
             <NavLink class="nav-item" href="tetelek" @onclick="Close"><span class="ico">☰</span>Tételek</NavLink>
@@ -32,7 +35,7 @@
 
     <div class="main">
         <header class="topbar">
-            <button class="burger" @onclick="Toggle" aria-label="Menü">☰</button>
+            <button type="button" class="burger" @onclick="Toggle" aria-label="Oldalsáv megnyitása" title="Oldalsáv megnyitása">☰</button>
             <span class="topbar-title">Záróvizsga</span>
         </header>
         <main class="content">
@@ -43,9 +46,22 @@
 </div>
 
 @code {
+    // Mobilon az oldalsáv felugró menü (menuOpen); asztali nézetben bezárható/kinyitható,
+    // ezt a wwwroot/index.html zvLayout objektuma kezeli és menti.
     private bool menuOpen;
-    private void Toggle() => menuOpen = !menuOpen;
     private void Close() => menuOpen = false;
+
+    private async Task Toggle()
+    {
+        if (await JS.InvokeAsync<bool>("zvLayout.isMobile")) menuOpen = !menuOpen;
+        else await JS.InvokeVoidAsync("zvLayout.setSide", true);
+    }
+
+    private async Task HideSidebar()
+    {
+        if (await JS.InvokeAsync<bool>("zvLayout.isMobile")) menuOpen = false;
+        else await JS.InvokeVoidAsync("zvLayout.setSide", false);
+    }
 
     // Téma: a wwwroot/index.html zvTheme objektuma állítja és menti.
     private bool dark;

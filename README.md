@@ -29,6 +29,7 @@ Blazor WebAssembly alkalmazás a mérnökinformatikus BSc záróvizsga 15 tétel
 - **Billentyűzet a kvízben:** az `a`–`d` billentyű választ, az `Enter` / `→` / `Szóköz` a következő kérdésre lép.
 - **Reszponzív felület:** mobilon is használható.
 - **Sötét mód:** az oldalsávból kapcsolható; alapból a rendszer beállítását követi.
+- **Bezárható oldalsáv:** asztali nézetben az oldalsáv tetején lévő `«` gomb elrejti, a felső sáv `☰` gombja újra megnyitja; az oldal megjegyzi, nyitva vagy zárva hagytad. Mobilon az oldalsáv a `☰` gombbal nyíló menü.
 
 Jelenleg **700 kvízkérdés** van, tételenként 46–48 (részenként kb. 23). Minden kvíz ebből a kérdésbankból választ 15-öt véletlenszerűen, így két kitöltés ritkán egyezik.
 
