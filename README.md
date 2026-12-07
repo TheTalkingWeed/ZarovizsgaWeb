@@ -137,7 +137,7 @@ Tipp: a helyes válasz ne legyen feltűnően hosszabb vagy részletesebb a rossz
 
 A `wwwroot/audio` mappában minden tételrészhez van egy hangfájl. A fájl neve a tétel számából és a rész betűjéből áll, például `1B.mp3` az 1. tétel B része. A lejátszó ezt a nevet keresi, ezért új vagy cserélt hangfájlnak is ilyen nevet kell adni.
 
-A lejátszó megjegyzi, hol tartottál, és legközelebb onnan folytatja. A választott lejátszási sebességet is megjegyzi.
+A lejátszó megjegyzi, hol tartottál, és legközelebb onnan folytatja. A választott lejátszási sebességet is megjegyzi. A hanganyag végén automatikusan elölről indul.
 
 A lejátszó **BrainRot Mód** kapcsolója bekapcsolva egy némított, végtelenítve ismétlődő videót mutat 9:16-os arányban, közvetlenül a lejátszósáv fölött. A videó egérrel vagy ujjal elhúzható, telefonon és tableten két ujjal nagyítható és kicsinyíthető; dupla kattintásra vagy koppintásra visszaáll az eredeti helyére és méretére. A helyet és a méretet a lejátszó megjegyzi. Fekvő videónál a kép középső sávja látszik.
 

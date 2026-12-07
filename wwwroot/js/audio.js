@@ -61,7 +61,14 @@ window.zvAudio = {
             }
             render();
         };
-        const onEnded = () => { try { localStorage.removeItem(posKey); } catch { } render(); };
+        // a hanganyag végén automatikusan elölről indul
+        const onEnded = () => {
+            try { localStorage.removeItem(posKey); } catch { }
+            note.textContent = "";
+            a.currentTime = 0;
+            a.play().catch(() => {});
+            render();
+        };
         const onError = () => root.classList.add("error");
         const onTime = () => { render(); save(false); };
 
