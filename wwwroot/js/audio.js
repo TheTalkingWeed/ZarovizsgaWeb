@@ -152,62 +152,119 @@ window.zvAudio = {
         return !!on;
     },
 
-    // A BrainRot videó doboza húzható: az alaphelyzethez (a sáv fölött jobbra) képest eltolva,
-    // a képernyőn belül tartva. Az eltolást megjegyzi; dupla kattintás visszateszi a helyére.
+    // A BrainRot videó doboza húzható (egy ujj / egér) és két ujjal nagyítható-kicsinyíthető.
+    // Az eltolás az alaphelyzethez (a sáv fölött jobbra) képest értendő, a doboz a képernyőn belül marad.
+    // A helyet és a méretet megjegyzi; dupla kattintás/koppintás mindkettőt visszaállítja.
     drag: null,
     draggable(el) {
         this.undrag();
         if (!el) return;
-        const posKey = "zv.audio.brainrot.pos";
-        let x = 0, y = 0, start = null;
-        try { ({ x = 0, y = 0 } = JSON.parse(localStorage.getItem(posKey)) || {}); } catch { }
+        const posKey = "zv.audio.brainrot.pos", MIN_H = 140, m = 6;
+        let x = 0, y = 0, h = null;          // h: px-ben, null = a CSS alapmérete
+        try { ({ x = 0, y = 0, h = null } = JSON.parse(localStorage.getItem(posKey)) || {}); } catch { }
 
+        const pts = new Map();               // aktív ujjak / egér: pointerId → {x, y}
+        let drag = null, pinch = null, tap = null, lastTap = 0;
+
+        const maxH = () => Math.max(MIN_H, window.innerHeight - 2 * m);
         const clamp = () => {
             // az eltolás nélküli (alap) helyzethez mérve maradjon a doboz a látható területen
-            const r = el.getBoundingClientRect(), m = 6;
+            const r = el.getBoundingClientRect();
             const bl = r.left - x, bt = r.top - y;
             x = Math.min(Math.max(x, m - bl), window.innerWidth - m - r.width - bl);
             y = Math.min(Math.max(y, m - bt), window.innerHeight - m - r.height - bt);
         };
-        const apply = () => { el.style.transform = `translate(${x}px, ${y}px)`; };
-        const save = () => { try { localStorage.setItem(posKey, JSON.stringify({ x, y })); } catch { } };
+        const apply = () => {
+            el.style.height = h ? h + "px" : "";
+            el.style.transform = `translate(${x}px, ${y}px)`;
+        };
+        const update = () => { apply(); clamp(); apply(); };
+        const save = () => { try { localStorage.setItem(posKey, JSON.stringify({ x, y, h })); } catch { } };
+
+        const two = () => { const [a, b] = [...pts.values()]; return [a, b]; };
+        const startDrag = () => {
+            const [p] = pts.values();
+            drag = { px: p.x, py: p.y, x, y };
+            pinch = null;
+        };
+        const startPinch = () => {
+            const [a, b] = two(), r = el.getBoundingClientRect();
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+            pinch = {
+                d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+                h: r.height, w: r.width,
+                u: (mx - r.left) / r.width, v: (my - r.top) / r.height,   // az ujjak közepe a dobozban
+                baseR: r.right - x, baseB: r.bottom - y                     // alaphelyzet jobb alsó sarka
+            };
+            drag = null;
+        };
 
         const onDown = (e) => {
-            if (e.button !== 0) return;
+            if (e.pointerType === "mouse" && e.button !== 0) return;
             e.preventDefault();
-            start = { px: e.clientX, py: e.clientY, x, y };
-            el.setPointerCapture(e.pointerId);
+            pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            try { el.setPointerCapture(e.pointerId); } catch { }
             el.classList.add("dragging");
+            if (pts.size === 1) { startDrag(); tap = { t: e.timeStamp, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse" }; }
+            else { tap = null; if (pts.size === 2) startPinch(); }
+        };
+        // a második ujj a dobozon kívül is érhet (kis dobozra nehéz két ujjat tenni)
+        const onWinDown = (e) => {
+            if (e.pointerType !== "touch" || pts.size !== 1 || el.contains(e.target)) return;
+            onDown(e);
         };
         const onMove = (e) => {
-            if (!start) return;
-            x = start.x + e.clientX - start.px;
-            y = start.y + e.clientY - start.py;
-            apply(); clamp(); apply();
+            if (!pts.has(e.pointerId)) return;
+            pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pinch && pts.size >= 2) {
+                const [a, b] = two();
+                const s = Math.hypot(a.x - b.x, a.y - b.y) / pinch.d;
+                h = Math.round(Math.min(Math.max(pinch.h * s, MIN_H), maxH()));
+                const k = h / pinch.h, w = pinch.w * k;
+                const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+                // a doboz az ujjak közepe körül nő/zsugorodik, és követi a két ujj mozgását
+                x = mx - pinch.u * w + w - pinch.baseR;
+                y = my - pinch.v * h + h - pinch.baseB;
+                update();
+            } else if (drag) {
+                x = drag.x + e.clientX - drag.px;
+                y = drag.y + e.clientY - drag.py;
+                update();
+            }
         };
-        const onUp = () => {
-            if (!start) return;
-            start = null;
-            el.classList.remove("dragging");
-            save();
+        const onUp = (e) => {
+            if (!pts.delete(e.pointerId)) return;
+            if (pts.size === 1) startDrag();          // csippentés után egy ujjal tovább húzható
+            else if (pts.size === 0) {
+                drag = pinch = null;
+                el.classList.remove("dragging");
+                // érintéses dupla koppintás (a dblclick érintésnél nem megbízható)
+                if (tap && tap.touch && e.timeStamp - tap.t < 300 &&
+                    Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10) {
+                    if (e.timeStamp - lastTap < 350) { lastTap = 0; onDbl(); return; }
+                    lastTap = e.timeStamp;
+                }
+                save();
+            }
         };
-        const onDbl = () => { x = 0; y = 0; apply(); save(); };
-        const onResize = () => { clamp(); apply(); };
+        const onDbl = () => { x = 0; y = 0; h = null; update(); save(); };        const onResize = () => { if (h) h = Math.min(h, maxH()); update(); };
 
         el.addEventListener("pointerdown", onDown);
-        el.addEventListener("pointermove", onMove);
-        el.addEventListener("pointerup", onUp);
-        el.addEventListener("pointercancel", onUp);
+        window.addEventListener("pointerdown", onWinDown);
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
         el.addEventListener("dblclick", onDbl);
         window.addEventListener("resize", onResize);
-        apply(); clamp(); apply();
+        onResize();
 
         this.drag = {
             off: () => {
                 el.removeEventListener("pointerdown", onDown);
-                el.removeEventListener("pointermove", onMove);
-                el.removeEventListener("pointerup", onUp);
-                el.removeEventListener("pointercancel", onUp);
+                window.removeEventListener("pointerdown", onWinDown);
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+                window.removeEventListener("pointercancel", onUp);
                 el.removeEventListener("dblclick", onDbl);
                 window.removeEventListener("resize", onResize);
             }

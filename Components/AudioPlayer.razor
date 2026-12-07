@@ -8,8 +8,9 @@
     @if (brainRot)
     {
         @* Csak a kép: nincs vezérlő, nincs idősáv; némítva, végtelenítve, 9:16-os (TikTok) arányban.
-           Alapból a sáv fölött jobbra ül, egérrel/ujjal elhúzható, dupla kattintásra visszaugrik. *@
-        <div class="br-video" @ref="videoBox" title="Húzd arrébb · dupla kattintás: vissza a helyére">
+           Alapból a sáv fölött jobbra ül, egérrel/ujjal elhúzható, két ujjal nagyítható,
+           dupla kattintásra/koppintásra visszaáll. *@
+        <div class="br-video" @ref="videoBox" title="Húzd arrébb · két ujjal nagyítható · dupla kattintás: vissza a helyére">
             <video muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
             <div class="br-load">Videó betöltése…</div>
         </div>

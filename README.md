@@ -139,7 +139,7 @@ A `wwwroot/audio` mappában minden tételrészhez van egy hangfájl. A fájl nev
 
 A lejátszó megjegyzi, hol tartottál, és legközelebb onnan folytatja. A választott lejátszási sebességet is megjegyzi.
 
-A lejátszó **BrainRot Mód** kapcsolója bekapcsolva egy némított, végtelenítve ismétlődő videót mutat 9:16-os arányban, közvetlenül a lejátszósáv fölött. A videó egérrel vagy ujjal elhúzható, dupla kattintásra visszaugrik a helyére; az elhúzott helyet a lejátszó megjegyzi. Fekvő videónál a kép középső sávja látszik.
+A lejátszó **BrainRot Mód** kapcsolója bekapcsolva egy némított, végtelenítve ismétlődő videót mutat 9:16-os arányban, közvetlenül a lejátszósáv fölött. A videó egérrel vagy ujjal elhúzható, telefonon és tableten két ujjal nagyítható és kicsinyíthető; dupla kattintásra vagy koppintásra visszaáll az eredeti helyére és méretére. A helyet és a méretet a lejátszó megjegyzi. Fekvő videónál a kép középső sávja látszik.
 
 A videó a `wwwroot/visual` mappában 100 MB alatti részekre vágva van (`brainrot.part1.bin`, `part2`, …), hogy a fájlok beférjenek például a GitHub 100 MB-os fájlméret-korlátjába. A részek az eredeti MP4 bájtra pontos darabjai; a böngésző sorban letölti és összefűzi őket, és csak a teljes letöltés után indul a videó (a betöltés százaléka közben látszik). Új videónál a fájlt ugyanígy kell darabolni, és a részek listáját a `Components/AudioPlayer.razor` `VideoParts` tömbjébe kell írni.
 
