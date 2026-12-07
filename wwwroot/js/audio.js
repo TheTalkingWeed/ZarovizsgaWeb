@@ -87,6 +87,11 @@ window.zvAudio = {
         };
         const onKey = (e) => {
             if (e.ctrlKey || e.altKey || e.metaKey) return;
+            // A lejátszó nem modális: az oldal saját mezőit és gombjait ne zavarjuk.
+            const t = e.target;
+            if (t && t !== range && t.closest &&
+                (t.closest("input, select, textarea, [contenteditable='true']") ||
+                 (t.closest("button, a[href]") && !root.contains(t)))) return;
             if (e.key === "Escape") { e.preventDefault(); dotnetRef.invokeMethodAsync("Close"); return; }
             if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); return; }
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -110,9 +115,7 @@ window.zvAudio = {
         try { r = parseFloat(localStorage.getItem(rateKey)) || 1; } catch { }
         setRate(r);
 
-        const prevOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        play.focus();
+        play.focus({ preventScroll: true });
         a.play().catch(() => {});   // a megnyitó kattintás után általában engedélyezett
         render();
 
@@ -129,7 +132,6 @@ window.zvAudio = {
                 range.removeEventListener("input", onInput);
                 range.removeEventListener("change", onChange);
                 document.removeEventListener("keydown", onKey);
-                document.body.style.overflow = prevOverflow;
                 a.removeAttribute("src"); a.load();
             }
         };
