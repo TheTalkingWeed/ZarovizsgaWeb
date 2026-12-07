@@ -139,18 +139,126 @@ window.zvAudio = {
 
     unmount() {
         if (this.cur) { this.cur.off(); this.cur = null; }
-        document.body.classList.remove("brainrot");
+        this.undrag();
     },
 
     // BrainRot mód: null → a mentett beállítás visszaolvasása; true/false → beállítás és mentés.
-    // A body osztálya helyet hagy a tartalom jobb oldalán a videónak.
     brainRot(on) {
         const key = "zv.audio.brainrot";
         try {
             if (on === null || on === undefined) on = localStorage.getItem(key) === "1";
             else localStorage.setItem(key, on ? "1" : "0");
         } catch { on = !!on; }
-        document.body.classList.toggle("brainrot", on);
-        return on;
+        return !!on;
+    },
+
+    // A BrainRot videó doboza húzható: az alaphelyzethez (a sáv fölött jobbra) képest eltolva,
+    // a képernyőn belül tartva. Az eltolást megjegyzi; dupla kattintás visszateszi a helyére.
+    drag: null,
+    draggable(el) {
+        this.undrag();
+        if (!el) return;
+        const posKey = "zv.audio.brainrot.pos";
+        let x = 0, y = 0, start = null;
+        try { ({ x = 0, y = 0 } = JSON.parse(localStorage.getItem(posKey)) || {}); } catch { }
+
+        const clamp = () => {
+            // az eltolás nélküli (alap) helyzethez mérve maradjon a doboz a látható területen
+            const r = el.getBoundingClientRect(), m = 6;
+            const bl = r.left - x, bt = r.top - y;
+            x = Math.min(Math.max(x, m - bl), window.innerWidth - m - r.width - bl);
+            y = Math.min(Math.max(y, m - bt), window.innerHeight - m - r.height - bt);
+        };
+        const apply = () => { el.style.transform = `translate(${x}px, ${y}px)`; };
+        const save = () => { try { localStorage.setItem(posKey, JSON.stringify({ x, y })); } catch { } };
+
+        const onDown = (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            start = { px: e.clientX, py: e.clientY, x, y };
+            el.setPointerCapture(e.pointerId);
+            el.classList.add("dragging");
+        };
+        const onMove = (e) => {
+            if (!start) return;
+            x = start.x + e.clientX - start.px;
+            y = start.y + e.clientY - start.py;
+            apply(); clamp(); apply();
+        };
+        const onUp = () => {
+            if (!start) return;
+            start = null;
+            el.classList.remove("dragging");
+            save();
+        };
+        const onDbl = () => { x = 0; y = 0; apply(); save(); };
+        const onResize = () => { clamp(); apply(); };
+
+        el.addEventListener("pointerdown", onDown);
+        el.addEventListener("pointermove", onMove);
+        el.addEventListener("pointerup", onUp);
+        el.addEventListener("pointercancel", onUp);
+        el.addEventListener("dblclick", onDbl);
+        window.addEventListener("resize", onResize);
+        apply(); clamp(); apply();
+
+        this.drag = {
+            off: () => {
+                el.removeEventListener("pointerdown", onDown);
+                el.removeEventListener("pointermove", onMove);
+                el.removeEventListener("pointerup", onUp);
+                el.removeEventListener("pointercancel", onUp);
+                el.removeEventListener("dblclick", onDbl);
+                window.removeEventListener("resize", onResize);
+            }
+        };
+    },
+    undrag() {
+        if (this.drag) { this.drag.off(); this.drag = null; }
+    },
+
+    // BrainRot videó: a 100 MB alatti részeket sorban letölti, összefűzi egy Blobbá, és azt
+    // játssza le. Egy oldalbetöltésen belül csak egyszer tölt le; a többi megnyitás ezt használja.
+    video: null,   // { promise, pct }
+    loadVideo(box, parts) {
+        const label = box.querySelector(".br-load"), vid = box.querySelector("video");
+        const show = (t) => { if (box.isConnected && label) label.textContent = t; };
+
+        if (!this.video) {
+            const st = this.video = { pct: 0, box };
+            st.promise = (async () => {
+                const blobs = [];
+                for (let i = 0; i < parts.length; i++) {
+                    const res = await fetch(parts[i]);
+                    if (!res.ok) throw new Error(parts[i] + ": " + res.status);
+                    const size = +res.headers.get("Content-Length") || 0;
+                    const reader = res.body.getReader(), chunks = [];
+                    let got = 0;
+                    for (;;) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        chunks.push(value); got += value.length;
+                        st.pct = Math.floor(((i + (size ? got / size : 0)) / parts.length) * 100);
+                        if (st.box.isConnected) {
+                            const l = st.box.querySelector(".br-load");
+                            if (l) l.textContent = `Videó betöltése… ${st.pct}%`;
+                        }
+                    }
+                    blobs.push(new Blob(chunks));
+                }
+                return URL.createObjectURL(new Blob(blobs, { type: "video/mp4" }));
+            })();
+            st.promise.catch(() => { if (this.video === st) this.video = null; });
+        }
+
+        const st = this.video;
+        st.box = box;
+        show(`Videó betöltése… ${st.pct}%`);
+        st.promise.then((url) => {
+            if (!box.isConnected) return;
+            vid.src = url;
+            vid.play().catch(() => { });
+            box.classList.add("ready");
+        }, () => show("A videó nem tölthető be."));
     }
 };

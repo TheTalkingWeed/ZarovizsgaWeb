@@ -100,6 +100,7 @@ ZarovizsgaWeb/
     ├── js/app.js           # billentyűkezelés a kvízhez
     ├── js/audio.js         # a hanglejátszó vezérlése
     ├── audio/1A–15B.mp3    # hanganyag tételrészenként
+    ├── visual/brainrot.part*.bin  # a BrainRot mód videója 100 MB alatti részekben
     ├── tetelek/t01–t15.html  # a tételek tartalma
     └── data/quiz/t01–t15.json # kvízkérdések
 ```
@@ -138,7 +139,9 @@ A `wwwroot/audio` mappában minden tételrészhez van egy hangfájl. A fájl nev
 
 A lejátszó megjegyzi, hol tartottál, és legközelebb onnan folytatja. A választott lejátszási sebességet is megjegyzi.
 
-A lejátszó **BrainRot Mód** kapcsolója bekapcsolva egy némított, végtelenítve ismétlődő videót mutat 9:16-os arányban. A videó YouTube-ról jön beágyazva (internetkapcsolat kell hozzá); a cseréjéhez a `Components/AudioPlayer.razor` `VideoId` értékét kell átírni a YouTube-link `v=` utáni részére. Fekvő videónál a kép középső sávja látszik.
+A lejátszó **BrainRot Mód** kapcsolója bekapcsolva egy némított, végtelenítve ismétlődő videót mutat 9:16-os arányban, közvetlenül a lejátszósáv fölött. A videó egérrel vagy ujjal elhúzható, dupla kattintásra visszaugrik a helyére; az elhúzott helyet a lejátszó megjegyzi. Fekvő videónál a kép középső sávja látszik.
+
+A videó a `wwwroot/visual` mappában 100 MB alatti részekre vágva van (`brainrot.part1.bin`, `part2`, …), hogy a fájlok beférjenek például a GitHub 100 MB-os fájlméret-korlátjába. A részek az eredeti MP4 bájtra pontos darabjai; a böngésző sorban letölti és összefűzi őket, és csak a teljes letöltés után indul a videó (a betöltés százaléka közben látszik). Új videónál a fájlt ugyanígy kell darabolni, és a részek listáját a `Components/AudioPlayer.razor` `VideoParts` tömbjébe kell írni.
 
 ## A tételek tartalma
 

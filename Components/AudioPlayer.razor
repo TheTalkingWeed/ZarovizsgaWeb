@@ -2,70 +2,73 @@
 @inject IJSRuntime JS
 
 @* Hanglejátszó sáv a képernyő alján (sticky), így olvasás közben is látszik a tétel.
-   A vezérlést a wwwroot/js/audio.js (zvAudio) végzi. *@
-<div class="ap-bar @(Part == "B" ? "b" : "")" role="region" aria-label="@($"{Num}. tétel – {Part} rész – hanganyag")" @ref="root">
-    <audio preload="metadata" src="@Src"></audio>
-    <div class="ap-badge">@Num<small>/@Part</small></div>
-
-    <div class="ap-main">
-        <div class="ap-titles">
-            <span class="ap-lbl">@Num/@Part · hanganyag</span>
-            <span class="ap-title" title="@Title">@Title</span>
+   A vezérlést a wwwroot/js/audio.js (zvAudio) végzi.
+   Az .ap-dock tartja együtt a sávot és fölötte a BrainRot videót. *@
+<div class="ap-dock">
+    @if (brainRot)
+    {
+        @* Csak a kép: nincs vezérlő, nincs idősáv; némítva, végtelenítve, 9:16-os (TikTok) arányban.
+           Alapból a sáv fölött jobbra ül, egérrel/ujjal elhúzható, dupla kattintásra visszaugrik. *@
+        <div class="br-video" @ref="videoBox" title="Húzd arrébb · dupla kattintás: vissza a helyére">
+            <video muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+            <div class="br-load">Videó betöltése…</div>
         </div>
-        <div class="ap-track">
-            <span class="ap-time" data-cur>0:00</span>
-            <input class="ap-range" type="range" min="0" max="1000" step="1" value="0" aria-label="Pozíció" />
-            <span class="ap-time" data-dur>--:--</span>
+    }
+
+    <div class="ap-bar @(Part == "B" ? "b" : "")" role="region" aria-label="@($"{Num}. tétel – {Part} rész – hanganyag")" @ref="root">
+        <audio preload="metadata" src="@Src"></audio>
+        <div class="ap-badge">@Num<small>/@Part</small></div>
+
+        <div class="ap-main">
+            <div class="ap-titles">
+                <span class="ap-lbl">@Num/@Part · hanganyag</span>
+                <span class="ap-title" title="@Title">@Title</span>
+            </div>
+            <div class="ap-track">
+                <span class="ap-time" data-cur>0:00</span>
+                <input class="ap-range" type="range" min="0" max="1000" step="1" value="0" aria-label="Pozíció" />
+                <span class="ap-time" data-dur>--:--</span>
+            </div>
+            <div class="ap-note"></div>
+            <div class="ap-err">A hangfájl nem tölthető be (@Src).</div>
         </div>
-        <div class="ap-note"></div>
-        <div class="ap-err">A hangfájl nem tölthető be (@Src).</div>
-    </div>
 
-    <div class="ap-ctrls">
-        <button type="button" class="ap-skip sm" data-act="seek" data-d="-30" title="Vissza 30 mp (Shift+←)" aria-label="Vissza 30 másodpercet">
-            <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><path d="M3 3.5v4.5h4.5" /></svg><b>30</b>
-        </button>
-        <button type="button" class="ap-skip" data-act="seek" data-d="-10" title="Vissza 10 mp (←)" aria-label="Vissza 10 másodpercet">
-            <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><path d="M3 3.5v4.5h4.5" /></svg><b>10</b>
-        </button>
-        <button type="button" class="ap-play" data-act="toggle" aria-label="Lejátszás" title="Lejátszás / szünet (Szóköz)">
-            <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg>
-            <svg class="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1" /><rect x="13.5" y="5" width="4" height="14" rx="1" /></svg>
-        </button>
-        <button type="button" class="ap-skip" data-act="seek" data-d="10" title="Előre 10 mp (→)" aria-label="Előre 10 másodpercet">
-            <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1" /><path d="M21 3.5v4.5h-4.5" /></svg><b>10</b>
-        </button>
-        <button type="button" class="ap-skip sm" data-act="seek" data-d="30" title="Előre 30 mp (Shift+→)" aria-label="Előre 30 másodpercet">
-            <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1" /><path d="M21 3.5v4.5h-4.5" /></svg><b>30</b>
-        </button>
-    </div>
-
-    <div class="ap-extra">
-        <div class="ap-speed" role="group" aria-label="Lejátszási sebesség">
-            @foreach (var r in Rates)
-            {
-                <button type="button" data-rate="@r.ToString(System.Globalization.CultureInfo.InvariantCulture)">@r.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)×</button>
-            }
+        <div class="ap-ctrls">
+            <button type="button" class="ap-skip sm" data-act="seek" data-d="-30" title="Vissza 30 mp (Shift+←)" aria-label="Vissza 30 másodpercet">
+                <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><path d="M3 3.5v4.5h4.5" /></svg><b>30</b>
+            </button>
+            <button type="button" class="ap-skip" data-act="seek" data-d="-10" title="Vissza 10 mp (←)" aria-label="Vissza 10 másodpercet">
+                <svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><path d="M3 3.5v4.5h4.5" /></svg><b>10</b>
+            </button>
+            <button type="button" class="ap-play" data-act="toggle" aria-label="Lejátszás" title="Lejátszás / szünet (Szóköz)">
+                <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+                <svg class="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1" /><rect x="13.5" y="5" width="4" height="14" rx="1" /></svg>
+            </button>
+            <button type="button" class="ap-skip" data-act="seek" data-d="10" title="Előre 10 mp (→)" aria-label="Előre 10 másodpercet">
+                <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1" /><path d="M21 3.5v4.5h-4.5" /></svg><b>10</b>
+            </button>
+            <button type="button" class="ap-skip sm" data-act="seek" data-d="30" title="Előre 30 mp (Shift+→)" aria-label="Előre 30 másodpercet">
+                <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1" /><path d="M21 3.5v4.5h-4.5" /></svg><b>30</b>
+            </button>
         </div>
-        <label class="ap-switch" title="Videó a hanganyag mellé">
-            <input type="checkbox" role="switch" checked="@brainRot" @onchange="ToggleBrainRot" />
-            <span class="ap-switch-track" aria-hidden="true"></span>
-            <span>BrainRot Mód</span>
-        </label>
-    </div>
 
-    <button type="button" class="ap-close" @onclick="Close" aria-label="Lejátszó bezárása" title="Bezárás (Esc)">✕</button>
+        <div class="ap-extra">
+            <div class="ap-speed" role="group" aria-label="Lejátszási sebesség">
+                @foreach (var r in Rates)
+                {
+                    <button type="button" data-rate="@r.ToString(System.Globalization.CultureInfo.InvariantCulture)">@r.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)×</button>
+                }
+            </div>
+            <label class="ap-switch" title="Videó a hanganyag mellé">
+                <input type="checkbox" role="switch" checked="@brainRot" @onchange="ToggleBrainRot" />
+                <span class="ap-switch-track" aria-hidden="true"></span>
+                <span>BrainRot Mód</span>
+            </label>
+        </div>
+
+        <button type="button" class="ap-close" @onclick="Close" aria-label="Lejátszó bezárása" title="Bezárás (Esc)">✕</button>
+    </div>
 </div>
-
-@if (brainRot)
-{
-    @* Csak a kép: nincs vezérlő, nincs idősáv; némítva, végtelenítve, 9:16-os (TikTok) arányban.
-       A fekvő (16:9) YouTube-videóból a középső sáv látszik. *@
-    <div class="br-video" aria-hidden="true">
-        <iframe src="@VideoEmbed" title="BrainRot videó" tabindex="-1" frameborder="0"
-                allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    </div>
-}
 
 @code {
     [Parameter, EditorRequired] public int Num { get; set; }
@@ -75,24 +78,36 @@
 
     private static readonly double[] Rates = [0.75, 1, 1.25, 1.5, 1.75, 2];
     private string Src => $"audio/{Num}{Part}.mp3";
-    private ElementReference root;
+    private ElementReference root, videoBox;
     private DotNetObjectReference<AudioPlayer>? selfRef;
 
-    // BrainRot videó: YouTube-azonosító (youtube.com/watch?v=<ez>).
-    private const string VideoId = "u7kdVe8q5zs";
-    // loop=1 csak playlist=<azonosító> mellett ismétel; controls=0: nincs vezérlő és idősáv.
-    private const string VideoEmbed = "https://www.youtube-nocookie.com/embed/" + VideoId +
-        "?autoplay=1&mute=1&loop=1&playlist=" + VideoId +
-        "&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&playsinline=1&rel=0";
-    private bool brainRot;
+    // BrainRot videó a wwwroot/visual mappából, 100 MB alatti részekre vágva (a fájlok bájtra
+    // pontos darabjai). A böngésző letölti és sorrendben összefűzi őket, majd úgy játssza le.
+    private static readonly string[] VideoParts =
+        ["visual/brainrot.part1.bin", "visual/brainrot.part2.bin", "visual/brainrot.part3.bin"];
+    private bool brainRot, dragBound;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
-        selfRef = DotNetObjectReference.Create(this);
-        await JS.InvokeVoidAsync("zvAudio.mount", root, $"{Num}{Part}", selfRef);
-        brainRot = await JS.InvokeAsync<bool>("zvAudio.brainRot", (bool?)null);
-        if (brainRot) StateHasChanged();
+        if (firstRender)
+        {
+            selfRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("zvAudio.mount", root, $"{Num}{Part}", selfRef);
+            brainRot = await JS.InvokeAsync<bool>("zvAudio.brainRot", (bool?)null);
+            if (brainRot) { StateHasChanged(); return; }
+        }
+        // A videó doboza csak bekapcsolt módban létezik: ekkor kapja meg a húzhatóságot.
+        if (brainRot && !dragBound)
+        {
+            dragBound = true;
+            await JS.InvokeVoidAsync("zvAudio.draggable", videoBox);
+            await JS.InvokeVoidAsync("zvAudio.loadVideo", videoBox, VideoParts);
+        }
+        else if (!brainRot && dragBound)
+        {
+            dragBound = false;
+            await JS.InvokeVoidAsync("zvAudio.undrag");
+        }
     }
 
     private async Task ToggleBrainRot(ChangeEventArgs e)
