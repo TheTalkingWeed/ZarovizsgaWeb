@@ -40,15 +40,32 @@
         </button>
     </div>
 
-    <div class="ap-speed" role="group" aria-label="Lejátszási sebesség">
-        @foreach (var r in Rates)
-        {
-            <button type="button" data-rate="@r.ToString(System.Globalization.CultureInfo.InvariantCulture)">@r.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)×</button>
-        }
+    <div class="ap-extra">
+        <div class="ap-speed" role="group" aria-label="Lejátszási sebesség">
+            @foreach (var r in Rates)
+            {
+                <button type="button" data-rate="@r.ToString(System.Globalization.CultureInfo.InvariantCulture)">@r.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)×</button>
+            }
+        </div>
+        <label class="ap-switch" title="Videó a hanganyag mellé">
+            <input type="checkbox" role="switch" checked="@brainRot" @onchange="ToggleBrainRot" />
+            <span class="ap-switch-track" aria-hidden="true"></span>
+            <span>BrainRot Mód</span>
+        </label>
     </div>
 
     <button type="button" class="ap-close" @onclick="Close" aria-label="Lejátszó bezárása" title="Bezárás (Esc)">✕</button>
 </div>
+
+@if (brainRot)
+{
+    @* Csak a kép: nincs vezérlő, nincs idősáv; némítva, végtelenítve, 9:16-os (TikTok) arányban.
+       A fekvő (16:9) YouTube-videóból a középső sáv látszik. *@
+    <div class="br-video" aria-hidden="true">
+        <iframe src="@VideoEmbed" title="BrainRot videó" tabindex="-1" frameborder="0"
+                allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+}
 
 @code {
     [Parameter, EditorRequired] public int Num { get; set; }
@@ -61,11 +78,27 @@
     private ElementReference root;
     private DotNetObjectReference<AudioPlayer>? selfRef;
 
+    // BrainRot videó: YouTube-azonosító (youtube.com/watch?v=<ez>).
+    private const string VideoId = "u7kdVe8q5zs";
+    // loop=1 csak playlist=<azonosító> mellett ismétel; controls=0: nincs vezérlő és idősáv.
+    private const string VideoEmbed = "https://www.youtube-nocookie.com/embed/" + VideoId +
+        "?autoplay=1&mute=1&loop=1&playlist=" + VideoId +
+        "&controls=0&disablekb=1&fs=0&iv_load_policy=3&modestbranding=1&playsinline=1&rel=0";
+    private bool brainRot;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
         selfRef = DotNetObjectReference.Create(this);
         await JS.InvokeVoidAsync("zvAudio.mount", root, $"{Num}{Part}", selfRef);
+        brainRot = await JS.InvokeAsync<bool>("zvAudio.brainRot", (bool?)null);
+        if (brainRot) StateHasChanged();
+    }
+
+    private async Task ToggleBrainRot(ChangeEventArgs e)
+    {
+        brainRot = e.Value is true;
+        await JS.InvokeAsync<bool>("zvAudio.brainRot", brainRot);
     }
 
     [JSInvokable]

@@ -139,5 +139,18 @@ window.zvAudio = {
 
     unmount() {
         if (this.cur) { this.cur.off(); this.cur = null; }
+        document.body.classList.remove("brainrot");
+    },
+
+    // BrainRot mód: null → a mentett beállítás visszaolvasása; true/false → beállítás és mentés.
+    // A body osztálya helyet hagy a tartalom jobb oldalán a videónak.
+    brainRot(on) {
+        const key = "zv.audio.brainrot";
+        try {
+            if (on === null || on === undefined) on = localStorage.getItem(key) === "1";
+            else localStorage.setItem(key, on ? "1" : "0");
+        } catch { on = !!on; }
+        document.body.classList.toggle("brainrot", on);
+        return on;
     }
 };

@@ -138,6 +138,8 @@ A `wwwroot/audio` mappában minden tételrészhez van egy hangfájl. A fájl nev
 
 A lejátszó megjegyzi, hol tartottál, és legközelebb onnan folytatja. A választott lejátszási sebességet is megjegyzi.
 
+A lejátszó **BrainRot Mód** kapcsolója bekapcsolva egy némított, végtelenítve ismétlődő videót mutat 9:16-os arányban. A videó YouTube-ról jön beágyazva (internetkapcsolat kell hozzá); a cseréjéhez a `Components/AudioPlayer.razor` `VideoId` értékét kell átírni a YouTube-link `v=` utáni részére. Fekvő videónál a kép középső sávja látszik.
+
 ## A tételek tartalma
 
 A `wwwroot/tetelek/tNN.html` fájlok HTML-részletek. Az A és a B részt egy `<!--B-->` megjegyzés választja el. A formázásuk a `css/doc.css`-ből jön.

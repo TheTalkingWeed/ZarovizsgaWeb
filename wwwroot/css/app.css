@@ -416,10 +416,42 @@ button { font-family: inherit; }
 .ap-bar.playing .ap-play .i-pause { display: block; }
 .ap-ctrls button:focus-visible { outline: 3px solid var(--acc-b); outline-offset: 2px; }
 
-.ap-speed { grid-area: speed; display: inline-flex; background: var(--zebra); border-radius: 999px; padding: 3px; }
+.ap-extra { grid-area: speed; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; padding: 6px 0; }
+.ap-speed { display: inline-flex; background: var(--zebra); border-radius: 999px; padding: 3px; }
 .ap-speed button { border: none; background: none; font: inherit; font-size: .74rem; font-weight: 700; color: var(--muted); padding: 3px 7px; border-radius: 999px; cursor: pointer; }
 .ap-speed button:hover { color: var(--navy); }
 .ap-speed button.on { background: var(--acc); color: #fff; }
+
+/* BrainRot Mód kapcsoló */
+.ap-switch { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; font-size: .74rem; font-weight: 700; color: var(--muted); }
+.ap-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ap-switch-track { position: relative; flex: none; width: 30px; height: 17px; border-radius: 99px; background: #cfd8e1; transition: background .15s; }
+.ap-switch-track::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s;
+}
+.ap-switch input:checked + .ap-switch-track { background: var(--violet); }
+.ap-switch input:checked + .ap-switch-track::after { transform: translateX(13px); }
+.ap-switch input:checked ~ span:last-child { color: var(--violet); }
+.ap-switch input:focus-visible + .ap-switch-track { outline: 2px solid var(--acc-b); outline-offset: 2px; }
+
+/* BrainRot videó: 9:16 (TikTok) arány, vezérlők nélkül, jobb oldalt lebegve */
+.br-video {
+    position: fixed; z-index: 34; top: 16px; right: 16px;
+    height: min(calc(100vh - 150px), 640px); aspect-ratio: 9 / 16;
+    background: #000; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 12px 32px rgba(13,27,42,.3); animation: ap-up .18s ease-out; pointer-events: none;
+}
+/* a 16:9-es beágyazás teljes magasságban, vízszintesen középre vágva tölti ki a 9:16-os keretet */
+.br-video iframe {
+    position: absolute; top: 0; left: 50%; height: 100%; width: calc(100% * 256 / 81); /* (16/9)² × a keret szélessége */
+    transform: translateX(-50%); border: 0; display: block;
+}
+/* széles képernyőn a tétel szövege kikerüli a videót */
+@media (min-width: 1101px) {
+    body.brainrot .content { padding-right: calc(min(calc(100vh - 150px), 640px) * 9 / 16 + 48px); }
+}
+@media (max-width: 900px) { .br-video { top: 62px; } }
 
 .ap-close {
     grid-area: close; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent;
@@ -434,7 +466,16 @@ button { font-family: inherit; }
         grid-template-areas: "badge main ctrls close" "badge speed ctrls close";
     }
     .ap-main { padding-bottom: 4px; }
-    .ap-speed { justify-self: start; margin-bottom: 8px; }
+    .ap-extra { justify-self: start; flex-direction: row; align-items: center; gap: 14px; padding: 0 0 8px; }
+}
+/* BrainRot módban a videó helyet foglal, ezért a sáv széles képernyőn is kétsoros */
+@media (min-width: 1251px) {
+    body.brainrot .ap-bar {
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        grid-template-areas: "badge main ctrls close" "badge speed ctrls close";
+    }
+    body.brainrot .ap-main { padding-bottom: 4px; }
+    body.brainrot .ap-extra { justify-self: start; flex-direction: row; align-items: center; gap: 14px; padding: 0 0 8px; }
 }
 /* Mobil: cím + idősáv, alatta a gombok, legalul a sebesség */
 @media (max-width: 700px) {
@@ -447,5 +488,6 @@ button { font-family: inherit; }
     .ap-main { padding: 8px 0 2px; }
     .ap-close { align-self: start; margin-top: 4px; }
     .ap-ctrls { padding: 4px 0; }
-    .ap-speed { justify-self: center; margin-bottom: 0; }
+    .ap-extra { justify-self: center; flex-wrap: wrap; justify-content: center; gap: 8px 14px; padding: 0; }
+    .br-video { top: 62px; right: 10px; height: 38vh; border-radius: 10px; }
 }
