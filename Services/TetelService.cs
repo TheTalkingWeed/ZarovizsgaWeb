@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components.WebAssembly.Http;
 using ZarovizsgaWeb.Models;
 
@@ -88,4 +89,30 @@ public class TetelService(HttpClient http)
         _cache[num] = res;
         return res;
     }
+
+    private readonly Dictionary<string, Transcript?> _transcripts = new();
+
+    /// <summary>
+    /// A hanganyag átirata a wwwroot/transcript/{num}{part}.html fájlból (pl. 10B.html):
+    /// a cím és az &lt;article&gt; bekezdései (a fejléc nélkül). Ha nincs ilyen fájl: null.
+    /// </summary>
+    public async Task<Transcript?> GetTranscriptAsync(int num, string part)
+    {
+        var key = $"{num}{part}";
+        if (_transcripts.TryGetValue(key, out var t)) return t;
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"transcript/{key}.html");
+        req.SetBrowserRequestCache(BrowserRequestCache.NoCache);
+        using var resp = await http.SendAsync(req);
+        if (!resp.IsSuccessStatusCode) return _transcripts[key] = null;
+        var html = await resp.Content.ReadAsStringAsync();
+
+        const RegexOptions o = RegexOptions.Singleline | RegexOptions.IgnoreCase;
+        var title = Regex.Match(html, @"<h1[^>]*>(.*?)</h1>", o).Groups[1].Value.Trim();
+        var article = Regex.Match(html, @"<article[^>]*>(.*?)</article>", o);
+        var body = article.Success ? article.Groups[1].Value : Regex.Match(html, @"<body[^>]*>(.*?)</body>", o).Groups[1].Value;
+        body = Regex.Replace(body, @"<header[^>]*>.*?</header>", "", o).Trim();
+        return _transcripts[key] = new Transcript(title, body);
+    }
 }
+
+public record Transcript(string Title, string Html);

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ellenséges keresések és nyerő stratégia</title>
+<meta name="description" content="Nyerő stratégia, minimax, alfa-béta nyesés, transzpozíció, véletlent tartalmazó és nem teljes információjú játékok – kétszereplős beszélgetésben, a feltöltött tételből.">
+<style>
+body{max-width:42rem;margin:2rem auto;padding:0 1rem;font:18px/1.65 Georgia,"Times New Roman",serif;color:#1d1d1d;background:#fff}
+h1{font:700 1.8rem/1.2 system-ui,sans-serif;margin:0 0 .5rem}
+.sub{color:#555;font-style:italic;margin:0 0 2rem}
+p{margin:0 0 1.1rem}
+p.s1 strong{color:#1f6b45} p.s2 strong{color:#7a3b12}
+@media (prefers-color-scheme:dark){body{background:#161616;color:#e8e8e8} .sub{color:#aaa} p.s1 strong{color:#7fd6a5} p.s2 strong{color:#f0a877}}
+</style>
+</head>
+<body>
+<article>
+<header>
+<h1>Ellenséges keresések és nyerő stratégia</h1>
+<p class="sub">Nyerő stratégia, minimax, alfa-béta nyesés, transzpozíció, véletlent tartalmazó és nem teljes információjú játékok – kétszereplős beszélgetésben, a feltöltött tételből.</p>
+</header>
+<p class="s1"><strong>Műsorvezető:</strong> Üdvözlöm a hallgatókat! A mai rövid adásban az ellenséges környezetben zajló keresésekről lesz szó, vagyis arról, hogyan keres egy program olyankor, amikor egy ellenfél is lép, és mikor létezik nyerő stratégia. Kezdjük ezzel: mit nevezünk nyerő stratégiának?</p>
+<p class="s2"><strong>Szakértő:</strong> Egy stratégia akkor nyerő, ha követve mindig nyerni tudunk, akármit lép közben a másik játékos. Ilyen stratégia kombinatorikus játékokban létezhet, vagyis olyanokban, ahol a játékosok felváltva lépnek, és a véletlennek nincs szerepe. Minden kombinatorikus játékban vagy pontosan az egyik játékosnak van nyerő stratégiája, vagy mindkettőnek van nem vesztő stratégiája. Az nem lehet, hogy mindkettőnek legyen nyerő stratégiája, hiszen akkor, ha mindketten aszerint játszanának, mindketten nyernének, ami lehetetlen.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Hogyan keres egy program ilyen játékokban? Itt jön a minimax.</p>
+<p class="s2"><strong>Szakértő:</strong> A minimax elv a döntéselméletben, a játékelméletben és a statisztikában használt döntési szabály. Azt mondja, hogy azt a lehetőséget kell választani, amelyik minimalizálja a maximális veszteséget. Felfogható úgy is, mint a minimális nyereség maximalizálása. Teljes információjú, determinisztikus játékok tökéletes játszására alkalmazható.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Hogyan néz ki a keresési fa?</p>
+<p class="s2"><strong>Szakértő:</strong> A fában szintenként váltakoznak a max és a min csúcsok, és a gyökér egy max csúcs. Egy csomópont minimax értéke a csomópont hasznossága a max játékos szemszögéből, feltéve, hogy onnantól a játék végéig mindkét játékos optimálisan lép. Az időbonyolultság bé az em-ediken nagyságrendű, ahol bé a legális lépések száma, em pedig a fa mélysége. Mélységi kereséssel megvalósítva a tárbonyolultság bé-szer em nagyságrendű.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Ez nagy fáknál rengeteg számítás. Hogyan lehet csökkenteni?</p>
+<p class="s2"><strong>Szakértő:</strong> Az alfa-béta nyeséssel. Az ötlet az, hogy ha egy adott csomópont felett a játékosnak már van jobb választása, akkor ide soha nem fog lépni, így ezt a részfát felesleges kifejteni. Minimax fára alkalmazva a nyesés nem befolyásolja a végeredményt.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Mit jelent az alfa és a béta?</p>
+<p class="s2"><strong>Szakértő:</strong> Az alfa a max szerint legjobb érték, amelyet addig az aktuális úton találtunk, a béta pedig a min szerint legjobb érték az aktuális úton. Ha egy max csúcs alatti min csúcs értéke kisebb, mint az aktuális alfa, akkor max biztosan nem lép oda, így az a rész lenyeshető. Hasonlóan, ha egy min csúcs alatti max csúcs értéke nagyobb, mint a béta, akkor min nem lép oda. Tökéletes bejárási sorrend esetén az időbonyolultság bé az em-per-kettediken nagyságrendűre csökken, vagyis a kitevő feleződik.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Van még más gyorsítási lehetőség?</p>
+<p class="s2"><strong>Szakértő:</strong> A transzpozíció. A gyakran előforduló, ismétlődő állapotokat elmentjük, így rövidebb számítási idő érhető el.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Mi a helyzet, ha a játékban véletlen is van, vagy nem látunk mindent?</p>
+<p class="s2"><strong>Szakértő:</strong> Nemdeterminisztikus játékoknál, ahol szerepe van a véletlennek, csak várható minimax értékeket tudunk számolni. Minél messzebbre néz előre a vizsgálat, annál kevésbé hatékony a minimax és az alfa-béta nyesés is. Nem teljes információjú játékoknál, például a pókerben, csak valószínűségeket tudunk megadni, ami szintén nem hatékony.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Köszönöm az áttekintést! Ma szó volt a nyerő stratégia létezésének feltételeiről, a minimax keresésről, az alfa-béta nyesésről, a transzpozícióról, végül a véletlent tartalmazó és a nem teljes információjú játékokról. Köszönjük, hogy velünk tartottak!</p>
+</article>
+</body>
+</html>

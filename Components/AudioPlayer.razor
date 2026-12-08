@@ -1,10 +1,41 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
+@inject TetelService Tetelek
 
 @* Hanglejátszó sáv a képernyő alján (sticky), így olvasás közben is látszik a tétel.
    A vezérlést a wwwroot/js/audio.js (zvAudio) végzi.
-   Az .ap-dock tartja együtt a sávot és fölötte a BrainRot videót. *@
-<div class="ap-dock">
+   Az .ap-dock tartja együtt a sávot, fölötte az átirat panelt és a BrainRot videót. *@
+<div class="ap-dock @(trOpen ? "tr-open" : "") @(brainRot ? "has-video" : "")">
+    @if (trOpen)
+    {
+        @* A hanganyag átirata (wwwroot/transcript/{tétel}{rész}.html), a sáv fölé csúszva. *@
+        <section class="tr-panel @(Part == "B" ? "b" : "")" aria-label="@($"{Num}. tétel – {Part} rész – átirat")">
+            <div class="tr-head">
+                <div class="tr-titles">
+                    <span class="tr-lbl">@Num/@Part · átirat</span>
+                    <span class="tr-title">@(transcript?.Title is { Length: > 0 } t ? t : Title)</span>
+                </div>
+                <button type="button" class="tr-close" @onclick="ToggleTranscript" aria-label="Átirat bezárása" title="Átirat bezárása (Esc)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>
+                </button>
+            </div>
+            <div class="tr-body">
+                @if (trLoading)
+                {
+                    <div class="tr-msg">Átirat betöltése…</div>
+                }
+                else if (transcript is null)
+                {
+                    <div class="tr-msg">Ehhez a részhez nincs átirat (transcript/@(Num)@(Part).html).</div>
+                }
+                else
+                {
+                    @((MarkupString)transcript.Html)
+                }
+            </div>
+        </section>
+    }
+
     @if (brainRot)
     {
         @* Csak a kép: nincs vezérlő, nincs idősáv; némítva, végtelenítve, 9:16-os (TikTok) arányban.
@@ -67,7 +98,13 @@
             </label>
         </div>
 
-        <button type="button" class="ap-close" @onclick="Close" aria-label="Lejátszó bezárása" title="Bezárás (Esc)">✕</button>
+        <div class="ap-side">
+            <button type="button" class="ap-tr @(trOpen ? "on" : "")" @onclick="ToggleTranscript"
+                    aria-expanded="@(trOpen ? "true" : "false")" aria-label="Átirat" title="@(trOpen ? "Átirat bezárása" : "Átirat megnyitása")">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6" /></svg>
+            </button>
+            <button type="button" class="ap-close" @onclick="Close" aria-label="Lejátszó bezárása" title="Bezárás (Esc)">✕</button>
+        </div>
     </div>
 </div>
 
@@ -87,6 +124,39 @@
     private static readonly string[] VideoParts =
         ["visual/brainrot.part1.bin", "visual/brainrot.part2.bin", "visual/brainrot.part3.bin"];
     private bool brainRot, dragBound;
+
+    // Átirat: a panel nyitott állapotát az alkalmazás futása alatt megjegyzi (rész/tétel váltáskor is nyitva marad).
+    private static bool trRemember;
+    private bool trOpen, trLoading;
+    private Transcript? transcript;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (trRemember) await OpenTranscript();
+    }
+
+    private async Task ToggleTranscript()
+    {
+        if (trOpen) CloseTranscript();
+        else await OpenTranscript();
+    }
+
+    private async Task OpenTranscript()
+    {
+        trOpen = trRemember = true;
+        if (transcript is not null) return;
+        trLoading = true;
+        try { transcript = await Tetelek.GetTranscriptAsync(Num, Part); }
+        catch (HttpRequestException) { transcript = null; }
+        finally { trLoading = false; }
+    }
+
+    [JSInvokable]
+    public void CloseTranscript()
+    {
+        trOpen = trRemember = false;
+        StateHasChanged();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

@@ -99,7 +99,13 @@ window.zvAudio = {
             if (t && t !== range && t.closest &&
                 (t.closest("input, select, textarea, [contenteditable='true']") ||
                  (t.closest("button, a[href]") && !root.contains(t)))) return;
-            if (e.key === "Escape") { e.preventDefault(); dotnetRef.invokeMethodAsync("Close"); return; }
+            if (e.key === "Escape") {
+                // nyitott átiratnál előbb azt zárja be, csak utána a lejátszót
+                e.preventDefault();
+                const dock = root.closest(".ap-dock");
+                dotnetRef.invokeMethodAsync(dock && dock.classList.contains("tr-open") ? "CloseTranscript" : "Close");
+                return;
+            }
             if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); return; }
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                 e.preventDefault();

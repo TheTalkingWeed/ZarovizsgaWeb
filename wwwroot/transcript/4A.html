@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Az SSH protokoll: kulcsok, hitelesítés, beállítások</title>
+<meta name="description" content="Működés és felhasználás, ssh-keygen, Diffie–Hellman kulcscsere, nyilvános kulcsos hitelesítés és a legfontosabb konfigurációs beállítások – kétszereplős beszélgetésben, a feltöltött tételből.">
+<style>
+body{max-width:42rem;margin:2rem auto;padding:0 1rem;font:18px/1.65 Georgia,"Times New Roman",serif;color:#1d1d1d;background:#fff}
+h1{font:700 1.8rem/1.2 system-ui,sans-serif;margin:0 0 .5rem}
+.sub{color:#555;font-style:italic;margin:0 0 2rem}
+p{margin:0 0 1.1rem}
+p.s1 strong{color:#1f6b45} p.s2 strong{color:#7a3b12}
+@media (prefers-color-scheme:dark){body{background:#161616;color:#e8e8e8} .sub{color:#aaa} p.s1 strong{color:#7fd6a5} p.s2 strong{color:#f0a877}}
+</style>
+</head>
+<body>
+<article>
+<header>
+<h1>Az SSH protokoll: kulcsok, hitelesítés, beállítások</h1>
+<p class="sub">Működés és felhasználás, ssh-keygen, Diffie–Hellman kulcscsere, nyilvános kulcsos hitelesítés és a legfontosabb konfigurációs beállítások – kétszereplős beszélgetésben, a feltöltött tételből.</p>
+</header>
+<p class="s1"><strong>Műsorvezető:</strong> Üdvözlöm a hallgatókat! A mai adásban az es-es-há protokollról lesz szó: hogyan működik, hogyan generálunk hozzá kulcsokat, hogyan zajlik a kulcscsere és a felhasználó hitelesítése, és milyen beállításokkal konfigurálhatjuk. Kezdjük az alapokkal: mi az es-es-há?</p>
+<p class="s2"><strong>Szakértő:</strong> Az es-es-há, teljes nevén Secure Shell, egy protokoll, amellyel egy helyi és egy távoli számítógép között biztonságos, titkosított csatornát építünk ki. Alapértelmezetten a huszonkettes porton, té-cé-pé protokoll felett működik. Mivel a létrejött kapcsolat titkosított csatornán megy, a hálózati forgalom figyelésével sem hallgatható le.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Mire használjuk?</p>
+<p class="s2"><strong>Szakértő:</strong> Három fő célra. Az első a parancsok kiadása a távoli gépen, ahol a parancsok és a kimeneteik is titkosítva haladnak. A második a fájlmásolás: a sima ef-té-pé helyett es-ef-té-pé-t, illetve a biztonságos másolási protokollt, az es-cé-pé-t használjuk. A harmadik a titkosított csatornák létrehozása.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Hogyan azonosítják egymást a felek?</p>
+<p class="s2"><strong>Szakértő:</strong> Nyilvános kulcsú titkosítással. Minden felhasználónak van egy privát kulcsa, amelyet gyakran jelszóval védve tárolnak. A kapcsolat kialakítása a szerver és a kliens között két fázisból áll: először létrehozzák a titkosított csatornát a későbbi kommunikációhoz, és csak ezután történik meg a felhasználó hitelesítése.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Nézzük a kulcsgenerálást. Hogyan készítünk kulcspárt?</p>
+<p class="s2"><strong>Szakértő:</strong> Az es-es-há-kéjgen paranccsal, amely egy er-es-á titkos kulcsot és a hozzá tartozó nyilvános kulcsot generál. A parancs kapcsolókkal is ellátható. A mínusz té kapcsolóval a kulcs típusát adjuk meg, például er-es-á, a mínusz bé kapcsolóval a kulcs méretét, a mínusz ef kapcsolóval pedig a kulcsfájl nevét. A kulcsot generáláskor jelszóval is védhetjük. Alapértelmezés szerint a kulcsok id-er-es-á, illetve id-er-es-á pont pab néven jönnek létre, ez utóbbi a nyilvános kulcs.</p>
+<p class="s1"><strong>Műsorvezető:</strong> És hogyan jön létre a titkosított csatorna kulcsa?</p>
+<p class="s2"><strong>Szakértő:</strong> Az es-es-há második verziójától ez a Diffie–Hellman-féle nyilvános kulcscserélő algoritmussal történik. Az előnye, hogy a közös kulcs előállításához nincs szükség semmilyen előre megbeszélt információra.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Hogyan működik ez lépésről lépésre?</p>
+<p class="s2"><strong>Szakértő:</strong> A kliensnek, nevezzük a-nak, szüksége van két nagy, a jegyzet szerint körülbelül százjegyű számra, ezeket gé-vel és en-nel jelöljük, valamint egy saját maga által választott privát kulcsra, iksz-re. A nehezebb visszafejthetőség miatt gé-nek és en-nek relatív prímnek kell lenniük. A kliens nyilvános értéke gé az iksz-ediken, modulo en. Ezt az értéket, valamint gé-t és en-t elküldi a szervernek.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Nem baj, ha ezt valaki lehallgatja?</p>
+<p class="s2"><strong>Szakértő:</strong> Nem, ezt az üzenetet bárki lehallgathatja, mert ezekből az adatokból a közös kulcsot nem tudja kiszámítani, így a biztonságos kapcsolat felépülése után sem tud mit kezdeni velük. Ezután a szerver, nevezzük bé-nek, a saját privát kulcsával, ipszilonnal ugyanígy kiszámítja a saját nyilvános értékét: gé az ipszilonadikon, modulo en, és visszaküldi a kliensnek.</p>
+<p class="s1"><strong>Műsorvezető:</strong> És hogyan lesz ebből közös kulcs?</p>
+<p class="s2"><strong>Szakértő:</strong> Mindkét fél a másiktól kapott értéket a saját privát kulcsára emeli. A kliens a szerver értékét emeli az iksz-edikre, a szerver a kliens értékét az ipszilonadikra, mindkettőt modulo en. A két eredmény megegyezik, ez lesz a közös kulcs, anélkül hogy a privát kulcsok valaha is átmentek volna a hálózaton.</p>
+<p class="s1"><strong>Műsorvezető:</strong> A csatorna kész. Hogyan hitelesíti ezután a szerver a felhasználót?</p>
+<p class="s2"><strong>Szakértő:</strong> Először a kliens elküldi a felhasználó azonosítóját és a nyilvános kulcsát a szervernek. A szerver ellenőrzi, hogy ez a nyilvános kulcs szerepel-e az adott fiók authorized keys fájljában, amely a felhasználó saját könyvtárában, a pont-es-es-há mappában található, és csak a felhasználó és a rút írhatja. Ha a kulcs szerepel benne, a szerver generál egy véletlen számot, titkosítja a nyilvános kulccsal, és elküldi a kliensnek.</p>
+<p class="s1"><strong>Műsorvezető:</strong> És mit kezd ezzel a kliens?</p>
+<p class="s2"><strong>Szakértő:</strong> A kliens a privát kulcs birtokában vissza tudja fejteni az adatot. Ezután a számból em-dé-öt hash értéket képez, és visszaküldi a szervernek. Ha ez megegyezik a szerver által kiszámított hash értékkel, a szerver beengedi a klienst. Így a privát kulcs soha nem hagyja el a kliens gépét, mégis bizonyítja, hogy a felhasználó birtokában van.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Végül a beállítások. Hol konfigurálhatjuk az es-es-há-t?</p>
+<p class="s2"><strong>Szakértő:</strong> Az etc, es-es-há könyvtárban lévő konfigurációs fájl módosításával. A jegyzet a kliens konfigurációs fájlját, az es-es-há konfig fájlt nevezi meg. A felsorolt beállítások viszont a szerver működését szabályozzák, és ezeket a szerver konfigurációs fájlja, az es-es-há-dé konfig fájl tartalmazza.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Melyek a legfontosabb beállítások?</p>
+<p class="s2"><strong>Szakértő:</strong> A jelszavas bejelentkezés a Password Authentication beállítás nem értékre állításával kapcsolható ki. A rút felhasználó bejelentkezését a Permit Root Login szabályozza: lehet igen, nem, csak kulccsal, vagy csak előre megadott paranccsal. Az üres jelszavak a Permit Empty Passwords beállítással tilthatók. A Port beállítás adja meg, melyik porton figyeljen a szerver.</p>
+<p class="s1"><strong>Műsorvezető:</strong> A felhasználókat is lehet szűrni?</p>
+<p class="s2"><strong>Szakértő:</strong> Igen. Az Allow Users és az Allow Groups beállítással csak megadott felhasználóknak vagy csoportoknak engedélyezhetjük a belépést, a Deny Users és a Deny Groups beállítással pedig tilthatunk felhasználókat vagy csoportokat. Végül a Banner beállítással megadhatunk egy fájlt, például az etc könyvtárban egy banner nevű fájlt, amelynek tartalma a jelszókérés előtt jelenik meg.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Köszönöm az áttekintést! Ma végigvettük az es-es-há működését és felhasználási területeit, a kulcsgenerálást, a Diffie–Hellman kulcscserét, a felhasználó hitelesítését, végül a legfontosabb konfigurációs beállításokat. Köszönjük, hogy velünk tartottak!</p>
+</article>
+</body>
+</html>

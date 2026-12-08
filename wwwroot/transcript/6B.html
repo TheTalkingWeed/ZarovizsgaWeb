@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML5, CSS3 és vezérlési szerkezetek</title>
+<meta name="description" content="A HTML5 új elemei, a CSS3 új lehetőségei, vezérlési szerkezetek, valamint – kiegészítésként – szenzorleolvasás és távoli felügyelet webfelületen.">
+<style>
+body{max-width:42rem;margin:2rem auto;padding:0 1rem;font:18px/1.65 Georgia,"Times New Roman",serif;color:#1d1d1d;background:#fff}
+h1{font:700 1.8rem/1.2 system-ui,sans-serif;margin:0 0 .5rem}
+.sub{color:#555;font-style:italic;margin:0 0 2rem}
+p{margin:0 0 1.1rem}
+p.s1 strong{color:#1f6b45} p.s2 strong{color:#7a3b12}
+@media (prefers-color-scheme:dark){body{background:#161616;color:#e8e8e8} .sub{color:#aaa} p.s1 strong{color:#7fd6a5} p.s2 strong{color:#f0a877}}
+</style>
+</head>
+<body>
+<article>
+<header>
+<h1>HTML5, CSS3 és vezérlési szerkezetek</h1>
+<p class="sub">A HTML5 új elemei, a CSS3 új lehetőségei, vezérlési szerkezetek, valamint – kiegészítésként – szenzorleolvasás és távoli felügyelet webfelületen.</p>
+</header>
+<p class="s1"><strong>Műsorvezető:</strong> Üdvözlöm a hallgatókat! A mai rövid adásban a webfejlesztés alapjairól lesz szó: a há-té-em-el ötös új elemeiről, a cé-es-es hármas új lehetőségeiről és a webes szkriptek vezérlési szerkezeteiről. Kezdjük a há-té-em-el ötössel. Milyen új szerkezeti elemeket hozott?</p>
+<p class="s2"><strong>Szakértő:</strong> Az első a fejrész, a héder elem. Ez a weboldal lapjainak egységesítésére szolgál, és leggyakrabban üzleti bemutatkozó márkát, navigációs elemeket és keresőt tartalmaz. A párja a lábrész, a futer elem, amely a dokumentum vagy egy szakasz láblécét definiálja. Ide általában a szerző neve, a szerzői jogi megjegyzés és esetleg az elérhetőség kerül.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Milyen további szerkezeti elemek vannak?</p>
+<p class="s2"><strong>Szakértő:</strong> A navigációs elem, a nev, az oldalnak az a része, amely segít átnavigálni egy másik lapra vagy egy másik weboldalra. A szekcsn elem a dokumentum részekre tagolását segíti. A méjn elem az oldal fő szövegrésze: nem lehet a fejrészben vagy a lábrészben, és nem tartalmazhat navigációt, fejrészt vagy lábrészt. Új elem a kép és a képaláírás is.</p>
+<p class="s1"><strong>Műsorvezető:</strong> És a multimédiás elemek?</p>
+<p class="s2"><strong>Szakértő:</strong> A vászon, vagyis a kenvasz elem, amelyre dzsávaszkript segítségével grafikákat rajzolhatunk és jeleníthetünk meg. Az audió és a videó elem pedig leegyszerűsíti és lehetővé teszi a hang és a videó beágyazását a weboldalakba.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Az űrlapok terén mi változott?</p>
+<p class="s2"><strong>Szakértő:</strong> Megjelentek az új beviteli típusok, például az e-mail, a szám, a telefonszám, az u-er-el és a dátum. A példabemenet, vagyis a plészhólder attribútumot leggyakrabban arra használják, hogy példa bemeneti adatot mutasson a felhasználónak, és ez a beviteli mező belsejében jelenik meg. A kötelező, vagyis rikvájerd attribútum az űrlapokban használatos, és azt ellenőrzi, hogy a beviteli mezők ki vannak-e töltve.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Van még más új lehetőség?</p>
+<p class="s2"><strong>Szakértő:</strong> A kontent editébl attribútum, amellyel a felhasználó szerkesztheti a szöveget. És a folyamatjelző, a prógressz elem, amely egy feladat végrehajtása közben ad visszajelzést, és dzsávaszkripttel használható.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Térjünk át a cé-es-es hármasra. Mik az új lehetőségei?</p>
+<p class="s2"><strong>Szakértő:</strong> Az elemekhez árnyék rendelhető, ez a boksz sedó tulajdonság. Az opeszity tulajdonsággal a há-té-em-el elemek átlátszósága állítható. A border rédiusz tulajdonsággal sokkal egyszerűbben készíthetünk lekerekített sarkokat. A kiválasztás is bővült: már nemcsak azonosító és osztály alapján, hanem attribútum alapján is választhatunk elemeket. Végül új színmegadási módok is megjelentek: az er-gé-bé-á, a há-es-el és a há-es-el-á, valamint a színátmenetek.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Végül a vezérlési szerkezetek a webes szkriptekben. Mi a feltételes végrehajtás?</p>
+<p class="s2"><strong>Szakértő:</strong> A feltételes utasítások olyan utasításokat tartalmaznak, amelyek csak egy előre meghatározott feltétel teljesülése esetén hajtódnak végre. Ilyen az if-elz és a szvics szerkezet, mindkettő a cé nyelvhez hasonló.</p>
+<p class="s1"><strong>Műsorvezető:</strong> És a ciklusok?</p>
+<p class="s2"><strong>Szakértő:</strong> A for, a vájl és a dú-vájl ciklus szintén a cé nyelvhez hasonlóan működik. Emellett vannak iterátorok is: ezek olyan objektumok, amelyek valamilyen értéket adnak vissza, generátorobjektumként foghatók fel, és bizonyos korlátok között generálnak értékeket.</p>
+<p class="s1"><strong>Műsorvezető:</strong> A tétel utolsó két pontja a szenzorleolvasás és a távoli felügyelet webfelületen keresztül. Ezek a jegyzetben csak címként szerepelnek, ezért ez a rész kiegészítés, nem a jegyzet anyaga. Kezdjük az elsővel: hogyan jut el egy szenzor adata a weboldalra?</p>
+<p class="s2"><strong>Szakértő:</strong> A szenzort általában nem a böngésző olvassa közvetlenül, hanem egy köztes eszköz, például egy mikrokontroller vagy egy kis számítógép. Ez kiolvassa a szenzor értékét, például a hőmérsékletet vagy a páratartalmat, és egy szerveren keresztül elérhetővé teszi. A szerver lehet maga az eszköz, ha beépített webszervert futtat, vagy egy külön gép, amely az adatokat fogadja és tárolja. A weboldal ezután hálózati kéréssel kéri le az adatot a szervertől, és megjeleníti.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Milyen módon kérheti le a weboldal az adatokat?</p>
+<p class="s2"><strong>Szakértő:</strong> A legegyszerűbb a rendszeres lekérdezés: a dzsávaszkript adott időközönként, például másodpercenként kérést küld a szerver egy végpontjára, amely a legfrissebb mérést adja vissza, jellemzően dzsészon formátumban. Ezt nevezzük lekérdezéses, angolul polling módszernek. Hátránya, hogy akkor is küld kérést, ha nincs új adat. A hatékonyabb megoldás a websocket, amely állandó, kétirányú kapcsolatot tart fenn a böngésző és a szerver között, így a szerver azonnal továbbküldheti az új mérést. Egyirányú adatfolyamhoz a szerver által küldött események is használhatók. Az eszközök és a szerver között gyakran egy könnyű üzenetküldő protokoll, az em-kú-té-té fut.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Hogyan jelenik meg az adat az oldalon?</p>
+<p class="s2"><strong>Szakértő:</strong> A dzsávaszkript a kapott értéket beírja az oldal megfelelő elemébe, vagyis frissíti a dokumentum szerkezetét az oldal újratöltése nélkül. Az idősoros adatok grafikonon is megjeleníthetők, erre használható a há-té-em-el ötös kenvasz eleme vagy egy grafikonkészítő könyvtár. A prógressz elem vagy egy mérőóra-szerű kijelzés is jól mutatja az aktuális értéket. Hasznos, ha az oldal jelzi, hogy mikor érkezett az utolsó mérés, és ha egy érték túllép egy határt, például színváltással figyelmeztet.</p>
+<p class="s1"><strong>Műsorvezető:</strong> És a távoli felügyeleti rendszer? Miben több ennél?</p>
+<p class="s2"><strong>Szakértő:</strong> A távoli felügyeleti rendszer nemcsak megjeleníti az adatokat, hanem a felhasználó be is avatkozhat a webfelületen keresztül. Például egy gombbal be- vagy kikapcsolhat egy relét, beállíthat egy kívánt hőmérsékletet, vagy elindíthat egy folyamatot. A gomb megnyomásakor a dzsávaszkript kérést küld a szervernek, a szerver továbbítja a parancsot az eszköznek, az eszköz végrehajtja, majd visszajelzi az új állapotot, ami megjelenik az oldalon.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Milyen részekből áll egy ilyen rendszer?</p>
+<p class="s2"><strong>Szakértő:</strong> Jellemzően négy rétegből. Az első az eszközréteg: a szenzorok és a beavatkozók a vezérlővel. A második a kommunikáció, például wifi vagy ethernet, és a protokoll, mint a há-té-té-pé, a websocket vagy az em-kú-té-té. A harmadik a szerver, amely fogadja az adatokat, adatbázisban tárolja a mérési előzményeket, és egy alkalmazásprogramozási felületen, vagyis á-pé-í-n keresztül elérhetővé teszi őket. A negyedik a webes felület, a dashboard, amely megjeleníti az adatokat, grafikonokat és riasztásokat mutat, és vezérlőgombokat kínál.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Mire kell különösen figyelni egy ilyen rendszernél?</p>
+<p class="s2"><strong>Szakértő:</strong> A biztonságra, hiszen a felülettel valós eszközök vezérelhetők. Kell felhasználói hitelesítés, vagyis bejelentkezés, és jogosultságkezelés, hogy ne mindenki avatkozhasson be. A forgalmat titkosítani kell, ezért há-té-té-pé-es kapcsolatot használunk. A szervernek ellenőriznie kell a beérkező parancsokat, és érdemes naplózni, ki mikor mit csinált. Fontos a megbízhatóság is: ha megszakad a kapcsolat, az oldalnak ezt jeleznie kell, az eszköznek pedig biztonságos állapotban kell maradnia. Végül hasznosak a riasztások, például e-mailben vagy értesítésben, ha egy mért érték túllépi a megengedett tartományt.</p>
+<p class="s1"><strong>Műsorvezető:</strong> Köszönöm az áttekintést! Ma szó volt a há-té-em-el ötös új elemeiről, a cé-es-es hármas új lehetőségeiről a webes szkriptek vezérlési szerkezeteiről, valamint a szenzorleolvasásról és a távoli felügyeletről webfelületen keresztül. Köszönjük, hogy velünk tartottak!</p>
+</article>
+</body>
+</html>
