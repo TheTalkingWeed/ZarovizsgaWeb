@@ -541,7 +541,13 @@ button { font-family: inherit; }
 .tr-close:hover { background: var(--hover); color: var(--heading); }
 .tr-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .tr-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 6px; font-size: .97rem; line-height: 1.65; color: var(--ink); }
-.tr-body p { margin: 0 0 .85em; max-width: 72ch; }
+.tr-body p {
+    margin: 0 0 .5em; max-width: 72ch; padding: 6px 10px; border-radius: 9px; border-left: 3px solid transparent;
+    cursor: pointer; transition: background .25s, border-color .25s;
+}
+.tr-body p:hover { background: var(--zebra); }
+/* az éppen hallott (becsült) bekezdés; a JS (audio.js) teszi rá a .tr-cur osztályt */
+.tr-body p.tr-cur { background: var(--acc-l); border-left-color: var(--acc); }
 .tr-body p strong { font-weight: 700; }
 .tr-body p.s1 strong { color: var(--teal); }
 .tr-body p.s2 strong { color: var(--amber); }

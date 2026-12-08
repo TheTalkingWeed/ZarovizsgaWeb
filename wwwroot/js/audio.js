@@ -19,6 +19,62 @@ window.zvAudio = {
             return h ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
         };
         const setP = (p) => root.style.setProperty("--p", (p * 100).toFixed(2) + "%");
+
+        // ---- Átirat: az éppen hallott bekezdés kijelölése ----
+        // Az átiratban nincsenek időbélyegek, ezért becslés: a lejátszás arányát a bekezdések
+        // kimondott szövegének hosszára vetítjük (a „Műsorvezető:” címke nélkül, beszélőváltásonként
+        // egy rövid szünettel). Követi a görgetéssel is, amíg nem görgetsz kézzel.
+        const dock = root.parentElement;
+        const PAUSE = 25;               // beszélőváltás ≈ ennyi karakternyi idő
+        let tr = null;                  // { body, ps, start[], total }
+        let curP = null, userScrollAt = 0;
+        const trModel = () => {
+            const body = dock && dock.querySelector(".tr-body");
+            const ps = body ? [...body.querySelectorAll("p")] : [];
+            if (!ps.length) return (tr = null);
+            if (tr && tr.body === body && tr.ps.length === ps.length && tr.ps[0] === ps[0]) return tr;
+            const start = []; let total = 0;
+            for (const p of ps) {
+                const label = p.querySelector("strong");
+                const len = p.textContent.length - (label ? label.textContent.length : 0);
+                start.push(total); total += Math.max(len, 1) + PAUSE;
+            }
+            curP = null;
+            return (tr = { body, ps, start, total });
+        };
+        const syncTr = (force) => {
+            const m = trModel();
+            if (!m) return;
+            const p = dragging ? range.value / 1000 : (a.duration ? a.currentTime / a.duration : 0);
+            const pos = Math.min(Math.max(p, 0), 0.9999) * m.total;
+            let i = 0;
+            while (i + 1 < m.start.length && m.start[i + 1] <= pos) i++;
+            const el = m.ps[i];
+            if (el === curP && !force) return;
+            if (curP) curP.classList.remove("tr-cur");
+            el.classList.add("tr-cur");
+            curP = el;
+            // csak akkor görget, ha a felhasználó nem görgetett kézzel az utóbbi 6 mp-ben
+            if (force || Date.now() - userScrollAt > 6000) {
+                const b = m.body, top = el.offsetTop - b.offsetTop;
+                b.scrollTo({ top: Math.max(0, top - b.clientHeight * 0.3), behavior: force ? "auto" : "smooth" });
+            }
+        };
+        const onTrUser = (e) => { if (e.target.closest && e.target.closest(".tr-body")) userScrollAt = Date.now(); };
+        // bekezdésre kattintva oda ugrik (a becsült kezdetére); szövegkijelölést nem zavar
+        const onTrClick = (e) => {
+            const p = e.target.closest && e.target.closest(".tr-body p");
+            if (!p || !isFinite(a.duration)) return;
+            const sel = window.getSelection && window.getSelection();
+            if (sel && !sel.isCollapsed) return;
+            const m = trModel(), i = m ? m.ps.indexOf(p) : -1;
+            if (i < 0) return;
+            a.currentTime = (m.start[i] / m.total) * a.duration;
+            userScrollAt = 0;
+            render(); save(true);
+            if (a.paused) a.play().catch(() => {});
+        };
+
         const render = () => {
             if (!dragging) {
                 const p = a.duration ? a.currentTime / a.duration : 0;
@@ -29,6 +85,7 @@ window.zvAudio = {
             durEl.textContent = fmt(a.duration);
             root.classList.toggle("playing", !a.paused);
             play.setAttribute("aria-label", a.paused ? "Lejátszás" : "Szünet");
+            syncTr(false);
         };
         const save = (force) => {
             const now = Date.now();
@@ -87,6 +144,7 @@ window.zvAudio = {
             const p = range.value / 1000;
             setP(p);
             curEl.textContent = fmt(p * a.duration);
+            syncTr(false);
         };
         const onChange = () => {
             if (isFinite(a.duration)) a.currentTime = (range.value / 1000) * a.duration;
@@ -123,6 +181,11 @@ window.zvAudio = {
         range.addEventListener("input", onInput);
         range.addEventListener("change", onChange);
         document.addEventListener("keydown", onKey);
+        const trUserEvents = ["wheel", "touchmove", "pointerdown", "keydown"];
+        if (dock) {
+            trUserEvents.forEach(ev => dock.addEventListener(ev, onTrUser, { passive: true }));
+            dock.addEventListener("click", onTrClick);
+        }
 
         let r = 1;
         try { r = parseFloat(localStorage.getItem(rateKey)) || 1; } catch { }
@@ -133,7 +196,13 @@ window.zvAudio = {
         render();
 
         this.cur = {
+            // az átirat panel (újra)megjelenésekor a Blazor hívja: azonnal kijelöl és odagörget
+            syncTranscript: () => { tr = null; curP = null; userScrollAt = 0; syncTr(true); },
             off: () => {
+                if (dock) {
+                    trUserEvents.forEach(ev => dock.removeEventListener(ev, onTrUser));
+                    dock.removeEventListener("click", onTrClick);
+                }
                 save(true);
                 a.pause();
                 a.removeEventListener("loadedmetadata", onMeta);
@@ -148,6 +217,10 @@ window.zvAudio = {
                 a.removeAttribute("src"); a.load();
             }
         };
+    },
+
+    syncTranscript() {
+        if (this.cur) this.cur.syncTranscript();
     },
 
     unmount() {

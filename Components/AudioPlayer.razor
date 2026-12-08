@@ -158,12 +158,22 @@
         StateHasChanged();
     }
 
+    private bool trShown;   // a megjelent átirat már megkapta-e a kijelölést (JS: zvAudio.syncTranscript)
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             selfRef = DotNetObjectReference.Create(this);
             await JS.InvokeVoidAsync("zvAudio.mount", root, $"{Num}{Part}", selfRef);
+        }
+        // az átirat szövege most került a panelbe: jelölje ki az aktuális részt és görgessen oda
+        var trVisible = trOpen && !trLoading && transcript is not null;
+        if (trVisible && !trShown) await JS.InvokeVoidAsync("zvAudio.syncTranscript");
+        trShown = trVisible;
+
+        if (firstRender)
+        {
             brainRot = await JS.InvokeAsync<bool>("zvAudio.brainRot", (bool?)null);
             if (brainRot) { StateHasChanged(); return; }
         }
