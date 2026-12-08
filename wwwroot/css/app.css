@@ -558,6 +558,32 @@ button { font-family: inherit; }
 .tr-body p.s2 strong { color: var(--amber); }
 .tr-msg { color: var(--muted); text-align: center; padding: 30px 10px; }
 
+/* Szakértő válaszai: nyíllal fel-/lecsukható (a .x-tog / .x-ans a TetelService-ből jön, a .x-closed a JS-ből) */
+.tr-body .x-tog {
+    display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 0 4px 0 1px; padding: 0; vertical-align: -5px;
+    border: 1px solid var(--amber-b); border-radius: 50%; background: var(--surface); color: var(--amber); cursor: pointer;
+}
+.tr-body .x-tog:hover { background: var(--amber-l); border-color: var(--amber); }
+.tr-body .x-tog:focus-visible { outline: 3px solid var(--amber-b); outline-offset: 1px; }
+.tr-body .x-tog svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.tr-body p.x-closed .x-tog svg { transform: rotate(-90deg); }
+.tr-body p.x-closed .x-ans { display: none; }
+.tr-body p.x-closed::after { content: "rejtett válasz"; color: var(--muted); font-style: italic; font-size: .88em; }
+/* fejléc: a Szakértő összes válaszának elrejtése / mutatása */
+.tr-exp {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px;
+    border: 1px solid var(--acc-b); background: var(--surface); color: var(--heading);
+    font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.tr-exp:hover { border-color: var(--acc); }
+.tr-exp.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.tr-exp:focus-visible { outline: 3px solid var(--acc-b); outline-offset: 2px; }
+.tr-exp svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 480px) {
+    .tr-exp { width: 34px; padding: 0; justify-content: center; }
+    .tr-exp span { display: none; }
+}
+
 /* Keskenyebb tartalom: a sebességválasztó a cím/idősáv alá kerül */
 @media (max-width: 1250px) {
     .ap-bar {

@@ -80,8 +80,40 @@ window.zvAudio = {
             }
         };
         const onTrUser = (e) => { if (e.target.closest && e.target.closest(".tr-body")) userScrollAt = Date.now(); };
+
+        // Szakértő válaszai: a nyíllal (.x-tog) egyenként, a fejléc gombjával mind egyszerre csukható.
+        let expAll = false;             // a Blazornak utoljára jelentett "mind elrejtve" állapot
+        const setExpert = (p, open) => {
+            p.classList.toggle("x-closed", !open);
+            const b = p.querySelector(".x-tog");
+            if (!b) return;
+            const label = open ? "Válasz elrejtése" : "Válasz megjelenítése";
+            b.setAttribute("aria-expanded", open ? "true" : "false");
+            b.setAttribute("aria-label", label);
+            b.title = label;
+        };
+        const expertPs = () => {
+            const body = dock && dock.querySelector(".tr-body");
+            return body ? [...body.querySelectorAll(".x-tog")].map(b => b.closest("p")).filter(Boolean) : [];
+        };
+        const setExperts = (hide) => {
+            expertPs().forEach(p => setExpert(p, !hide));
+            expAll = hide;
+        };
+        const reportExperts = () => {
+            const ps = expertPs();
+            const all = ps.length > 0 && ps.every(p => p.classList.contains("x-closed"));
+            if (all !== expAll) { expAll = all; dotnetRef.invokeMethodAsync("ExpertsHidden", all).catch(() => {}); }
+        };
+
         // bekezdésre kattintva a kezdetére ugrik; szövegkijelölést nem zavar
         const onTrClick = (e) => {
+            const tog = e.target.closest && e.target.closest(".tr-body .x-tog");
+            if (tog) {
+                const tp = tog.closest("p");
+                if (tp) { setExpert(tp, tp.classList.contains("x-closed")); reportExperts(); }
+                return;
+            }
             const p = e.target.closest && e.target.closest(".tr-body p");
             if (!p || !isFinite(a.duration)) return;
             const sel = window.getSelection && window.getSelection();
@@ -216,7 +248,10 @@ window.zvAudio = {
 
         this.cur = {
             // az átirat panel (újra)megjelenésekor a Blazor hívja: azonnal kijelöl és odagörget
-            syncTranscript: () => { tr = null; curP = null; userScrollAt = 0; syncTr(true); },
+            // hideExperts: a Szakértő válaszai elrejtve induljanak-e
+            syncTranscript: (hideExperts) => { tr = null; curP = null; userScrollAt = 0; setExperts(!!hideExperts); syncTr(true); },
+            // a fejléc "mind elrejtése / mutatása" gombja; utána a hallott részhez igazít
+            experts: (hide) => { setExperts(!!hide); userScrollAt = 0; syncTr(true); },
             off: () => {
                 if (dock) {
                     trUserEvents.forEach(ev => dock.removeEventListener(ev, onTrUser));
@@ -238,8 +273,12 @@ window.zvAudio = {
         };
     },
 
-    syncTranscript() {
-        if (this.cur) this.cur.syncTranscript();
+    syncTranscript(hideExperts) {
+        if (this.cur) this.cur.syncTranscript(hideExperts);
+    },
+
+    experts(hide) {
+        if (this.cur) this.cur.experts(hide);
     },
 
     unmount() {

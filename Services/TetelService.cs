@@ -111,8 +111,19 @@ public class TetelService(HttpClient http)
         var article = Regex.Match(html, @"<article[^>]*>(.*?)</article>", o);
         var body = article.Success ? article.Groups[1].Value : Regex.Match(html, @"<body[^>]*>(.*?)</body>", o).Groups[1].Value;
         body = Regex.Replace(body, @"<header[^>]*>.*?</header>", "", o).Trim();
+        body = ExpertToggles.Replace(body, m =>
+            m.Groups["head"].Value + ExpertButton + "<span class=\"x-ans\">" + m.Groups["ans"].Value + "</span></p>");
         return _transcripts[key] = new Transcript(title, body);
     }
+
+    // A Szakértő bekezdéseiben a válasz szövege egy .x-ans-be kerül, elé egy nyíl (.x-tog),
+    // amivel a válasz fel-/lecsukható (a kattintást a wwwroot/js/audio.js kezeli).
+    private static readonly Regex ExpertToggles = new(
+        @"(?<head><p\b[^>]*>(?:(?!</p>).)*?<strong>\s*Szakértő:?\s*</strong>)(?<ans>(?:(?!</p>).)*)</p>",
+        RegexOptions.Singleline | RegexOptions.IgnoreCase);
+    private const string ExpertButton =
+        "<button type=\"button\" class=\"x-tog\" aria-expanded=\"true\" aria-label=\"Válasz elrejtése\" title=\"Válasz elrejtése\">" +
+        "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 9.5l6 6 6-6\" /></svg></button>";
 }
 
 public record Transcript(string Title, string Html);
