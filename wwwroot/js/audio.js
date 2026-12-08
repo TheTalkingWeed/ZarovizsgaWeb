@@ -21,34 +21,53 @@ window.zvAudio = {
         const setP = (p) => root.style.setProperty("--p", (p * 100).toFixed(2) + "%");
 
         // ---- Átirat: az éppen hallott bekezdés kijelölése ----
-        // Az átiratban nincsenek időbélyegek, ezért becslés: a lejátszás arányát a bekezdések
-        // kimondott szövegének hosszára vetítjük (a „Műsorvezető:” címke nélkül, beszélőváltásonként
-        // egy rövid szünettel). Követi a görgetéssel is, amíg nem görgetsz kézzel.
+        // Minden bekezdés elején időbélyeg van: <time datetime="PT1M23S">[01:23]</time> = ekkor kezdődik.
+        // Az aktuális bekezdés az utolsó, amelyik már elkezdődött. Ha egy átiratból hiányoznak az
+        // időbélyegek, becslésre vált: a lejátszás arányát a kimondott szöveg hosszára vetíti
+        // (a beszélő címkéje nélkül, beszélőváltásonként rövid szünettel).
+        // A panel görget a kijelöléssel, amíg nem görgetsz kézzel.
         const dock = root.parentElement;
-        const PAUSE = 25;               // beszélőváltás ≈ ennyi karakternyi idő
-        let tr = null;                  // { body, ps, start[], total }
+        const PAUSE = 25;               // becslésnél: beszélőváltás ≈ ennyi karakternyi idő
+        const LEAD = 0.3;               // mp: ennyivel a bekezdés kezdete előtt már kijelöli
+        let tr = null;                  // { body, ps, times[] | null, frac[] }
         let curP = null, userScrollAt = 0;
+        const isoSec = (d) => {         // "PT1H2M3.5S" → 3723.5
+            const m = /^PT(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?$/.exec(d || "");
+            return m && (m[1] || m[2] || m[3]) ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : NaN;
+        };
         const trModel = () => {
             const body = dock && dock.querySelector(".tr-body");
             const ps = body ? [...body.querySelectorAll("p")] : [];
             if (!ps.length) return (tr = null);
             if (tr && tr.body === body && tr.ps.length === ps.length && tr.ps[0] === ps[0]) return tr;
-            const start = []; let total = 0;
-            for (const p of ps) {
-                const label = p.querySelector("strong");
-                const len = p.textContent.length - (label ? label.textContent.length : 0);
-                start.push(total); total += Math.max(len, 1) + PAUSE;
+            const times = ps.map(p => { const t = p.querySelector("time[datetime]"); return t ? isoSec(t.getAttribute("datetime")) : NaN; });
+            const timed = times.every((t, i) => isFinite(t) && (i === 0 || t >= times[i - 1]));
+            const frac = []; let total = 0;
+            if (!timed) {
+                for (const p of ps) {
+                    let len = p.textContent.length;
+                    p.querySelectorAll("strong, time").forEach(x => len -= x.textContent.length);
+                    frac.push(total); total += Math.max(len, 1) + PAUSE;
+                }
+                for (let i = 0; i < frac.length; i++) frac[i] /= total;
             }
             curP = null;
-            return (tr = { body, ps, start, total });
+            return (tr = { body, ps, times: timed ? times : null, frac });
         };
+        // a bekezdés kezdete másodpercben (becslésnél a hanganyag hosszából számolva)
+        const trStart = (m, i) => m.times ? m.times[i] : m.frac[i] * a.duration;
         const syncTr = (force) => {
             const m = trModel();
             if (!m) return;
-            const p = dragging ? range.value / 1000 : (a.duration ? a.currentTime / a.duration : 0);
-            const pos = Math.min(Math.max(p, 0), 0.9999) * m.total;
+            const dur = a.duration;
+            const t = dragging && isFinite(dur) ? (range.value / 1000) * dur : a.currentTime;
             let i = 0;
-            while (i + 1 < m.start.length && m.start[i + 1] <= pos) i++;
+            if (m.times) {
+                while (i + 1 < m.times.length && m.times[i + 1] <= t + LEAD) i++;
+            } else if (isFinite(dur) && dur > 0) {
+                const p = Math.min(t / dur, 0.9999);
+                while (i + 1 < m.frac.length && m.frac[i + 1] <= p) i++;
+            }
             const el = m.ps[i];
             if (el === curP && !force) return;
             if (curP) curP.classList.remove("tr-cur");
@@ -61,7 +80,7 @@ window.zvAudio = {
             }
         };
         const onTrUser = (e) => { if (e.target.closest && e.target.closest(".tr-body")) userScrollAt = Date.now(); };
-        // bekezdésre kattintva oda ugrik (a becsült kezdetére); szövegkijelölést nem zavar
+        // bekezdésre kattintva a kezdetére ugrik; szövegkijelölést nem zavar
         const onTrClick = (e) => {
             const p = e.target.closest && e.target.closest(".tr-body p");
             if (!p || !isFinite(a.duration)) return;
@@ -69,7 +88,7 @@ window.zvAudio = {
             if (sel && !sel.isCollapsed) return;
             const m = trModel(), i = m ? m.ps.indexOf(p) : -1;
             if (i < 0) return;
-            a.currentTime = (m.start[i] / m.total) * a.duration;
+            a.currentTime = Math.min(Math.max(0, trStart(m, i)), a.duration - 0.25);
             userScrollAt = 0;
             render(); save(true);
             if (a.paused) a.play().catch(() => {});

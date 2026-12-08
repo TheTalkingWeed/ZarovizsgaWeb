@@ -549,6 +549,11 @@ button { font-family: inherit; }
 /* az éppen hallott (becsült) bekezdés; a JS (audio.js) teszi rá a .tr-cur osztályt */
 .tr-body p.tr-cur { background: var(--acc-l); border-left-color: var(--acc); }
 .tr-body p strong { font-weight: 700; }
+.tr-body time {
+    font: 600 .74rem/1 Consolas, "Cascadia Mono", ui-monospace, monospace; color: var(--muted);
+    background: var(--zebra); border-radius: 5px; padding: 2px 5px; margin-right: 3px; white-space: nowrap; vertical-align: 1px;
+}
+.tr-body p.tr-cur time { background: var(--surface); color: var(--acc); }
 .tr-body p.s1 strong { color: var(--teal); }
 .tr-body p.s2 strong { color: var(--amber); }
 .tr-msg { color: var(--muted); text-align: center; padding: 30px 10px; }
