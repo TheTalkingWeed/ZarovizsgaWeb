@@ -2,6 +2,7 @@
 @implements IDisposable
 @inject NavigationManager Nav
 @inject IJSRuntime JS
+@inject ProgressService Progress
 
 <div class="shell @(menuOpen ? "menu-open" : "")">
     <aside class="sidebar">
@@ -20,11 +21,19 @@
         </nav>
         <div class="side-list">
             <div class="side-title">Ugrás tételre</div>
+            @* A tétel oldalán kipipált részek: A → felső fele (teal), B → alsó fele (borostyán) kiszínezve. *@
             <div class="side-grid">
                 @foreach (var t in TetelService.All)
                 {
-                    <NavLink class="side-num" href="@($"tetel/{t.Num}")" @onclick="Close" title="@t.ShortA">@t.Num</NavLink>
+                    var a = IsDone(t.Num, "A");
+                    var b = IsDone(t.Num, "B");
+                    <NavLink class="@($"side-num{(a ? " done-a" : "")}{(b ? " done-b" : "")}")" href="@($"tetel/{t.Num}")" @onclick="Close"
+                             title="@($"{t.Num}. tétel – {t.ShortA}{(a ? " · A kész" : "")}{(b ? " · B kész" : "")}")">@t.Num</NavLink>
                 }
+            </div>
+            <div class="side-legend" aria-hidden="true">
+                <span><i class="lg a"></i>A kész</span>
+                <span><i class="lg b"></i>B kész</span>
             </div>
         </div>
         <button type="button" class="theme-toggle" @onclick="ToggleTheme" aria-pressed="@(dark ? "true" : "false")">
@@ -73,11 +82,26 @@
     }
     private async Task ToggleTheme() => dark = await JS.InvokeAsync<string>("zvTheme.toggle") == "dark";
 
-    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+    // Kipipált (átnézett) tételrészek a ProgressService-ből; változáskor (pipálás, törlés) frissül.
+    private HashSet<string> done = new();
+    private bool IsDone(int num, string part) => done.Contains($"{num:00}{part}");
+
+    protected override async Task OnInitializedAsync()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+        Progress.Changed += OnProgressChanged;
+        await LoadDone();
+    }
+    private async Task LoadDone() => done = new((await Progress.GetAsync()).Read);
+    private void OnProgressChanged() => _ = InvokeAsync(async () => { await LoadDone(); StateHasChanged(); });
     private void OnLocationChanged(object? s, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
         menuOpen = false;
         StateHasChanged();
     }
-    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        Progress.Changed -= OnProgressChanged;
+    }
 }

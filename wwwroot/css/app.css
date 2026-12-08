@@ -79,12 +79,25 @@ button { font-family: inherit; }
 .nav-item.active { background: rgba(255,255,255,.18); color: #fff; box-shadow: inset 3px 0 0 #f2c46d; }
 .side-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .14em; opacity: .7; margin-bottom: 8px; }
 .side-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+/* A kipipált részek: A → felső fele, B → alsó fele a rész színével (--top / --bot) */
 .side-num {
+    --base: rgba(255,255,255,.1); --top: var(--base); --bot: var(--base);
     display: grid; place-items: center; height: 34px; border-radius: 8px; font-weight: 700;
-    color: #fff; text-decoration: none; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18);
+    color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.18);
+    background: linear-gradient(to bottom, var(--top) 50%, var(--bot) 50%);
+    text-shadow: 0 1px 2px rgba(0,0,0,.25);
 }
-.side-num:hover { background: rgba(255,255,255,.2); }
-.side-num.active { background: #fff; color: var(--navy); }
+.side-num:hover { --base: rgba(255,255,255,.2); }
+.side-num.done-a { --top: var(--teal); }
+.side-num.done-b { --bot: var(--amber); }
+.side-num.active { --base: #fff; color: var(--navy); text-shadow: none; }
+/* az aktuális tételnél, ha van kész része: a színezés marad, fehér keret jelzi */
+.side-num.active.done-a, .side-num.active.done-b { --base: rgba(255,255,255,.1); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.25); box-shadow: 0 0 0 2px #fff; }
+.side-legend { display: flex; gap: 14px; margin-top: 8px; font-size: .7rem; opacity: .75; }
+.side-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.side-legend .lg { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,.35); }
+.side-legend .lg.a { background: linear-gradient(to bottom, var(--teal) 50%, rgba(255,255,255,.1) 50%); }
+.side-legend .lg.b { background: linear-gradient(to bottom, rgba(255,255,255,.1) 50%, var(--amber) 50%); }
 .side-foot { margin-top: auto; font-size: .75rem; opacity: .65; border-top: 1px solid rgba(255,255,255,.2); padding-top: 10px; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .content { padding: 28px 36px 60px; max-width: 1180px; width: 100%; margin: 0 auto; }
