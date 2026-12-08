@@ -12,4 +12,10 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.8" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- Az index.html-ben #[.{fingerprint}] jelölésű JS fájlok tartalom-hash-t kapnak a nevükben,
+       így új kiadás után a böngésző (pl. tableten) biztosan az új fájlokat tölti le, nem a gyorsítótárból. -->
+  <ItemGroup>
+    <StaticWebAssetFingerprintPattern Include="AppJs" Pattern="*.js" Expression="#[.{fingerprint}]!" />
+  </ItemGroup>
+
 </Project>

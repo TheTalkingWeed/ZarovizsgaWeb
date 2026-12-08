@@ -32,6 +32,10 @@ jobs:
           cd out/wwwroot
           # The site is served from /<repo-name>/, not from the domain root
           sed -i 's|<base href="/" />|<base href="/${{ github.event.repository.name }}/" />|' index.html
+          # Cache busting: every deploy gets new CSS URLs, so browsers (e.g. tablets) never keep stale styles.
+          # (The JS files are fingerprinted by the build, see ZarovizsgaWeb.csproj.)
+          sed -i 's|href="\(css/[^"?]*\.css\)"|href="\1?v=${{ github.sha }}"|g' index.html
+          grep -q 'css/app.css?v=' index.html
           # Deep links (e.g. /kviz/5) are unknown to Pages: serve the app for them too
           cp index.html 404.html
           # Let Pages serve the _framework folder (Jekyll would skip it)
