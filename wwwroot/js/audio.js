@@ -68,6 +68,8 @@ window.zvAudio = {
                 const p = Math.min(t / dur, 0.9999);
                 while (i + 1 < m.frac.length && m.frac[i + 1] <= p) i++;
             }
+            // ismétlésnél a válasz végén ne villanjon át a kijelölés a következő bekezdésre
+            if (loop && m.ps[i - 1] === loop && t < trStart(m, i)) i--;
             const el = m.ps[i];
             if (el === curP && !force) return;
             if (curP) curP.classList.remove("tr-cur");
@@ -106,8 +108,65 @@ window.zvAudio = {
             if (all !== expAll) { expAll = all; dotnetRef.invokeMethodAsync("ExpertsHidden", all).catch(() => {}); }
         };
 
+        // ---- Egy Szakértő-válasz folyamatos ismétlése (.x-loop), egyszerre csak egyé ----
+        // A válasz a saját időbélyegétől a következő bekezdés kezdetéig tart (az utolsó a hanganyag végéig).
+        // Ha a lejátszás eléri a végét, visszaugrik az elejére. Ha máshová tekersz, az ismétlés kikapcsol.
+        let loop = null, loopRaf = 0;   // loop: az ismételt bekezdés (<p>)
+        const loopRange = (p) => {
+            const m = trModel(), i = m ? m.ps.indexOf(p) : -1;
+            if (i < 0) return null;
+            const end = i + 1 < m.ps.length ? trStart(m, i + 1) : a.duration;
+            return { start: Math.max(0, trStart(m, i)), end };
+        };
+        const setLoopBtn = (p, on) => {
+            p.classList.toggle("x-looping", on);
+            const b = p.querySelector(".x-loop");
+            if (!b) return;
+            const label = on ? "Ismétlés kikapcsolása" : "Válasz folyamatos ismétlése";
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+            b.setAttribute("aria-label", label);
+            b.title = label;
+        };
+        const stopLoop = () => {
+            if (loop) setLoopBtn(loop, false);
+            loop = null;
+            cancelAnimationFrame(loopRaf); loopRaf = 0;
+        };
+        const checkLoop = () => {
+            if (!loop) return;
+            if (!loop.isConnected) return stopLoop();          // bezárták az átiratot
+            const r = loopRange(loop);
+            if (r && isFinite(r.end) && a.currentTime >= r.end - 0.12) a.currentTime = r.start;
+        };
+        const tickLoop = () => { checkLoop(); loopRaf = loop ? requestAnimationFrame(tickLoop) : 0; };
+        const startLoop = (p) => {
+            stopLoop();
+            const r = loopRange(p);
+            if (!r || !isFinite(r.end) || !isFinite(a.duration)) return;
+            loop = p;
+            setLoopBtn(p, true);
+            a.currentTime = r.start;
+            userScrollAt = 0;
+            render(); save(true);
+            if (a.paused) a.play().catch(() => {});
+            loopRaf = requestAnimationFrame(tickLoop);
+        };
+        // kézi tekerés után: ha a válaszon kívülre került, az ismétlés kikapcsol
+        const leaveLoopIfOutside = () => {
+            if (!loop) return;
+            const r = loopRange(loop);
+            if (!r || a.currentTime < r.start - 0.5 || a.currentTime >= r.end) stopLoop();
+        };
+
         // bekezdésre kattintva a kezdetére ugrik; szövegkijelölést nem zavar
         const onTrClick = (e) => {
+            const lb = e.target.closest && e.target.closest(".tr-body .x-loop");
+            if (lb) {
+                const lp = lb.closest("p");
+                if (lp) { if (loop === lp) stopLoop(); else startLoop(lp); }
+                return;
+            }
             const tog = e.target.closest && e.target.closest(".tr-body .x-tog");
             if (tog) {
                 const tp = tog.closest("p");
@@ -121,6 +180,7 @@ window.zvAudio = {
             const m = trModel(), i = m ? m.ps.indexOf(p) : -1;
             if (i < 0) return;
             a.currentTime = Math.min(Math.max(0, trStart(m, i)), a.duration - 0.25);
+            leaveLoopIfOutside();
             userScrollAt = 0;
             render(); save(true);
             if (a.paused) a.play().catch(() => {});
@@ -151,6 +211,7 @@ window.zvAudio = {
         const seekBy = (d) => {
             const max = isFinite(a.duration) ? a.duration - 0.25 : Infinity;
             a.currentTime = Math.min(Math.max(0, a.currentTime + d), max);
+            leaveLoopIfOutside();
             render(); save(true);
         };
         const toggle = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
@@ -173,12 +234,13 @@ window.zvAudio = {
         const onEnded = () => {
             try { localStorage.removeItem(posKey); } catch { }
             note.textContent = "";
-            a.currentTime = 0;
+            const r = loop && loopRange(loop);  // az utolsó válasz ismétlésénél annak elejére
+            a.currentTime = r ? r.start : 0;
             a.play().catch(() => {});
             render();
         };
         const onError = () => root.classList.add("error");
-        const onTime = () => { render(); save(false); };
+        const onTime = () => { checkLoop(); render(); save(false); };
 
         const onClick = (e) => {
             const b = e.target.closest("[data-act],[data-rate]");
@@ -187,7 +249,7 @@ window.zvAudio = {
             switch (b.dataset.act) {
                 case "toggle": toggle(); break;
                 case "seek": seekBy(parseFloat(b.dataset.d)); break;
-                case "restart": a.currentTime = 0; note.textContent = ""; save(true); a.play().catch(() => {}); break;
+                case "restart": a.currentTime = 0; leaveLoopIfOutside(); note.textContent = ""; save(true); a.play().catch(() => {}); break;
             }
         };
         const onInput = () => {
@@ -198,7 +260,7 @@ window.zvAudio = {
             syncTr(false);
         };
         const onChange = () => {
-            if (isFinite(a.duration)) a.currentTime = (range.value / 1000) * a.duration;
+            if (isFinite(a.duration)) { a.currentTime = (range.value / 1000) * a.duration; leaveLoopIfOutside(); }
             dragging = false; render(); save(true);
         };
         const onKey = (e) => {
@@ -249,10 +311,11 @@ window.zvAudio = {
         this.cur = {
             // az átirat panel (újra)megjelenésekor a Blazor hívja: azonnal kijelöl és odagörget
             // hideExperts: a Szakértő válaszai elrejtve induljanak-e
-            syncTranscript: (hideExperts) => { tr = null; curP = null; userScrollAt = 0; setExperts(!!hideExperts); syncTr(true); },
+            syncTranscript: (hideExperts) => { stopLoop(); tr = null; curP = null; userScrollAt = 0; setExperts(!!hideExperts); syncTr(true); },
             // a fejléc "mind elrejtése / mutatása" gombja; utána a hallott részhez igazít
             experts: (hide) => { setExperts(!!hide); userScrollAt = 0; syncTr(true); },
             off: () => {
+                stopLoop();
                 if (dock) {
                     trUserEvents.forEach(ev => dock.removeEventListener(ev, onTrUser));
                     dock.removeEventListener("click", onTrClick);

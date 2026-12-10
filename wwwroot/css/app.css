@@ -580,6 +580,16 @@ button { font-family: inherit; }
 .tr-body .x-tog:focus-visible { outline: 3px solid var(--amber-b); outline-offset: 1px; }
 .tr-body .x-tog svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
 .tr-body p.x-closed .x-tog svg { transform: rotate(-90deg); }
+/* a válasz folyamatos ismétlése (egyszerre csak egyé); a .on / .x-looping a JS-ből jön */
+.tr-body .x-loop {
+    display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 0 2px 0 4px; padding: 0; vertical-align: -5px;
+    border: 1px solid var(--amber-b); border-radius: 50%; background: var(--surface); color: var(--amber); cursor: pointer;
+}
+.tr-body .x-loop:hover { background: var(--amber-l); border-color: var(--amber); }
+.tr-body .x-loop:focus-visible { outline: 3px solid var(--amber-b); outline-offset: 1px; }
+.tr-body .x-loop svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tr-body .x-loop.on { background: var(--amber); border-color: var(--amber); color: #fff; }
+.tr-body p.x-looping { border-left-color: var(--amber); border-left-style: dashed; }
 .tr-body p.x-closed .x-ans { display: none; }
 .tr-body p.x-closed::after { content: "rejtett válasz"; color: var(--muted); font-style: italic; font-size: .88em; }
 /* fejléc: a Szakértő összes válaszának elrejtése / mutatása */

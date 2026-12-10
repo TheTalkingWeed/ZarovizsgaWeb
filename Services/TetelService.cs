@@ -112,15 +112,20 @@ public class TetelService(HttpClient http)
         var body = article.Success ? article.Groups[1].Value : Regex.Match(html, @"<body[^>]*>(.*?)</body>", o).Groups[1].Value;
         body = Regex.Replace(body, @"<header[^>]*>.*?</header>", "", o).Trim();
         body = ExpertToggles.Replace(body, m =>
-            m.Groups["head"].Value + ExpertButton + "<span class=\"x-ans\">" + m.Groups["ans"].Value + "</span></p>");
+            m.Groups["head"].Value + LoopButton + ExpertButton + "<span class=\"x-ans\">" + m.Groups["ans"].Value + "</span></p>");
         return _transcripts[key] = new Transcript(title, body);
     }
 
-    // A Szakértő bekezdéseiben a válasz szövege egy .x-ans-be kerül, elé egy nyíl (.x-tog),
-    // amivel a válasz fel-/lecsukható (a kattintást a wwwroot/js/audio.js kezeli).
+    // A Szakértő bekezdéseiben a név mellé kerül egy ismétlés gomb (.x-loop: a válasz folyamatos
+    // ismétlése, egyszerre csak egyé), a válasz szövege egy .x-ans-be, elé egy nyíl (.x-tog), amivel
+    // a válasz fel-/lecsukható. A kattintásokat a wwwroot/js/audio.js kezeli.
     private static readonly Regex ExpertToggles = new(
         @"(?<head><p\b[^>]*>(?:(?!</p>).)*?<strong>\s*Szakértő:?\s*</strong>)(?<ans>(?:(?!</p>).)*)</p>",
         RegexOptions.Singleline | RegexOptions.IgnoreCase);
+    private const string LoopButton =
+        "<button type=\"button\" class=\"x-loop\" aria-pressed=\"false\" aria-label=\"Válasz folyamatos ismétlése\" title=\"Válasz folyamatos ismétlése\">" +
+        "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2.5l3.5 3.5-3.5 3.5\" /><path d=\"M3.5 11.5V10a4 4 0 0 1 4-4h13\" />" +
+        "<path d=\"M7 21.5L3.5 18 7 14.5\" /><path d=\"M20.5 12.5V14a4 4 0 0 1-4 4h-13\" /></svg></button>";
     private const string ExpertButton =
         "<button type=\"button\" class=\"x-tog\" aria-expanded=\"true\" aria-label=\"Válasz elrejtése\" title=\"Válasz elrejtése\">" +
         "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 9.5l6 6 6-6\" /></svg></button>";
