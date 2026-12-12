@@ -76,7 +76,8 @@ window.zvAudio = {
             el.classList.add("tr-cur");
             curP = el;
             // csak akkor görget, ha a felhasználó nem görgetett kézzel az utóbbi 6 mp-ben
-            if (force || Date.now() - userScrollAt > 6000) {
+            // (szerkesztés közben nem görget el a szerkesztett bekezdéstől)
+            if (force || (!editing && Date.now() - userScrollAt > 6000)) {
                 const b = m.body, top = el.offsetTop - b.offsetTop;
                 b.scrollTo({ top: Math.max(0, top - b.clientHeight * 0.3), behavior: force ? "auto" : "smooth" });
             }
@@ -159,8 +160,131 @@ window.zvAudio = {
             if (!r || a.currentTime < r.start - 0.5 || a.currentTime >= r.end) stopLoop();
         };
 
-        // bekezdésre kattintva a kezdetére ugrik; szövegkijelölést nem zavar
+        // ---- Átirat szerkesztése: duplakattintás egy bekezdésre → a szövege (.tr-txt) szerkeszthető,
+        // alatta Mentés / Mégse (/ Eredeti visszaállítása). A javítások ebben a böngészőben tárolódnak
+        // (localStorage, bekezdésenként a <p> id-je szerint), a hanganyag nem változik.
+        // Az átirat minden megjelenésekor (syncTranscript) újra rákerülnek a szövegre.
+        const editKey = "zv.tr.edit." + key;
+        const loadEdits = () => { try { return JSON.parse(localStorage.getItem(editKey)) || {}; } catch { return {}; } };
+        const storeEdits = (o) => {
+            try {
+                if (Object.keys(o).length) localStorage.setItem(editKey, JSON.stringify(o));
+                else localStorage.removeItem(editKey);
+                return true;
+            } catch { return false; }
+        };
+        const txtOf = (p) => p.querySelector(".tr-txt");
+        const clean = (t) => t.replace(/\s+/g, " ").trim();
+        const keepOrig = (s) => { if (s.dataset.orig === undefined) s.dataset.orig = s.textContent; };
+        const applyEdits = () => {
+            const body = dock && dock.querySelector(".tr-body");
+            if (!body) return;
+            const edits = loadEdits();
+            body.querySelectorAll("p[id]").forEach(p => {
+                const s = txtOf(p), t = edits[p.id];
+                if (!s || typeof t !== "string" || !t) return;
+                keepOrig(s);
+                s.textContent = t;
+                p.classList.add("tr-edited");
+            });
+        };
+        let editing = null;             // { p, s, before, bar }
+        const onEditKey = (e) => {
+            if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cancelEdit(); }
+            else if (e.key === "Enter") { e.preventDefault(); if (e.ctrlKey || e.metaKey) saveEdit(); }  // egy bekezdés: nincs sortörés
+        };
+        const endEdit = () => {
+            if (!editing) return;
+            const { p, s, bar } = editing;
+            s.removeEventListener("keydown", onEditKey);
+            s.removeAttribute("contenteditable");
+            s.removeAttribute("spellcheck");
+            bar.remove();
+            p.classList.remove("tr-editing");
+            editing = null;
+        };
+        const saveEdit = () => {
+            if (!editing) return;
+            const { p, s, bar } = editing;
+            const orig = s.dataset.orig;
+            let text = clean(s.textContent);
+            const edits = loadEdits();
+            if (!text || text === clean(orig)) { text = orig; delete edits[p.id]; }   // üres / változatlan → eredeti
+            else edits[p.id] = text;
+            if (!storeEdits(edits)) {
+                bar.querySelector(".tr-edit-hint").textContent = "Nem sikerült menteni (a böngésző tárhelye nem elérhető).";
+                return;
+            }
+            s.textContent = text;
+            p.classList.toggle("tr-edited", p.id in edits);
+            endEdit();
+        };
+        const cancelEdit = () => {
+            if (!editing) return;
+            editing.s.textContent = editing.before;
+            endEdit();
+        };
+        const restoreEdit = () => {
+            if (!editing) return;
+            const { p, s } = editing;
+            const edits = loadEdits();
+            delete edits[p.id];
+            storeEdits(edits);
+            s.textContent = s.dataset.orig;
+            p.classList.remove("tr-edited");
+            endEdit();
+        };
+        const startEdit = (p) => {
+            const s = txtOf(p);
+            if (!s || !p.id) return;
+            if (editing) { if (editing.p === p) return; saveEdit(); if (editing) return; }
+            if (p.classList.contains("x-closed")) { setExpert(p, true); reportExperts(); }
+            keepOrig(s);
+            try { s.contentEditable = "plaintext-only"; } catch { /* régebbi böngésző */ }
+            if (s.contentEditable !== "plaintext-only") s.contentEditable = "true";
+            s.spellcheck = true;
+            const bar = document.createElement("span");
+            bar.className = "tr-edit-bar";
+            bar.contentEditable = "false";
+            bar.innerHTML =
+                '<button type="button" class="tr-save" data-ed="save">Mentés</button>' +
+                '<button type="button" data-ed="cancel">Mégse</button>' +
+                (p.classList.contains("tr-edited") ? '<button type="button" data-ed="orig">Eredeti visszaállítása</button>' : "") +
+                '<span class="tr-edit-hint">Ctrl+Enter: mentés · Esc: mégse</span>';
+            p.appendChild(bar);
+            p.classList.add("tr-editing");
+            editing = { p, s, before: s.textContent, bar };
+            s.addEventListener("keydown", onEditKey);
+            s.focus({ preventScroll: true });
+        };
+
+        // bekezdésre kattintva a kezdetére ugrik (kicsit késleltetve, hogy a duplakattintás
+        // – szerkesztés – ne tekerjen); szövegkijelölést nem zavar
+        let seekTimer = 0;
+        const seekToP = (p) => {
+            if (!p.isConnected || !isFinite(a.duration)) return;
+            const m = trModel(), i = m ? m.ps.indexOf(p) : -1;
+            if (i < 0) return;
+            a.currentTime = Math.min(Math.max(0, trStart(m, i)), a.duration - 0.25);
+            leaveLoopIfOutside();
+            userScrollAt = 0;
+            render(); save(true);
+            if (a.paused) a.play().catch(() => {});
+        };
+        const onTrDbl = (e) => {
+            const p = e.target.closest && e.target.closest(".tr-body p");
+            if (!p || e.target.closest("button")) return;
+            clearTimeout(seekTimer);
+            startEdit(p);
+        };
         const onTrClick = (e) => {
+            const ed = e.target.closest && e.target.closest(".tr-body [data-ed]");
+            if (ed) {
+                if (ed.dataset.ed === "save") saveEdit();
+                else if (ed.dataset.ed === "cancel") cancelEdit();
+                else if (ed.dataset.ed === "orig") restoreEdit();
+                return;
+            }
             const lb = e.target.closest && e.target.closest(".tr-body .x-loop");
             if (lb) {
                 const lp = lb.closest("p");
@@ -175,15 +299,11 @@ window.zvAudio = {
             }
             const p = e.target.closest && e.target.closest(".tr-body p");
             if (!p || !isFinite(a.duration)) return;
+            clearTimeout(seekTimer);
+            if (e.detail > 1 || p.classList.contains("tr-editing")) return;   // duplakattintás / szerkesztés közben
             const sel = window.getSelection && window.getSelection();
             if (sel && !sel.isCollapsed) return;
-            const m = trModel(), i = m ? m.ps.indexOf(p) : -1;
-            if (i < 0) return;
-            a.currentTime = Math.min(Math.max(0, trStart(m, i)), a.duration - 0.25);
-            leaveLoopIfOutside();
-            userScrollAt = 0;
-            render(); save(true);
-            if (a.paused) a.play().catch(() => {});
+            seekTimer = setTimeout(() => seekToP(p), 250);
         };
 
         const render = () => {
@@ -268,7 +388,7 @@ window.zvAudio = {
             // A lejátszó nem modális: az oldal saját mezőit és gombjait ne zavarjuk.
             const t = e.target;
             if (t && t !== range && t.closest &&
-                (t.closest("input, select, textarea, [contenteditable='true']") ||
+                (t.isContentEditable || t.closest("input, select, textarea") ||
                  (t.closest("button, a[href]") && !root.contains(t)))) return;
             if (e.key === "Escape") {
                 // nyitott átiratnál előbb azt zárja be, csak utána a lejátszót
@@ -298,6 +418,7 @@ window.zvAudio = {
         if (dock) {
             trUserEvents.forEach(ev => dock.addEventListener(ev, onTrUser, { passive: true }));
             dock.addEventListener("click", onTrClick);
+            dock.addEventListener("dblclick", onTrDbl);
         }
 
         let r = 1;
@@ -311,14 +432,15 @@ window.zvAudio = {
         this.cur = {
             // az átirat panel (újra)megjelenésekor a Blazor hívja: azonnal kijelöl és odagörget
             // hideExperts: a Szakértő válaszai elrejtve induljanak-e
-            syncTranscript: (hideExperts) => { stopLoop(); tr = null; curP = null; userScrollAt = 0; setExperts(!!hideExperts); syncTr(true); },
+            syncTranscript: (hideExperts) => { stopLoop(); editing = null; applyEdits(); tr = null; curP = null; userScrollAt = 0; setExperts(!!hideExperts); syncTr(true); },
             // a fejléc "mind elrejtése / mutatása" gombja; utána a hallott részhez igazít
             experts: (hide) => { setExperts(!!hide); userScrollAt = 0; syncTr(true); },
             off: () => {
-                stopLoop();
+                stopLoop(); endEdit(); clearTimeout(seekTimer);
                 if (dock) {
                     trUserEvents.forEach(ev => dock.removeEventListener(ev, onTrUser));
                     dock.removeEventListener("click", onTrClick);
+                    dock.removeEventListener("dblclick", onTrDbl);
                 }
                 save(true);
                 a.pause();

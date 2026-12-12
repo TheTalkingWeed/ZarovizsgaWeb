@@ -590,6 +590,20 @@ button { font-family: inherit; }
 .tr-body .x-loop svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .tr-body .x-loop.on { background: var(--amber); border-color: var(--amber); color: #fff; }
 .tr-body p.x-looping { border-left-color: var(--amber); border-left-style: dashed; }
+/* Átirat szerkesztése (duplakattintás); a .tr-editing / .tr-edited / .tr-edit-bar a JS-ből jön */
+.tr-body p.tr-editing { cursor: auto; background: var(--surface); box-shadow: 0 0 0 2px var(--acc); }
+.tr-body .tr-txt[contenteditable] { outline: none; cursor: text; border-radius: 4px; background: var(--acc-l); padding: 1px 3px; }
+.tr-body p.tr-edited .tr-txt::after { content: " ✎"; color: var(--muted); font-size: .8em; }
+.tr-body p.tr-editing .tr-txt::after { content: none; }
+.tr-edit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; cursor: auto; }
+.tr-edit-bar button {
+    font: inherit; font-size: .82rem; font-weight: 600; padding: 5px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--heading);
+}
+.tr-edit-bar button:hover { border-color: var(--acc); }
+.tr-edit-bar button.tr-save { background: var(--acc); border-color: var(--acc); color: #fff; }
+.tr-edit-bar button:focus-visible { outline: 3px solid var(--acc-b); outline-offset: 2px; }
+.tr-edit-hint { font-size: .75rem; color: var(--muted); }
 .tr-body p.x-closed .x-ans { display: none; }
 .tr-body p.x-closed::after { content: "rejtett válasz"; color: var(--muted); font-style: italic; font-size: .88em; }
 /* fejléc: a Szakértő összes válaszának elrejtése / mutatása */

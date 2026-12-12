@@ -111,17 +111,24 @@ public class TetelService(HttpClient http)
         var article = Regex.Match(html, @"<article[^>]*>(.*?)</article>", o);
         var body = article.Success ? article.Groups[1].Value : Regex.Match(html, @"<body[^>]*>(.*?)</body>", o).Groups[1].Value;
         body = Regex.Replace(body, @"<header[^>]*>.*?</header>", "", o).Trim();
-        body = ExpertToggles.Replace(body, m =>
-            m.Groups["head"].Value + LoopButton + ExpertButton + "<span class=\"x-ans\">" + m.Groups["ans"].Value + "</span></p>");
+        body = Paragraphs.Replace(body, m =>
+        {
+            var expert = ExpertName.IsMatch(m.Groups["who"].Value);
+            return m.Groups["head"].Value + (expert ? LoopButton + ExpertButton : "") +
+                   $" <span class=\"tr-txt{(expert ? " x-ans" : "")}\">{m.Groups["txt"].Value}</span></p>";
+        });
         return _transcripts[key] = new Transcript(title, body);
     }
 
-    // A Szakértő bekezdéseiben a név mellé kerül egy ismétlés gomb (.x-loop: a válasz folyamatos
-    // ismétlése, egyszerre csak egyé), a válasz szövege egy .x-ans-be, elé egy nyíl (.x-tog), amivel
-    // a válasz fel-/lecsukható. A kattintásokat a wwwroot/js/audio.js kezeli.
-    private static readonly Regex ExpertToggles = new(
-        @"(?<head><p\b[^>]*>(?:(?!</p>).)*?<strong>\s*Szakértő:?\s*</strong>)(?<ans>(?:(?!</p>).)*)</p>",
+    // Minden bekezdés kimondott szövege (a beszélő neve utáni rész) egy .tr-txt-be kerül:
+    // ezt lehet duplakattintással szerkeszteni (wwwroot/js/audio.js).
+    // A Szakértő bekezdéseiben ez egyben .x-ans, és a név mellé kerül egy ismétlés gomb (.x-loop:
+    // a válasz folyamatos ismétlése, egyszerre csak egyé), valamint egy nyíl (.x-tog), amivel a válasz
+    // fel-/lecsukható. A kattintásokat a wwwroot/js/audio.js kezeli.
+    private static readonly Regex Paragraphs = new(
+        @"(?<head><p\b[^>]*>(?:(?!</p>).)*?<strong>(?<who>(?:(?!</strong>).)*)</strong>)\s*(?<txt>(?:(?!</p>).)*?)\s*</p>",
         RegexOptions.Singleline | RegexOptions.IgnoreCase);
+    private static readonly Regex ExpertName = new(@"^\s*Szakértő:?\s*$", RegexOptions.IgnoreCase);
     private const string LoopButton =
         "<button type=\"button\" class=\"x-loop\" aria-pressed=\"false\" aria-label=\"Válasz folyamatos ismétlése\" title=\"Válasz folyamatos ismétlése\">" +
         "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2.5l3.5 3.5-3.5 3.5\" /><path d=\"M3.5 11.5V10a4 4 0 0 1 4-4h13\" />" +
