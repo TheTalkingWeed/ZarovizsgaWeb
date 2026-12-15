@@ -590,6 +590,19 @@ button { font-family: inherit; }
 .tr-body .x-loop svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .tr-body .x-loop.on { background: var(--amber); border-color: var(--amber); color: #fff; }
 .tr-body p.x-looping { border-left-color: var(--amber); border-left-style: dashed; }
+/* fontosnak jelölt válasz (csillag); csukott válasznál is látszik. A .on / .x-imp a JS-ből jön */
+.tr-body { --star: #d99a06; --star-l: rgba(217,154,6,.12); }
+.tr-body .x-star {
+    display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 0 0 0 4px; padding: 0; vertical-align: -5px;
+    border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer;
+}
+.tr-body .x-star:hover { color: var(--star); border-color: var(--star); }
+.tr-body .x-star:focus-visible { outline: 3px solid var(--star-l); outline-offset: 1px; }
+.tr-body .x-star svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linejoin: round; }
+.tr-body .x-star.on { background: var(--star); border-color: var(--star); color: #fff; }
+.tr-body .x-star.on svg { fill: currentColor; }
+.tr-body p.x-imp { box-shadow: inset -4px 0 0 var(--star); background-image: linear-gradient(var(--star-l), var(--star-l)); }
+.tr-body p.x-imp.x-closed::after { content: "fontos · rejtett válasz"; color: var(--star); font-weight: 600; font-style: italic; }
 /* Átirat szerkesztése (duplakattintás); a .tr-editing / .tr-edited / .tr-edit-bar a JS-ből jön */
 .tr-body p.tr-editing { cursor: auto; background: var(--surface); box-shadow: 0 0 0 2px var(--acc); }
 .tr-body .tr-txt[contenteditable] { outline: none; cursor: text; border-radius: 4px; background: var(--acc-l); padding: 1px 3px; }

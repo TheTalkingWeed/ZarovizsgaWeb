@@ -114,7 +114,7 @@ public class TetelService(HttpClient http)
         body = Paragraphs.Replace(body, m =>
         {
             var expert = ExpertName.IsMatch(m.Groups["who"].Value);
-            return m.Groups["head"].Value + (expert ? LoopButton + ExpertButton : "") +
+            return m.Groups["head"].Value + (expert ? StarButton + LoopButton + ExpertButton : "") +
                    $" <span class=\"tr-txt{(expert ? " x-ans" : "")}\">{m.Groups["txt"].Value}</span></p>";
         });
         return _transcripts[key] = new Transcript(title, body);
@@ -122,13 +122,17 @@ public class TetelService(HttpClient http)
 
     // Minden bekezdés kimondott szövege (a beszélő neve utáni rész) egy .tr-txt-be kerül:
     // ezt lehet duplakattintással szerkeszteni (wwwroot/js/audio.js).
-    // A Szakértő bekezdéseiben ez egyben .x-ans, és a név mellé kerül egy ismétlés gomb (.x-loop:
+    // A Szakértő bekezdéseiben ez egyben .x-ans, és a név mellé kerül egy csillag (.x-star: a válasz
+    // fontosnak jelölése, csukott válasznál is látszik), egy ismétlés gomb (.x-loop:
     // a válasz folyamatos ismétlése, egyszerre csak egyé), valamint egy nyíl (.x-tog), amivel a válasz
     // fel-/lecsukható. A kattintásokat a wwwroot/js/audio.js kezeli.
     private static readonly Regex Paragraphs = new(
         @"(?<head><p\b[^>]*>(?:(?!</p>).)*?<strong>(?<who>(?:(?!</strong>).)*)</strong>)\s*(?<txt>(?:(?!</p>).)*?)\s*</p>",
         RegexOptions.Singleline | RegexOptions.IgnoreCase);
     private static readonly Regex ExpertName = new(@"^\s*Szakértő:?\s*$", RegexOptions.IgnoreCase);
+    private const string StarButton =
+        "<button type=\"button\" class=\"x-star\" aria-pressed=\"false\" aria-label=\"Megjelölés fontosként\" title=\"Megjelölés fontosként\">" +
+        "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z\" /></svg></button>";
     private const string LoopButton =
         "<button type=\"button\" class=\"x-loop\" aria-pressed=\"false\" aria-label=\"Válasz folyamatos ismétlése\" title=\"Válasz folyamatos ismétlése\">" +
         "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 2.5l3.5 3.5-3.5 3.5\" /><path d=\"M3.5 11.5V10a4 4 0 0 1 4-4h13\" />" +

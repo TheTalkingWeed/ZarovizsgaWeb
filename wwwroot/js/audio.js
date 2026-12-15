@@ -160,6 +160,35 @@ window.zvAudio = {
             if (!r || a.currentTime < r.start - 0.5 || a.currentTime >= r.end) stopLoop();
         };
 
+        // ---- Fontos válaszok: a csillaggal (.x-star) jelölhetők; a bekezdés .x-imp osztályt kap,
+        // ami csukott válasznál is látszik. Ebben a böngészőben tárolódik (a <p> id-je szerint).
+        const starKey = "zv.tr.star." + key;
+        const loadStars = () => { try { return new Set(JSON.parse(localStorage.getItem(starKey)) || []); } catch { return new Set(); } };
+        const setStar = (p, on) => {
+            p.classList.toggle("x-imp", on);
+            const b = p.querySelector(".x-star");
+            if (!b) return;
+            const label = on ? "Fontos jelölés levétele" : "Megjelölés fontosként";
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+            b.setAttribute("aria-label", label);
+            b.title = label;
+        };
+        const applyStars = () => {
+            const stars = loadStars();
+            expertPs().forEach(p => setStar(p, stars.has(p.id)));
+        };
+        const toggleStar = (p) => {
+            if (!p.id) return;
+            const stars = loadStars(), on = !stars.has(p.id);
+            if (on) stars.add(p.id); else stars.delete(p.id);
+            try {
+                if (stars.size) localStorage.setItem(starKey, JSON.stringify([...stars]));
+                else localStorage.removeItem(starKey);
+            } catch { /* tárhely nem elérhető: csak most látszik */ }
+            setStar(p, on);
+        };
+
         // ---- Átirat szerkesztése: duplakattintás egy bekezdésre → a szövege (.tr-txt) szerkeszthető,
         // alatta Mentés / Mégse (/ Eredeti visszaállítása). A javítások ebben a böngészőben tárolódnak
         // (localStorage, bekezdésenként a <p> id-je szerint), a hanganyag nem változik.
@@ -283,6 +312,12 @@ window.zvAudio = {
                 if (ed.dataset.ed === "save") saveEdit();
                 else if (ed.dataset.ed === "cancel") cancelEdit();
                 else if (ed.dataset.ed === "orig") restoreEdit();
+                return;
+            }
+            const sb = e.target.closest && e.target.closest(".tr-body .x-star");
+            if (sb) {
+                const sp = sb.closest("p");
+                if (sp) toggleStar(sp);
                 return;
             }
             const lb = e.target.closest && e.target.closest(".tr-body .x-loop");
@@ -432,7 +467,7 @@ window.zvAudio = {
         this.cur = {
             // az átirat panel (újra)megjelenésekor a Blazor hívja: azonnal kijelöl és odagörget
             // hideExperts: a Szakértő válaszai elrejtve induljanak-e
-            syncTranscript: (hideExperts) => { stopLoop(); editing = null; applyEdits(); tr = null; curP = null; userScrollAt = 0; setExperts(!!hideExperts); syncTr(true); },
+            syncTranscript: (hideExperts) => { stopLoop(); editing = null; applyEdits(); applyStars(); tr = null; curP = null; userScrollAt = 0; setExperts(!!hideExperts); syncTr(true); },
             // a fejléc "mind elrejtése / mutatása" gombja; utána a hallott részhez igazít
             experts: (hide) => { setExperts(!!hide); userScrollAt = 0; syncTr(true); },
             off: () => {
